@@ -29,7 +29,7 @@ Get authorized export of groups, delegations, GPOs, SPNs, ACEs, trusts, replicat
 
 ## Invariants and trust boundaries
 
- Effective administrative access should consider nesting, inheritance, property, GPO scope, SID filtering and service accounts. Group change needs review and track.
+Effective administrative access should consider nesting, inheritance, property, GPO scope, SID filtering and service accounts. Group change needs review and track.
 
 ## Failure classes, evidence, and false positives
 
@@ -41,11 +41,11 @@ Review static graph and compare exported ACE, inheritance, expected token and st
 
 ## Mitigation, contextual impact, and retesting
 
- Reduce delegations and service accounts privileges. Protect administrative stations, review trusts and use change trail. Retest with updated groups and replication completed. Evaluate the impact by the asset, effective authority and the observable condition described in the analysis.
+Reduce delegations and service accounts privileges. Protect administrative stations, review trusts and use change trail. Retest with updated groups and replication completed. Evaluate the impact by the asset, effective authority and the observable condition described in the analysis.
 
 ## Limitations and open questions
 
- Without temporal snapshot and controller coverage, the graph represents estimate. GPO effect requires observing applied policy.
+Without temporal snapshot and controller coverage, the graph represents estimate. GPO effect requires observing applied policy.
 
 ## Primary references
 

@@ -1,6 +1,6 @@
 ---
 id: "fundamentos-protocolos"
-title: " Communication protocols and consistency between parsers"
+title: "Communication protocols and consistency between parsers"
 domain: "fundamentos"
 subdomain: "protocolos"
 source_id: "ietf"
@@ -25,7 +25,7 @@ Semantics, frame, encoding and normalization can live in different components. A
 
 ## Border of trust and interpretation
 
- Confirm method, authority, path and version by hop. Similar header may have different effects on the edge and origin. Trace should locate where the input went through canonicalization.
+Confirm method, authority, path and version by hop. Similar header may have different effects on the edge and origin. Trace should locate where the input went through canonicalization.
 
 ## Validation with synthetic evidence
 

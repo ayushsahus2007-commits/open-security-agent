@@ -1,6 +1,6 @@
 ---
 id: "forense-custodia"
-title: " Chain of custody, integrity and forensic derivatives"
+title: "Chain of custody, integrity and forensic derivatives"
 domain: "forense"
 subdomain: "custodia"
 source_id: "nist"
@@ -21,11 +21,11 @@ sha256: "92377aaf23f05c831d56bd5f7105f95fd7bb04c1b229638670f82be829acbe21"
 
 ## Technical overview and architecture
 
- Acquisition creates preserved original, working copies and derivatives with own hashes. Custody documents transfers and condition.
+Acquisition creates preserved original, working copies and derivatives with own hashes. Custody documents transfers and condition.
 
 ## Prerequisites
 
- Define authority, scope, source, operator, device, window, timezone and acquisition methodology.
+Define authority, scope, source, operator, device, window, timezone and acquisition methodology.
 
 ## Invariants and trust boundaries
 
@@ -45,7 +45,7 @@ Use controlled storage, record parameters, and restrict access. Preserve origina
 
 ## Limitations and open questions
 
- Hash confers byte identity. Authenticity of origin depends on the chain of custody.
+Hash confers byte identity. Authenticity of origin depends on the chain of custody.
 
 ## Primary references
 

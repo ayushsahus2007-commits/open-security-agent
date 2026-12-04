@@ -21,7 +21,7 @@ sha256: "5e226124275de436405cd60f3f34f0850a46230f04974f0b506135e2bcbae0ca"
 
 ## Technical overview and architecture
 
-VLAN limits layer domains 2, ACL controls crossing, NAT translates addresses and BGP propagates range between networks. DNSEC validates DNS data signed by trust chain.
+VLAN limits layer domains 2, ACL controls crossing, NAT translates addresses and BGP propagates range between networks. DNSSEC validates DNS data signed by trust chain.
 
 ## Prerequisites
 
@@ -29,7 +29,7 @@ Get zones, routes, VLANs, DHCPv4/v6, Router Advertisements, filters and resolver
 
 ## Invariants and trust boundaries
 
-The IPv6 policy must be equivalent to IPv4. The DHCP/RA border distinguishes configuration origin and real route. DNSSEC depends on the DS/DNSKEY chain, validity and resolver policy.
+The IPv6 policy must be equivalent to IPv4. The DHCP/RA boundary distinguishes configuration origin and real route. DNSSEC depends on the DS/DNSKEY chain, validity and resolver policy.
 
 ## Failure classes, evidence, and false positives
 
@@ -41,7 +41,7 @@ Correlate timestamps, TTL, response code, interface, applied ACL and resolver de
 
 ## Mitigation, contextual impact, and retesting
 
- Validate RA/DHCP origins, use ACL and dual-stack telemetry and control prefix and import ads BGP. Retest range allowed and denied in both stacks. Evaluate the impact by the asset, effective authority and observable condition described in the analysis.
+Validate RA/DHCP origins, use ACL and dual-stack telemetry and control prefix and import ads BGP. Retest range allowed and denied in both stacks. Evaluate the impact by the asset, effective authority and observable condition described in the analysis.
 
 ## Limitations and open questions
 

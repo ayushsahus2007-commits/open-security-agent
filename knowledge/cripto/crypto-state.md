@@ -1,6 +1,6 @@
 ---
 id: "cripto-crypto-state"
-title: " State contracts for AEAD and key rotation"
+title: "State contracts for AEAD and key rotation"
 domain: "cripto"
 subdomain: "crypto-state"
 source_id: "nist"
@@ -21,13 +21,13 @@ sha256: "2e209bbbd09296c5a78a9dda0262189018f74529b443854c5b8584955cf3c020"
 
 ## Technical overview and architecture
 
- Set an envelope versioned with type, key identifier, version, nonce and authenticated ciphertext. The published format defines serialization, and validation should avoid multiple interpretations. AAD links context, for example registration class, envelope version, and tenant when these values define who can read. The authorization layer chooses the tenant. AAD preserves the cryptographic link at the time of reading.
+Set an envelope versioned with type, key identifier, version, nonce and authenticated ciphertext. The published format defines serialization, and validation should avoid multiple interpretations. AAD links context, for example registration class, envelope version, and tenant when these values define who can read. The authorization layer chooses the tenant. AAD preserves the cryptographic link at the time of reading.
 
 ## Prerequisites
 
- Learn algorithm, library, key provider, key message budget, competition, backup strategy, and historical data reading time. Register which key combination and version is enabled to write and which ones you can still read.
+Learn algorithm, library, key provider, key message budget, competition, backup strategy, and historical data reading time. Register which key combination and version is enabled to write and which ones you can still read.
 
-## Invariants and borders
+## Invariants and boundaries
 
 - `key_id` points to a previously authorized key. The format does not grant authority to download new keys.
 - For algorithms that require unique nonces, the property is by key. Counter persistence, restoration and multiple writers are part of the contract.
@@ -40,7 +40,7 @@ A restore can reintroduce old allocator status, although the key has remained cu
 
 ## Safe assessment
 
- Draw up a scenario table with synthetic keys. For each, register software, format version, writer, `key_id` and transition, no secret material.
+Draw up a scenario table with synthetic keys. For each, register software, format version, writer, `key_id` and transition, no secret material.
 
 | Situation | Observable property |
 |---|---|
@@ -56,7 +56,7 @@ Use libraries and mature key management. Choose construction as per the nonce pr
 
 ## Limitations
 
- Results of standardized vectors cover algorithm interoperability, and production properties depend on the source of randomness, topology and restoration. Keep the justification of quantitative limits according to construction and parameters.
+Results of standardized vectors cover algorithm interoperability, and production properties depend on the source of randomness, topology and restoration. Keep the justification of quantitative limits according to construction and parameters.
 
 ## Primary references
 

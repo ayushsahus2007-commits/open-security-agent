@@ -21,7 +21,7 @@ sha256: "86ea2f704a6636f1ea33b1fc47e5bdaabcf67275314c1da5d33d990e261a761e"
 
 ## Technical overview and architecture
 
- Signature, sandbox and entitlements delimit capabilities. Data Protection and Keychain depend on the accessibility class and device status. Extensions cross data borders.
+Signature, sandbox and entitlements delimit capabilities. Data Protection and Keychain depend on the accessibility class and device status. Extensions cross data boundaries.
 
 ## Prerequisites
 
@@ -33,7 +33,7 @@ Access to items needs to respect lock/unlock availability, synchronization and g
 
 ## Failure classes, evidence, and false positives
 
- Distribution Entitlements differ from the project. Migration, iCloud and re-entry may change availability. Absence of TLS error in the simulator has limited scope.
+Distribution Entitlements differ from the project. Migration, iCloud and re-entry may change availability. Absence of TLS error in the simulator has limited scope.
 
 ## Authorized assessment and evidence interpretation
 
@@ -41,11 +41,11 @@ Compare signature and entries release with expected ones. Use fictitious items a
 
 ## Mitigation, contextual impact, and retesting
 
- Reduce shared groups, use appropriate classes, restrict ATS exceptions and retest update and identity exchange. Evaluate the impact by the asset, effective authority and observable condition described in the analysis.
+Reduce shared groups, use appropriate classes, restrict ATS exceptions and retest update and identity exchange. Evaluate the impact by the asset, effective authority and observable condition described in the analysis.
 
 ## Limitations and open questions
 
- Some behaviors require real hardware. Availability and persistence vary with the selected class.
+Some behaviors require real hardware. Availability and persistence vary with the selected class.
 
 ## Primary references
 

@@ -10,11 +10,11 @@ Invent identity, cookies, CSP, CORS, rendering and functions that seek URLs. Reg
 
 ## Invariants and trust boundaries
 
- Sessions need renewal after privilege change. Each sink requires typed parameter or contextual encoding. Backend fetches require destination policy applied also after resolution and redirect.
+Sessions need renewal after privilege change. Each sink requires typed parameter or contextual encoding. Backend fetches require destination policy applied also after resolution and redirect.
 
 ## Failure classes, evidence, and false positives
 
- Cookie shared between subdomains expands the border. CSP Report-Only generates evidence of observed policy. Check-then-write transitions without atomicity weaken business rules.
+Cookie shared between subdomains expands the boundary. CSP Report-Only generates evidence of observed policy. Check-then-write transitions without atomicity weaken business rules.
 
 ## Authorized assessment and evidence interpretation
 

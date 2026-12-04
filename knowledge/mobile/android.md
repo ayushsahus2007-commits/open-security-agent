@@ -21,15 +21,15 @@ sha256: "a3488e40f23679cc217b126a6bb5c67d74660e86847686344542f826c7858aae"
 
 ## Technical overview and architecture
 
-The UID of the app and SELinux impose sandbox. Intents, Binder and providers cross the border. Keystore and storage have different policies per device and user.
+The UID of the app and SELinux impose sandbox. Intents, Binder and providers cross the boundary. Keystore and storage have different policies per device and user.
 
 ## Prerequisites
 
- Identify minSdk/targetSdk, merged manifest, signature, providers, WebViews and network configuration.
+Identify minSdk/targetSdk, merged manifest, signature, providers, WebViews and network configuration.
 
 ## Invariants and trust boundaries
 
- Exported components need explicit need and authorization. Caller identity should tie IPC to sensitive operations. Keys follow authentication and backup policy.
+Exported components need explicit need and authorization. Caller identity should tie IPC to sensitive operations. Keys follow authentication and backup policy.
 
 ## Failure classes, evidence, and false positives
 
@@ -45,7 +45,7 @@ Restrict export, validate caller and URI scope, protect local data and retest co
 
 ## Limitations and open questions
 
- Hardware-backed warranty depends on device and configuration. Build debug and release require independent evaluation.
+Hardware-backed warranty depends on device and configuration. Build debug and release require independent evaluation.
 
 ## Primary references
 

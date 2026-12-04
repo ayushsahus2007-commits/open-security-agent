@@ -1,6 +1,6 @@
 ---
 id: "apis-isolamento-tenant"
-title: " Authorization by object, function and tenant in APIs"
+title: "Authorization by object, function and tenant in APIs"
 domain: "apis"
 subdomain: "isolamento-tenant"
 source_id: "owasp-api"
@@ -25,7 +25,7 @@ The gateway authenticates, the application decides by action and object, and the
 
 ## Prerequisites
 
- Collect the REST, GraphQL, gRPC or WebSocket scheme, roles, resolves, queues and isolation rules. Identify synchronous and asynchronous paths.
+Collect the REST, GraphQL, gRPC or WebSocket scheme, roles, resolvers, queues and isolation rules. Identify synchronous and asynchronous paths.
 
 ## Invariants and trust boundaries
 

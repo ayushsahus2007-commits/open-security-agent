@@ -1,6 +1,6 @@
 ---
 id: "fundamentos-concorrencia"
-title: " Concurrency, linearizability, and atomicity testing"
+title: "Concurrency, linearizability, and atomicity testing"
 domain: "fundamentos"
 subdomain: "concorrencia"
 source_id: "herlihy"

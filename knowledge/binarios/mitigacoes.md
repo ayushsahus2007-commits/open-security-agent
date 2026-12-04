@@ -25,7 +25,7 @@ ASLR randomizes positioning, DEP/NX limits memory execution, CFI checks indirect
 
 ## Prerequisites
 
- List system, CPU, loader, libraries, compile flags and effective policy.
+List system, CPU, loader, libraries, compile flags and effective policy.
 
 ## Invariants and trust boundaries
 
@@ -33,7 +33,7 @@ The benefit depends on the effective set in the process, libraries and hardware.
 
 ## Failure classes, evidence, and false positives
 
- Build metadata can signal intention without enforcement. Compatibility with plugins can require separate treatment.
+Build metadata can signal intention without enforcement. Compatibility with plugins can require separate treatment.
 
 ## Authorized assessment and evidence interpretation
 
@@ -41,7 +41,7 @@ Compare benign executable static analysis and test process protection status. Co
 
 ## Mitigation, contextual impact, and retesting
 
- Enable applicable protections, remove old libraries, and use compatibility and coverage regression tests. Evaluate the impact by the asset, effective authority, and observable condition described in the analysis.
+Enable applicable protections, remove old libraries, and use compatibility and coverage regression tests. Evaluate the impact by the asset, effective authority, and observable condition described in the analysis.
 
 ## Limitations and open questions
 
@@ -53,4 +53,4 @@ Partial telemetry does not measure coverage of each module. Mitigations reduce r
 
 ## Related article
 
-- [ELF, PE, Mach-O and ABI borders](formatos-abi.md)
+- [ELF, PE, Mach-O and ABI boundaries](formatos-abi.md)

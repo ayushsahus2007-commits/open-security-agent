@@ -1,6 +1,6 @@
 ---
 id: "fundamentos-hardware"
-title: " Hardware, TLB, memory protection and insulation"
+title: "Hardware, TLB, memory protection and isolation"
 domain: "fundamentos"
 subdomain: "hardware"
 source_id: "riscv"
@@ -12,16 +12,16 @@ license: "Original project synthesis"
 content_type: "synthesis"
 review_status: "editorial"
 related_ids: ["binarios-mitigacoes"]
-cwe_ids: []
+cwe_ids: ["CWE-1303"]
 attack_ids: []
 language: "en"
 sha256: "dc6691690ffd552791143463c3dd87f2d9aff3a37c848a4807fcf8436c3bd60a"
 ---
-# Hardware, TLB, memory protection and insulation
+# Hardware, TLB, memory protection and isolation
 
 ## Model and invariant
 
- Translation of addresses and page rights depend on architecture, implementation, virtualization and management of the OS. TLB stores translations; mapping changes require coherence as documented mechanism.
+Translation of addresses and page rights depend on architecture, implementation, virtualization and management of the OS. TLB stores translations; mapping changes require coherence as documented mechanism.
 
 ## Border of trust and interpretation
 

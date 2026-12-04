@@ -12,7 +12,7 @@ license: "Original project synthesis"
 content_type: "synthesis"
 review_status: "editorial"
 related_ids: ["iot-ot-arquitetura-industrial"]
-cwe_ids: []
+cwe_ids: ["CWE-295", "CWE-494"]
 attack_ids: []
 language: "en"
 sha256: "b14ef60b8e3b019b28a6c9b7f4fd98bd498de361133606e05e3e0eac7584d634"
@@ -21,11 +21,11 @@ sha256: "b14ef60b8e3b019b28a6c9b7f4fd98bd498de361133606e05e3e0eac7584d634"
 
 ## Technical overview and architecture
 
-802.1X alloy supplicant, authenticator and authentication service. WPA3 depends on the implemented mode. Bluetooth and NFC have their own proximity and identity borders. Firmware depends on trust root and rollback policy.
+802.1X combines a supplicant, authenticator and authentication service. WPA3 depends on the implemented mode. Bluetooth and NFC have their own proximity and identity boundaries. Firmware depends on trust root and rollback policy.
 
 ## Prerequisites
 
- Inventory SSIDs, EAP, CA server, pairing, NFC readers, firmware versions and update chain.
+Inventory SSIDs, EAP, CA server, pairing, NFC readers, firmware versions and update chain.
 
 ## Invariants and trust boundaries
 
@@ -33,7 +33,7 @@ EAP needs to validate server identity according to deployment. Proximity or tag 
 
 ## Failure classes, evidence, and false positives
 
- Transition mode, roaming, cache and clock affect logs. Proximity can generate false positives of presence. Signed Firmware may be out of version policy.
+Transition mode, roaming, cache and clock affect logs. Proximity can generate false positives of presence. Signed Firmware may be out of version policy.
 
 ## Authorized assessment and evidence interpretation
 
@@ -54,4 +54,4 @@ SP 800-153 precedes WPA3. Confirm current requirements with manufacturer documen
 
 ## Related article
 
-- [OT, Modbus, OPC AU and segmentation for operational safety](arquitetura-industrial.md)
+- [OT, Modbus, OPC UA and segmentation for operational safety](arquitetura-industrial.md)

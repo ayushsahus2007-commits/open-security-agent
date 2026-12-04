@@ -1,6 +1,6 @@
 ---
 id: "cloud-chaves-dados"
-title: " Storage, KMS, private network and cloud tenant"
+title: "Storage, KMS, private network and cloud tenant"
 domain: "cloud"
 subdomain: "chaves-dados"
 source_id: "gcp"
@@ -21,7 +21,7 @@ sha256: "f304f06916897b4ba3995229ae6fb3d6c7a1004720b18393ffa8ba98fccd4866"
 
 ## Technical overview and architecture
 
- Private endpoints control path. Workload, feature, and KMS identities control key operation and use. Envelope encryption separates data key and wrapping key.
+Private endpoints control path. Workload, feature, and KMS identities control key operation and use. Envelope encryption separates data key and wrapping key.
 
 ## Prerequisites
 
@@ -29,11 +29,11 @@ Mapeie buckets, private endpoints, keys, CMBs, service accounts, backups and aud
 
 ## Invariants and trust boundaries
 
- Reading needs data and key authorization as integration. Backup and restore preserve tenant. Logging policies cover relevant data plan and control plan.
+Reading needs data and key authorization as integration. Backup and restore preserve tenant. Logging policies cover relevant data plan and control plan.
 
 ## Failure classes, evidence, and false positives
 
- Protected object in the main endpoint may have another access path. Restore may lose tenant metadata. Absence of log may indicate disabled category.
+Protected object in the main endpoint may have another access path. Restore may lose tenant metadata. Absence of log may indicate disabled category.
 
 ## Authorized assessment and evidence interpretation
 
@@ -41,11 +41,11 @@ Compare policy fixtures and access of the same object along the normal path and 
 
 ## Mitigation, contextual impact, and retesting
 
- Separate keys by relevant border, restrict IAM, force defined network paths and enable appropriate data access logs. Retest recovery and revocation. Evaluate the impact by the asset, effective authority and observable condition described in the analysis.
+Separate keys by relevant boundary, restrict IAM, force defined network paths and enable appropriate data access logs. Retest recovery and revocation. Evaluate the impact by the asset, effective authority and observable condition described in the analysis.
 
 ## Limitations and open questions
 
- Private endpoint does not define object authorization. Log latency or replication affects conclusions.
+Private endpoint does not define object authorization. Log latency or replication affects conclusions.
 
 ## Primary references
 

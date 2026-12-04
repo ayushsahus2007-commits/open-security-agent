@@ -1,6 +1,6 @@
 ---
 id: "fundamentos-compiladores"
-title: " Compilers, undefined behavior, and build artifacts"
+title: "Compilers, undefined behavior, and build artifacts"
 domain: "fundamentos"
 subdomain: "compiladores"
 source_id: "llvm"
@@ -12,7 +12,7 @@ license: "Original project synthesis"
 content_type: "synthesis"
 review_status: "editorial"
 related_ids: ["binarios-formatos-abi"]
-cwe_ids: []
+cwe_ids: ["CWE-758"]
 attack_ids: []
 language: "en"
 sha256: "502d73f80dc72829922c0e74cdf3482ec01fb4d6bce8c029d826fc4e3e3ae4f2"
@@ -21,11 +21,11 @@ sha256: "502d73f80dc72829922c0e74cdf3482ec01fb4d6bce8c029d826fc4e3e3ae4f2"
 
 ## Model and invariant
 
- Source code, IR, instructions and executing state represent different contracts. Optimizations depend on assumptions about memory, aliasing, signal and competition. Undefined behavior limits inferences taken from an isolated execution.
+Source code, IR, instructions and executing state represent different contracts. Optimizations depend on assumptions about memory, aliasing, signal and competition. Undefined behavior limits inferences taken from an isolated execution.
 
 ## Border of trust and interpretation
 
- Validate revision, architecture, toolchain and flags before assigning causality. Symbols of the same revision can diverge between builds. Respect inlining queue and optimization effects by correlating a line.
+Validate revision, architecture, toolchain and flags before assigning causality. Symbols of the same revision can diverge between builds. Respect inlining queue and optimization effects by correlating a line.
 
 ## Validation with synthetic evidence
 

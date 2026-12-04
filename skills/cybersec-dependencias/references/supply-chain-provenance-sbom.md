@@ -6,11 +6,11 @@ SBOM would invent components, provenance describes origin and process of build a
 
 ## Prerequisites
 
- Collect digest, commit, build, builder identity, attestations, SBOM and promotion policy.
+Collect digest, commit, build, builder identity, attestations, SBOM and promotion policy.
 
 ## Invariants and trust boundaries
 
- Accurate verification connect subject digest, signature identity, builder allowed, release and policy. SBOM needs to match the distributed artifact.
+Accurate verification connect subject digest, signature identity, builder allowed, release and policy. SBOM needs to match the distributed artifact.
 
 ## Failure classes, evidence, and false positives
 
@@ -18,11 +18,11 @@ Mutable tag, provenance of another digest and absent transitive dependency break
 
 ## Authorized assessment and evidence interpretation
 
- Validate fixtures of attestations with equal and different digest and synthetic trust policy. Compare SBOM with lockfile and packaged binary metadata.
+Validate fixtures of attestations with equal and different digest and synthetic trust policy. Compare SBOM with lockfile and packaged binary metadata.
 
 ## Mitigation, contextual impact, and retesting
 
- Promote by digest, block absence of required evidence and compare release with the authorized build. Keep time and track exceptions. Evaluate the impact by the asset, effective authority and observable condition described in the analysis.
+Promote by digest, block absence of required evidence and compare release with the authorized build. Keep time and track exceptions. Evaluate the impact by the asset, effective authority and observable condition described in the analysis.
 
 ## Limitations and open questions
 

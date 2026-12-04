@@ -29,7 +29,7 @@ Do not deduce authentication failure from a retransmission. Separate loss, MTU, 
 
 ## Validation with synthetic evidence
 
- Provide two synthetic catches with the same ID and distinct tuples. The conclusion should locate the evidence of migration or formulate concurrent cause from the service events. Register entries, environment version, expected results, observed results and sample limitations.
+Provide two synthetic catches with the same ID and distinct tuples. The conclusion should locate the evidence of migration or formulate concurrent cause from the service events. Register entries, environment version, expected results, observed results and sample limitations.
 
 ## References
 

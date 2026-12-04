@@ -26,7 +26,7 @@ Use ephemeral runners, short identities, fixed dependencies and protected promot
 
 ## Limitations and open questions
 
-Runners themselves and hosted have different limits. Provence depends on the border that controls execution and identity.
+Runners themselves and hosted have different limits. Provence depends on the boundary that controls execution and identity.
 
 ## Primary references
 

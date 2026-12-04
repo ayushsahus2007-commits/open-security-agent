@@ -6,11 +6,11 @@ Auth delegates access and OIDC adds identity. Tokens can be opaque or JWT. Resou
 
 ## Prerequisites
 
- Identify issuer, public and confidential customers, redirect URIs, resource servers, JWKS, streams and token goals.
+Identify issuer, public and confidential clients, redirect URIs, resource servers, JWKS, streams and token goals.
 
 ## Invariants and trust boundaries
 
- Validation uses list of algorithms, key linked to issuer, audience, validity and expected type. Redirects must match the log. PKCE connects the code to the client. JWKS rotation needs planned window.
+Validation uses list of algorithms, key linked to issuer, audience, validity and expected type. Redirects must match the log. PKCE connects the code to the client. JWKS rotation needs planned window.
 
 ## Failure classes, evidence, and false positives
 
@@ -18,7 +18,7 @@ Token ID used as access token, audience confusion and clock out of sync may brea
 
 ## Authorized assessment and evidence interpretation
 
- With synthetic keys and emitters, test acceptance of valid clays, expiration, different audience, different type and controlled rotation. Register only classified error and fictitious identifier.
+With synthetic keys and issuers, test acceptance of valid claims, expiration, different audience, different type and controlled rotation. Register only classified error and fictitious identifier.
 
 ## Mitigation, contextual impact, and retesting
 

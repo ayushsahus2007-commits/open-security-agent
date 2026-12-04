@@ -21,11 +21,11 @@ sha256: "d5804fbd54e374e4fc756ee199f77bdc9c3e1cb483a518691ddb1fa33437edbd"
 
 ## Technical overview and architecture
 
-TLS authenticates endpoints and derives keys per session. QUIC integrates the TLS handleshake and protects transport over UDP. The edge certificate identifies a distinct border from the edge→origin stretch.
+TLS authenticates endpoints and derives keys per session. QUIC integrates the TLS handleshake and protects transport over UDP. The edge certificate identifies a distinct boundary from the edge→origin stretch.
 
 ## Prerequisites
 
- Inventory listers TCP/UDP, versions, TLS tickets, certificates and hops ending TLS. Separate passive capture, edge metrics and service events.
+Inventory listers TCP/UDP, versions, TLS tickets, certificates and hops ending TLS. Separate passive capture, edge metrics and service events.
 
 ## Invariants and trust boundaries
 
@@ -45,7 +45,7 @@ Disable early data for operations in effect, protect the channel to the origin a
 
 ## Limitations and open questions
 
- Filtered UDP/443 may look like TLS regression. Transport encryption limits what a capture reveals. See also RFC 9000 and RFC 9001.
+Filtered UDP/443 may look like TLS regression. Transport encryption limits what a capture reveals. See also RFC 9000 and RFC 9001.
 
 ## Primary references
 

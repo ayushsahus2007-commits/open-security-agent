@@ -1,6 +1,6 @@
 ---
 id: "gestao-evidencia-relatorio"
-title: " Residual risk reports, retests and coverage metrics"
+title: "Residual risk reports, retests and coverage metrics"
 domain: "gestao"
 subdomain: "evidencia-relatorio"
 source_id: "nist"
@@ -25,7 +25,7 @@ A finding associates violated property, evidence, contextual impact, correction 
 
 ## Prerequisites
 
- List scope, versions, owners, evidence, completion criteria and validation window.
+List scope, versions, owners, evidence, completion criteria and validation window.
 
 ## Invariants and trust boundaries
 
@@ -33,7 +33,7 @@ The metric needs denominator, eligibility class, window and rule for inconclusiv
 
 ## Failure classes, evidence, and false positives
 
- Counting closed tickets can hide regressions. Evidence of configuration indicates intent while test evidence measures observed behavior.
+Counting closed tickets can hide regressions. Evidence of configuration indicates intent while test evidence measures observed behavior.
 
 ## Authorized assessment and evidence interpretation
 
@@ -41,11 +41,11 @@ Use synthetic report from two environments, evidence IDs and positive, negative 
 
 ## Mitigation, contextual impact, and retesting
 
- Set SLA, responsible, test and criterion of reopening by finding. Versify risk decision and review date. Evaluate the impact by the asset, the effective authority and the observable condition described in the analysis.
+Set SLA, responsible, test and criterion of reopening by finding. Version risk decision and review date. Evaluate the impact by the asset, the effective authority and the observable condition described in the analysis.
 
 ## Limitations and open questions
 
-Concluding reduced risk requires evidence consistent with borders and threats. Unknown populations require undetermined coverage.
+Concluding reduced risk requires evidence consistent with boundaries and threats. Unknown populations require undetermined coverage.
 
 ## Primary references
 

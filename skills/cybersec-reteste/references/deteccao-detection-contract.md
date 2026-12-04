@@ -2,13 +2,13 @@
 
 ## Technical overview and architecture
 
- Treat a rule as a function of normalized events and time window. To play the result, register field mapping, parser and backend versions, clock and deduplication. SOC needs metrics for acquisition, processing, decision and sorting, because a correct rule does not compensate for loss of events prior to the mechanism.
+Treat a rule as a function of normalized events and time window. To play the result, register field mapping, parser and backend versions, clock and deduplication. SOC needs metrics for acquisition, processing, decision and sorting, because a correct rule does not compensate for loss of events prior to the mechanism.
 
 ## Prerequisites
 
 Get a synthetic batch with host IDs, boot and event, font, sequence, moment of occurrence and ingestion. Declare time accuracy, timezone, origin of each clock and duration of the UTC window.
 
-## Invariants, borders and hypotheses
+## Invariants, boundaries and hypotheses
 
 - The conversion of Sigma needs to preserve the applicable predicates including absence of field and type of value.
 - Late events enter according to event time policy and watermark. Delay after retention generates partial coverage and precise counting.
@@ -18,7 +18,7 @@ Get a synthetic batch with host IDs, boot and event, font, sequence, moment of o
 
 ## Authorised evaluation
 
- Set up an independent reference with at least five categories: full positive event, negative legitimate activity, missing fields, delayed and duplicated event. Register which would be eligible before sending to the collector. Compare the reference label, offline predicate evaluation, backend result and screening output. If the expected positive label was left unwarned, investigate first loss of input, parser or schema, then window, rule and delivery.
+Set up an independent reference with at least five categories: full positive event, negative legitimate activity, missing fields, delayed and duplicated event. Register which would be eligible before sending to the collector. Compare the reference label, offline predicate evaluation, backend result and screening output. If the expected positive label was left unwarned, investigate first loss of input, parser or schema, then window, rule and delivery.
 
 ## False positives, impact, mitigation and retest
 

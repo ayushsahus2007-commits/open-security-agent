@@ -2,7 +2,7 @@
 
 ## Technical overview and architecture
 
- Sensors send events to the collector, which normalizes and delivers to the detection mechanism. Sigma formalizes selection, condition and parts of the contract; conversion materializes specific query.
+Sensors send events to the collector, which normalizes and delivers to the detection mechanism. Sigma formalizes selection, condition and parts of the contract; conversion materializes specific query.
 
 ## Prerequisites
 

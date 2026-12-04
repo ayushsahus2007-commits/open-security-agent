@@ -21,11 +21,11 @@ sha256: "b7ca6469834ff94ac57eb730bdf68a42d99247047b77317a73041395bdb176ce"
 
 ## Technical overview and architecture
 
- Trust anchors, path validation, name policy, key use, and revocation determine trust. Signature links data to an authenticated key for a purpose.
+Trust anchors, path validation, name policy, key use, and revocation determine trust. Signature links data to an authenticated key for a purpose.
 
 ## Prerequisites
 
- Catalog roots, intermediates, key per use, ownership, validity, storage, restor and access trail.
+Catalog roots, intermediates, key per use, ownership, validity, storage, restor and access trail.
 
 ## Invariants and trust boundaries
 
@@ -33,15 +33,15 @@ The private key has limited access and track. Validation requires use, identity 
 
 ## Failure classes, evidence, and false positives
 
- Clock skew, wrong middleman, unavailable revocation and cache may appear as the same failure. Decryption key retention requires own policy.
+Clock skew, wrong middleman, unavailable revocation and cache may appear as the same failure. Decryption key retention requires own policy.
 
 ## Authorized assessment and evidence interpretation
 
- Set up synthetic certificates for different use, identity and validity. Register the effective validation rule and test the rotation window.
+Set up synthetic certificates for different use, identity and validity. Register the effective validation rule and test the rotation window.
 
 ## Mitigation, contextual impact, and retesting
 
- Define signature with separate keys, rotation with controlled overlap, quarantine due to commitment and recovery tested. Evaluate the impact by the asset, effective authority and observable condition described in the analysis.
+Define signature with separate keys, rotation with controlled overlap, quarantine due to commitment and recovery tested. Evaluate the impact by the asset, effective authority and observable condition described in the analysis.
 
 ## Limitations and open questions
 

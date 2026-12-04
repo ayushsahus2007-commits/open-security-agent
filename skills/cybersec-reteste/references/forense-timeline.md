@@ -6,11 +6,11 @@ The timeline integrates times of creation, writing, event and ingestion, tied to
 
 ## Prerequisites
 
- Identify fonts, formats, drive, clock offset, boot IDs, and memory collection or proof disk.
+Identify fonts, formats, drive, clock offset, boot IDs, and memory collection or proof disk.
 
 ## Invariants and trust boundaries
 
- Register raw and normalized timestamp, offset and trust. Order relationships are only strong with temporal consistency or explicit causality.
+Register raw and normalized timestamp, offset and trust. Order relationships are only strong with temporal consistency or explicit causality.
 
 ## Failure classes, evidence, and false positives
 

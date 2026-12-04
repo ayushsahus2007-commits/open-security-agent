@@ -6,7 +6,7 @@ The chain converts method, URI, authority, headers and frame. The cache has key,
 
 ## Prerequisites
 
- List CDN, reverse proxies, backgrounds, HTTP versions, redirects and cache key rules. Separate configured, published and observed.
+List CDN, reverse proxies, backgrounds, HTTP versions, redirects and cache key rules. Separate configured, published and observed.
 
 ## Invariants and trust boundaries
 
@@ -22,11 +22,11 @@ Use local fixtures with two fictional profiles and represent each decision as ke
 
 ## Mitigation, contextual impact, and retesting
 
- Define explicit policy for private responses, align normalization and reject ambiguous entries by default in parser. Retest variants, revalidation, miss cache and session change. Evaluate the impact by the asset, effective authority and the observable condition described in the analysis.
+Define explicit policy for private responses, align normalization and reject ambiguous entries by default in parser. Retest variants, revalidation, miss cache and session change. Evaluate the impact by the asset, effective authority and the observable condition described in the analysis.
 
 ## Limitations and open questions
 
- Heads Age and Vary need joint analysis with the CDN. Exposure proof requires evidence of content and context. See RFC 9110 and 9112.
+Heads Age and Vary need joint analysis with the CDN. Exposure proof requires evidence of content and context. See RFC 9110 and 9112.
 
 ## Primary references
 

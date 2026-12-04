@@ -1,6 +1,6 @@
 ---
 id: "fundamentos-grafos"
-title: " Graphs, transitive reachability, and governance"
+title: "Graphs, transitive reachability, and governance"
 domain: "fundamentos"
 subdomain: "grafos"
 source_id: "mit-mcs"
@@ -29,7 +29,7 @@ A potential administration edge and a direct reading edge have distinct semantic
 
 ## Validation with synthetic evidence
 
- Provide a fictional ACL graph with nesting and an expired edge. Compare observable and candidate path with short proof or missing data. Register entries, environment version, expected results, observed results and sample limitations.
+Provide a fictional ACL graph with nesting and an expired edge. Compare observable and candidate path with short proof or missing data. Register entries, environment version, expected results, observed results and sample limitations.
 
 ## References
 

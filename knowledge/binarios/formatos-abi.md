@@ -1,6 +1,6 @@
 ---
 id: "binarios-formatos-abi"
-title: " ELF, PE, Mach-O and ABI borders"
+title: "ELF, PE, Mach-O and ABI boundaries"
 domain: "binarios"
 subdomain: "formatos-abi"
 source_id: "linux"
@@ -12,20 +12,20 @@ license: "Original project synthesis"
 content_type: "synthesis"
 review_status: "editorial"
 related_ids: ["binarios-mitigacoes"]
-cwe_ids: []
+cwe_ids: ["CWE-125", "CWE-190"]
 attack_ids: []
 language: "en"
 sha256: "7bba76fe9c021555d78f185e17aba8a42a7675146acb6eacf890150beccbecf8"
 ---
-# ELF, PE, Mach-O and ABI borders
+# ELF, PE, Mach-O and ABI boundaries
 
 ## Technical overview and architecture
 
- ELF uses segments and sections, PE uses its layout and directories, Mach-O uses load commands. ABI fixed call, registers, alignment and data representation.
+ELF uses segments and sections, PE uses its layout and directories, Mach-O uses load commands. ABI fixed call, registers, alignment and data representation.
 
 ## Prerequisites
 
- Register architecture (x86-64/ARM64), toolchain, build ID, symbols and loader configuration of benign binaries.
+Register architecture (x86-64/ARM64), toolchain, build ID, symbols and loader configuration of benign binaries.
 
 ## Invariants and trust boundaries
 
@@ -41,11 +41,11 @@ Compare static metadata to process mappings of a benign executable. Work with re
 
 ## Mitigation, contextual impact, and retesting
 
- Validate truncation limits and ranges, use mature libraries and retest intact files and fixtures without complete structure. Evaluate the impact by asset, effective authority and observable condition described in the analysis.
+Validate truncation limits and ranges, use mature libraries and retest intact files and fixtures without complete structure. Evaluate the impact by asset, effective authority and observable condition described in the analysis.
 
 ## Limitations and open questions
 
- Analysis in one architecture does not confirm coverage of the others. Check the ABI of each platform.
+Analysis in one architecture does not confirm coverage of the others. Check the ABI of each platform.
 
 ## Primary references
 
