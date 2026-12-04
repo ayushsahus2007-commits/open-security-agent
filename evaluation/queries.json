@@ -74,5 +74,49 @@
   [
     "prompt injection",
     "ia-prompt-injection"
+  ],
+  [
+    "path traversal",
+    "web-path-traversal-file-upload"
+  ],
+  [
+    "command injection",
+    "web-command-code-injection"
+  ],
+  [
+    "prototype pollution",
+    "web-deserialization-prototype-pollution"
+  ],
+  [
+    "SSTI",
+    "web-ssti-expression-injection"
+  ],
+  [
+    "XXE",
+    "web-xxe-unsafe-parsers"
+  ],
+  [
+    "GraphQL WebSocket",
+    "apis-graphql-grpc-websockets"
+  ],
+  [
+    "mass assignment",
+    "apis-mass-assignment-data-exposure"
+  ],
+  [
+    "TOCTOU race conditions",
+    "apis-business-logic-race-conditions"
+  ],
+  [
+    "row level security",
+    "dados-database-rls-least-privilege"
+  ],
+  [
+    "STRIDE threat modeling",
+    "pesquisa-threat-modeling-architecture-review"
+  ],
+  [
+    "excessive agency LLM",
+    "ia-llm-output-agency-consumption"
   ]
 ]

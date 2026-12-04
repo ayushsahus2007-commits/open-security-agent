@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#0e1511">
-  <meta name="description" content="An open-source security team for coding agents. Review code, triage evidence, and retest approved fixes.">
+  <meta name="description" content="An open-source security team for coding agents. Adaptive discovery, 95+ security playbooks aligned with OWASP ASVS 5.0 & CWE Top 25, evidence verification, and automated retesting.">
   <title>Open Security Agent — An open-source security team for coding agents</title>
   <link rel="stylesheet" href="style.css">
   <script src="site.js" defer></script>
@@ -25,7 +25,7 @@
       <div class="hero-copy">
         <p class="eyebrow"><span aria-hidden="true"></span> OPEN-SOURCE CYBERSECURITY</p>
         <h1 id="hero-title">Meet your AI<br>security <em>team.</em></h1>
-        <p class="intro">Put eight specialists to work in your coding agent. Review code and cloud evidence, verify findings, and retest approved fixes.</p>
+        <p class="intro">Put eight specialists and 95+ searchable security playbooks to work in your coding agent. Fingerprint any stack, verify architecture and code against OWASP ASVS 5.0 &amp; CWE Top 25, fix root causes, and retest.</p>
         <div class="hero-actions">
           <a class="button primary" href="https://github.com/iannini25/open-security-agent"><span>Explore on GitHub</span><span class="button-icon"><img src="brands/github.svg" alt="" width="21" height="21"></span></a>
           <a class="quiet-link" href="#team">Meet the team <span aria-hidden="true">↓</span></a>
@@ -66,7 +66,7 @@
         <article class="member" style="--role:#fa7c6e;--delay:0ms">
           <a href="https://github.com/iannini25/open-security-agent/blob/main/agents/red.md">
             <div class="member-art"><img src="assets/mascots/red.jpg" alt="" width="160" height="205" loading="lazy" decoding="async"></div>
-            <div class="member-copy"><p class="role">Red Team</p><h3>Scout<span aria-hidden="true">↗</span></h3><p>Leads scoped reviews and traces risky assumptions through code.</p></div>
+            <div class="member-copy"><p class="role">Red Team</p><h3>Scout<span aria-hidden="true">↗</span></h3><p>Fingerprints the stack, maps trust boundaries, and traces risk through code.</p></div>
           </a>
         </article>
         <article class="member" style="--role:#83b7ff;--delay:55ms">
@@ -78,7 +78,7 @@
         <article class="member" style="--role:#f4d36c;--delay:110ms">
           <a href="https://github.com/iannini25/open-security-agent/blob/main/agents/yellow.md">
             <div class="member-art"><img src="assets/mascots/yellow.jpg" alt="" width="160" height="205" loading="lazy" decoding="async"></div>
-            <div class="member-copy"><p class="role">Yellow Team</p><h3>Blueprint<span aria-hidden="true">↗</span></h3><p>Designs controls and specifies how to verify them.</p></div>
+            <div class="member-copy"><p class="role">Yellow Team</p><h3>Blueprint<span aria-hidden="true">↗</span></h3><p>Eliminates architectural flaws with boundary-level controls and ADRs.</p></div>
           </a>
         </article>
         <article class="member" style="--role:#c3a1f5;--delay:165ms">
@@ -116,16 +116,17 @@
 
     <section class="section workflow" id="workflow" aria-labelledby="workflow-title">
       <div class="section-heading">
-        <p class="eyebrow"><span aria-hidden="true"></span> THE WORKFLOW</p>
-        <h2 id="workflow-title">From first finding<br><em>to verified fix.</em></h2>
-        <p>Review Kubernetes manifests, SARIF reports, AWS access findings, and local HTML. Compare evidence before and after an approved change.</p>
+        <p class="eyebrow"><span aria-hidden="true"></span> ADAPTIVE WORKFLOW</p>
+        <h2 id="workflow-title">From stack discovery<br><em>to verified fix.</em></h2>
+        <p>Adapts to any software—from a small web app to a distributed cloud or AI platform—using stack-adaptive checklists across web, APIs, auth, business logic, databases, IaC, CI/CD, and LLMs.</p>
       </div>
       <ol class="steps">
-        <li><strong>Review</strong><span>Scout traces the risk.</span></li>
-        <li><strong>Verify</strong><span>Lens checks the evidence.</span></li>
-        <li><strong>Fix</strong><span>Forge applies the change.</span></li>
-        <li><strong>Retest</strong><span>Echo verifies the result.</span></li>
+        <li><strong>Discover</strong><span>Scout fingerprints stack &amp; trust boundaries.</span></li>
+        <li><strong>Verify</strong><span>Lens challenges evidence across layers.</span></li>
+        <li><strong>Fix</strong><span>Blueprint &amp; Forge repair the root cause.</span></li>
+        <li><strong>Retest</strong><span>Echo proves before/after coverage.</span></li>
       </ol>
+      <p style="margin-bottom:1.5rem"><a class="quiet-link" href="https://github.com/iannini25/open-security-agent/blob/main/docs/security-roadmap.md">Read the security roadmap <span aria-hidden="true">↗</span></a> &nbsp;·&nbsp; <a class="quiet-link" href="https://github.com/iannini25/open-security-agent/blob/main/docs/adaptive-checklists.md">Browse adaptive checklists <span aria-hidden="true">↗</span></a></p>
       <div class="terminal" id="demo">
         <div class="terminal-bar"><span class="dots" aria-hidden="true"><i></i><i></i><i></i></span><span>Kubernetes retest demo</span></div>
         <div class="terminal-body">

@@ -106,7 +106,18 @@ class KnowledgeTest(unittest.TestCase):
             self.assertEqual(search(db,"the da",3),[])
 
     def test_english_security_topics_include_cwe_mappings(self):
-        expected = {"SQL injection": "CWE-89", "XSS": "CWE-79", "SSRF": "CWE-918", "prompt injection": "CWE-1427"}
+        expected = {
+            "SQL injection": "CWE-89",
+            "XSS": "CWE-79",
+            "SSRF": "CWE-918",
+            "prompt injection": "CWE-1427",
+            "path traversal": "CWE-22",
+            "command injection": "CWE-78",
+            "prototype pollution": "CWE-1321",
+            "XXE": "CWE-611",
+            "mass assignment": "CWE-915",
+            "row level security": "CWE-284",
+        }
         with closing(database()) as db:
             self.assertTrue(all(row["language"] == "en" for row in catalog(db)))
             for query, cwe in expected.items():

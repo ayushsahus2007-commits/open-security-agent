@@ -4,7 +4,7 @@
 
 **An AI-powered cybersecurity toolkit for pentest-oriented review, defense, and remediation.** Give your coding agent a scoped change. The team traces risk in code, cloud reports, and configuration, challenges findings against evidence, and retests approved fixes.
 
-[Project site](https://iannini25.github.io/open-security-agent/) · [Getting started](docs/primeiros-passos.md) · [Agent setup](docs/clients.md) · [Coverage and validation](docs/validation.md) · [Research notes](docs/research.md)
+[Project site](https://opensecurityagent.bernardoiannini.com/) · [Getting started](docs/primeiros-passos.md) · [Security roadmap](docs/security-roadmap.md) · [Adaptive checklists](docs/adaptive-checklists.md) · [Agent setup](docs/clients.md) · [Coverage and validation](docs/validation.md) · [Research notes](docs/research.md)
 
 ## Meet the team
 
@@ -87,19 +87,21 @@ To use an agent, open this checkout in your client and paste:
 
 ```mermaid
 flowchart TD
-    R["Red Team scopes and traces the change"] --> V["Security Review checks the evidence"]
-    V -->|"Evidence missing"| R
+    D["Phase 0: Discovery & Stack Fingerprinting (Red + cybersec-descoberta)"] --> T["Phase 1-2: Trust Boundaries, STRIDE & Adaptive Checklists"]
+    T --> R["Phase 3: Multi-Layer Trace & Verification (Red)"]
+    R --> V["Security Review challenges the evidence"]
+    V -->|"Evidence missing / deeper trace"| R
     V -->|"Supported"| B["Blue Team designs a detection"]
-    V -->|"Supported"| Y["Yellow Team chooses a control"]
-    Y --> F["Security Builder prepares the fix"]
+    V -->|"Supported"| Y["Yellow Team designs a systemic control"]
+    Y --> F["Security Builder implements the fix + tests"]
     Y --> O["Orange writes developer guidance"]
     B --> G["Green prepares the rollout"]
-    B --> P["Purple verifies coverage"]
+    B --> P["Purple independently retests & verifies coverage"]
     F --> P
-    P --> H["Red delivers findings and remaining gaps"]
+    P --> H["Red delivers prioritized findings and remaining gaps"]
 ```
 
-Red leads the review. Use only the roles a change needs. For a one-file configuration fix, Red, Security Review and a retest may be enough. Each role has a [short operating brief](agents/). On hosts with native delegation, the reviewer can work in its own context. In a single session, identify a second pass as a self-review.
+Red leads the review—starting with Phase 0 discovery (`skills/cybersec-descoberta`) and the [stack-adaptive checklists](docs/adaptive-checklists.md) so the assessment adapts automatically to any codebase, from a single-service app to a distributed platform. Use only the roles a change needs. For a one-file configuration fix, Red, Security Review and a retest may be enough. Each role has a [short operating brief](agents/). On hosts with native delegation, the reviewer can work in its own context. In a single session, identify a second pass as a self-review.
 
 ## Install from source
 
@@ -113,9 +115,9 @@ uvx --from git+https://github.com/iannini25/open-security-agent@main open-securi
 
 | Layer | What ships | What you get |
 | --- | --- | --- |
-| [Knowledge](knowledge/) | 68 technical notes in English across identity, APIs, cloud, containers, cryptography, detection and other domains | A searchable section, file hash and primary source |
-| [Architecture](architecture/) | Six original guides and decisions | Worked cases for tenant jobs, policy adapters, approval independence, tool permissions and monitoring |
-| [Skills](skills/) | Seven portable specialties plus a project entry point | Load the review method relevant to the change |
+| [Knowledge](knowledge/) | 88 technical notes in English across web, APIs, identity, data, cloud, containers, cryptography, AI/LLM, supply chain, detection and other domains | A searchable section, file hash, CWE mappings and primary sources |
+| [Architecture](architecture/) | Seven original guides and decisions, including the adaptive end-to-end assessment workflow | Worked cases for discovery-to-retest workflow, tenant jobs, policy adapters, approval independence, tool permissions and monitoring |
+| [Skills](skills/) | Eight portable specialties (starting with Phase 0 discovery) plus a project entry point | Fingerprint any software stack and load the review methods relevant to the change |
 | [Agents](agents/) | Red, Blue, Yellow, Purple, Orange, Green, Security Review and Security Builder | Scoped handoffs from evidence to change ownership |
 | [Tools](tools/) | Local manifest review, SARIF triage, AWS finding import, browser form inspection and checkpoints | Structured evidence you can inspect or compare |
 | [Integrations](integrations/) | Project instructions, native role definitions, optional read-only MCP and a Harness profile generator | One corpus shared across the six supported entry points |
@@ -145,6 +147,6 @@ flowchart LR
 
 ## What was measured
 
-The included retrieval benchmark places the expected document first on 12 of 12 positive keyword queries. All three deliberately unrelated queries returned empty. The cases are small, project-authored regression checks. Run `python3 evaluation/benchmark.py` to measure the same workload on your machine. [Cases and timings](evaluation/results.json)
+The included retrieval benchmark places the expected document first on 27 of 27 positive keyword queries across web, APIs, identity, data, cloud, AI/LLM, supply chain, and architecture domains. All three deliberately unrelated queries returned empty. Run `python3 evaluation/benchmark.py` to measure the same workload on your machine. [Cases and timings](evaluation/results.json)
 
 For contributions, start with one control, one example with evidence and one example where the control should stay quiet. [Contributing](CONTRIBUTING.md) · [Security reports](SECURITY.md) · [Apache 2.0](LICENSE) · [Attribution](NOTICE)
