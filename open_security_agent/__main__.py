@@ -7,7 +7,7 @@ import sys
 import tempfile
 from pathlib import Path
 
-from . import catalog, coverage, finding, secret_scan
+from . import catalog, coverage, finding, installer, secret_scan
 from .inputs import read_scoped
 from .aws import triage_aws
 from .review import PROFILES, audit, compare, retest_manifests
@@ -93,6 +93,10 @@ def main():
     ledger = commands.add_parser("coverage", help="describe capabilities or summarize a declared review ledger")
     ledger.add_argument("ledger", nargs="?")
     ledger.add_argument("--scope", type=Path)
+    inst = commands.add_parser("install", help="install Open Security Agent plugin files into a project")
+    inst.add_argument("--client", choices=installer.SUPPORTED_CLIENTS, default="all")
+    inst.add_argument("--project", type=Path, default=Path.cwd())
+    inst.add_argument("--force", action="store_true", help="overwrite differing existing plugin files")
     commands.add_parser("replay-demo", help="replay bundled synthetic security telemetry")
     commands.add_parser("demo", help="run review and retest against two bundled manifests")
     args = parser.parse_args()
@@ -130,6 +134,8 @@ def main():
             if args.scope is None:
                 parser.error("coverage requires --scope when a ledger is supplied")
             data = coverage.assess(finding.parse(read_scoped(args.scope, args.ledger)))
+    elif args.command == "install":
+        data = installer.install_plugin(args.client, args.project, args.force)
     elif args.command == "replay-demo":
         data = replay_demo()
     elif args.command == "review":

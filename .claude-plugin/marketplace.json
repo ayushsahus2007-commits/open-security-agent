@@ -1,0 +1,28 @@
+{
+  "name": "open-security-agent",
+  "owner": {
+    "name": "Bernardo Araújo Iannini",
+    "url": "https://github.com/iannini25"
+  },
+  "metadata": {
+    "description": "Open Security Agent — AI-powered cybersecurity team plugin with 8 specialist agents, 8 portable skills, and 95+ searchable security playbooks.",
+    "version": "0.4.0",
+    "homepage": "https://opensecurityagent.bernardoiannini.com/"
+  },
+  "plugins": [
+    {
+      "name": "open-security-agent",
+      "source": "./",
+      "description": "AI-powered cybersecurity team plugin for coding agents: Phase 0 stack discovery, 95+ OWASP ASVS 5.0 & CWE Top 25 playbooks, adversarial Red Team review, systemic fixes, and automated retesting.",
+      "version": "0.4.0",
+      "author": {
+        "name": "Bernardo Araújo Iannini",
+        "url": "https://github.com/iannini25"
+      },
+      "homepage": "https://opensecurityagent.bernardoiannini.com/",
+      "repository": "https://github.com/iannini25/open-security-agent",
+      "license": "Apache-2.0",
+      "category": "security"
+    }
+  ]
+}

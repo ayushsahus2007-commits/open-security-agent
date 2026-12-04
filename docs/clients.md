@@ -1,17 +1,27 @@
 # Use your coding agent
 
-Open the Open Security Agent checkout as a workspace. Give the client access to a second local source folder only when that folder is part of your review. Use this prompt on any client:
+Open Security Agent ships as a **universal plugin** for modern coding agents (`plugin.json` for Antigravity, `.claude-plugin/` for Claude Code, `.cursor-plugin/` for Cursor, `gemini-extension.json` for Gemini CLI, plus the universal `open-security-agent install` CLI for Codex, Windsurf, GitHub Copilot, OpenCode, and DeepSeek).
 
-> Read AGENTS.md and agents/red.md from the Open Security Agent checkout. Review the scoped local change with the most relevant skill in skills/. Keep verified facts, assumptions and unreviewed surfaces visible. Run python -m open_security_agent from the Open Security Agent directory. Use the builder role only for a requested change.
+## Fastest setup — paste one prompt into your AI
 
-| Client | Project entry in this release | How to start |
+Open your target project in any coding agent and paste:
+
+> Install the Open Security Agent plugin from `https://github.com/iannini25/open-security-agent` into this project. Run `uvx --from git+https://github.com/iannini25/open-security-agent.git open-security-agent install --client all --project .` (or clone the repo and run `python3 -m open_security_agent install --client all --project <this-project>`). Then activate `cybersec-descoberta`, map trust boundaries and STRIDE threats, and run an adversarial Red Team review across our highest-risk attack paths.
+
+## Native & CLI plugin installation by client
+
+| Client | Plugin manifest / installed layout | How to install |
 | --- | --- | --- |
-| Codex | AGENTS.md, .agents/skills/open-security-agent-review and .codex/agents/*.toml | Open this checkout and request the open-security-agent-review skill. The eight custom roles are available to clients supporting project agents. |
-| Claude Code | CLAUDE.md, .claude/skills/open-security-agent-review and .claude/agents/*.md | Open this checkout, enter `/open-security-agent-review` and name a file. The leader can delegate to `open-security-agent-security-review`. |
-| Cursor | .cursor/rules/open_security_agent.mdc and AGENTS.md | Open the folder and mention `@open-security-agent` or explicitly ask the agent to read AGENTS.md. |
-| Grok Build | AGENTS.md | Open the checkout in a trusted session and paste the shared prompt. |
-| Antigravity | GEMINI.md, AGENTS.md and .agents/skills/open-security-agent-review | Open the workspace and ask to use open-security-agent-review on the sample manifest. |
-| DeepSeek Harness | AGENTS.md, .dsh/skills/open-security-agent-review and an optional Cordis profile | Open this checkout as the session workspace. For searchable MCP resources use the profile below. |
+| **All agents** | `.agents/skills/`, `.claude/`, `.codex/`, `.cursor/`, `.windsurf/`, `.github/instructions/`, `.dsh/` | `uvx --from git+https://github.com/iannini25/open-security-agent.git open-security-agent install --client all --project .` |
+| **Claude Code** | `.claude-plugin/marketplace.json`, `.claude/skills/`, `.claude/agents/*.md` | `/plugin marketplace add iannini25/open-security-agent` then `/plugin install open-security-agent@open-security-agent` (or `--client claude`) |
+| **Antigravity** | Root `plugin.json`, `skills/`, `agents/`, `rules/AGENTS.md` | `git clone https://github.com/iannini25/open-security-agent.git ~/.gemini/config/plugins/open-security-agent` (or `--client antigravity`) |
+| **Codex** | `AGENTS.md`, `.agents/skills/`, `.codex/agents/*.toml` | `uvx --from git+https://github.com/iannini25/open-security-agent.git open-security-agent install --client codex --project .` |
+| **Cursor** | `.cursor-plugin/plugin.json`, `.cursor/rules/open_security_agent.mdc`, `.agents/skills/` | `uvx --from git+https://github.com/iannini25/open-security-agent.git open-security-agent install --client cursor --project .` |
+| **Windsurf** | `.windsurf/rules/open-security-agent.md`, `.agents/skills/` | `uvx --from git+https://github.com/iannini25/open-security-agent.git open-security-agent install --client windsurf --project .` |
+| **GitHub Copilot** | `.github/instructions/open-security-agent.instructions.md`, `.agents/skills/` | `uvx --from git+https://github.com/iannini25/open-security-agent.git open-security-agent install --client copilot --project .` |
+| **Gemini CLI** | `gemini-extension.json`, `GEMINI.md`, `.agents/skills/` | `gemini extensions install https://github.com/iannini25/open-security-agent` (or `--client gemini`) |
+| **OpenCode / Grok Build** | `AGENTS.md`, `.agents/skills/` | `uvx --from git+https://github.com/iannini25/open-security-agent.git open-security-agent install --client opencode --project .` |
+| **DeepSeek Harness** | `AGENTS.md`, `.dsh/skills/` and optional Cordis profile | `uvx --from git+https://github.com/iannini25/open-security-agent.git open-security-agent install --client deepseek --project .` |
 
 The project includes eight native role declarations for each of Codex and Claude. The other entries use role briefs on demand. Host versions and permissions determine tool and model access. The profile for Harness emphasizes skills and the catalog. The terminal CLI can perform the manifest or browser check separately. [Validation by client](validation.md)
 
@@ -42,6 +52,6 @@ Open the local URL printed by Harness, select this checkout as the workspace, se
 
 ## Portable specialty installation
 
-Run `python3 integrations/install_skills.py --help`. The modes are `codex`, `claude`, `both` (Codex and Claude), `antigravity` and `deepseek`. They copy the seven self-contained specialty folders. The complete kit runs from its checkout. For Cursor or Grok Build, point the agent at the checkout README and role briefs.
+Run `python3 -m open_security_agent install --help` or `python3 integrations/install_skills.py --help`. The universal installer supports `all`, `claude`, `codex`, `antigravity`, `cursor`, `windsurf`, `copilot`, `gemini`, `opencode`, and `deepseek`, installing all eight self-contained specialty skills plus native agent briefs and rules cleanly without overwriting modified user files.
 
 [Codex skills](https://developers.openai.com/codex/skills/) · [Codex agents](https://developers.openai.com/codex/subagents/) · [Claude Code skills](https://code.claude.com/docs/en/skills) · [Claude subagents](https://code.claude.com/docs/en/sub-agents) · [Cursor rules](https://cursor.com/docs/context/rules) · [Grok Build](https://x.ai/news/grok-build-cli) · [Antigravity workspace rules](https://antigravity.google/docs/commands/learn/)

@@ -4,7 +4,31 @@
 
 **An AI-powered cybersecurity toolkit for pentest-oriented review, defense, and remediation.** Give your coding agent a scoped change. The team traces risk in code, cloud reports, and configuration, challenges findings against evidence, and retests approved fixes.
 
-[Project site](https://opensecurityagent.bernardoiannini.com/) · [Getting started](docs/primeiros-passos.md) · [Security roadmap](docs/security-roadmap.md) · [Adaptive checklists](docs/adaptive-checklists.md) · [Agent setup](docs/clients.md) · [Coverage and validation](docs/validation.md) · [Research notes](docs/research.md)
+[Project site](https://opensecurityagent.bernardoiannini.com/) · [Install as a plugin](#install-as-a-plugin) · [Getting started](docs/primeiros-passos.md) · [Security roadmap](docs/security-roadmap.md) · [Adaptive checklists](docs/adaptive-checklists.md) · [Agent setup](docs/clients.md) · [Coverage and validation](docs/validation.md)
+
+## Install as a plugin
+
+### Option 1 — Paste one prompt into your AI coding agent (easiest)
+
+Open **your project** in **Antigravity, Claude Code, Codex, Cursor, Windsurf, GitHub Copilot, Gemini CLI, OpenCode, or DeepSeek** and paste this prompt:
+
+> Install the Open Security Agent plugin from `https://github.com/iannini25/open-security-agent` into this project. Run `uvx --from git+https://github.com/iannini25/open-security-agent.git open-security-agent install --client all --project .` (or clone the repo and run `python3 -m open_security_agent install --client all --project <this-project>` if `uvx` is unavailable). Once installed, activate the `cybersec-descoberta` skill, fingerprint this repository's stack, map trust boundaries and STRIDE threats, and run an adversarial Red Team security review across our highest-risk attack paths.
+
+### Option 2 — Direct 1-command plugin install per agent
+
+| Coding Agent | Native / CLI Plugin Install |
+| --- | --- |
+| **All agents (universal)** | `uvx --from git+https://github.com/iannini25/open-security-agent.git open-security-agent install --client all --project .` |
+| **Claude Code** | `/plugin marketplace add iannini25/open-security-agent` then `/plugin install open-security-agent@open-security-agent` |
+| **Antigravity** | `git clone https://github.com/iannini25/open-security-agent.git ~/.gemini/config/plugins/open-security-agent` (or `--client antigravity`) |
+| **Gemini CLI** | `gemini extensions install https://github.com/iannini25/open-security-agent` |
+| **Codex** | `uvx --from git+https://github.com/iannini25/open-security-agent.git open-security-agent install --client codex --project .` |
+| **Cursor** | `uvx --from git+https://github.com/iannini25/open-security-agent.git open-security-agent install --client cursor --project .` |
+| **Windsurf** | `uvx --from git+https://github.com/iannini25/open-security-agent.git open-security-agent install --client windsurf --project .` |
+| **GitHub Copilot** | `uvx --from git+https://github.com/iannini25/open-security-agent.git open-security-agent install --client copilot --project .` |
+| **OpenCode / DeepSeek** | `uvx --from git+https://github.com/iannini25/open-security-agent.git open-security-agent install --client opencode --project .` (or `--client deepseek`) |
+
+The installer writes skills, native agent definitions, and client rules safely without overwriting modified local files (pass `--force` only if you want to update an existing installation). See the full [Agent setup guide](docs/clients.md).
 
 ## Meet the team
 
@@ -12,7 +36,7 @@ The mascots represent eight roles your coding agent can use during a review.
 
 <table>
 <tr>
-<td width="25%" valign="top"><img src="assets/mascots/red.jpg" width="96" alt="Scout mascot"><br><strong>Scout</strong><br><a href="agents/red.md">Red Team</a><br>Leads scoped reviews and identifies risky assumptions in code.</td>
+<td width="25%" valign="top"><img src="assets/mascots/red.jpg" width="96" alt="Scout mascot"><br><strong>Scout</strong><br><a href="agents/red.md">Red Team</a><br>Adversarial lead: fingerprints stacks, chains bypasses and traces compound attack paths.</td>
 <td width="25%" valign="top"><img src="assets/mascots/blue.jpg" width="96" alt="Sentinel mascot"><br><strong>Sentinel</strong><br><a href="agents/blue.md">Blue Team</a><br>Defines detections, expected signals and response handoffs.</td>
 <td width="25%" valign="top"><img src="assets/mascots/yellow.jpg" width="96" alt="Blueprint mascot"><br><strong>Blueprint</strong><br><a href="agents/yellow.md">Yellow Team</a><br>Designs security controls and records trade-offs.</td>
 <td width="25%" valign="top"><img src="assets/mascots/purple.jpg" width="96" alt="Echo mascot"><br><strong>Echo</strong><br><a href="agents/purple.md">Purple Team</a><br>Retests fixes and checks that detections cover the finding.</td>
@@ -120,7 +144,7 @@ uvx --from git+https://github.com/iannini25/open-security-agent@main open-securi
 | [Skills](skills/) | Eight portable specialties (starting with Phase 0 discovery) plus a project entry point | Fingerprint any software stack and load the review methods relevant to the change |
 | [Agents](agents/) | Red, Blue, Yellow, Purple, Orange, Green, Security Review and Security Builder | Scoped handoffs from evidence to change ownership |
 | [Tools](tools/) | Local manifest review, SARIF triage, AWS finding import, browser form inspection and checkpoints | Structured evidence you can inspect or compare |
-| [Integrations](integrations/) | Project instructions, native role definitions, optional read-only MCP and a Harness profile generator | One corpus shared across the six supported entry points |
+| [Integrations](integrations/) | Native plugin manifests (`plugin.json`, `.claude-plugin/`, `.cursor-plugin/`, `gemini-extension.json`), universal `install` CLI, native role definitions, and optional read-only MCP | One cybersecurity plugin installed across Claude Code, Antigravity, Codex, Cursor, Windsurf, Copilot, Gemini CLI, OpenCode, and DeepSeek |
 
 ## How evidence is produced
 

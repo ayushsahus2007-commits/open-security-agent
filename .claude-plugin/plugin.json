@@ -1,0 +1,45 @@
+{
+  "name": "open-security-agent",
+  "version": "0.4.0",
+  "description": "AI-powered cybersecurity team plugin for coding agents: Phase 0 stack discovery, 95+ OWASP ASVS 5.0 & CWE Top 25 playbooks, adversarial Red Team review, systemic fixes, and automated retesting.",
+  "author": {
+    "name": "Bernardo Araújo Iannini",
+    "url": "https://github.com/iannini25"
+  },
+  "homepage": "https://opensecurityagent.bernardoiannini.com/",
+  "repository": "https://github.com/iannini25/open-security-agent",
+  "license": "Apache-2.0",
+  "keywords": [
+    "security",
+    "cybersecurity",
+    "appsec",
+    "red-team",
+    "pentest",
+    "owasp",
+    "asvs",
+    "cwe",
+    "threat-modeling",
+    "code-review"
+  ],
+  "agents": [
+    "./.claude/agents/open-security-agent-red.md",
+    "./.claude/agents/open-security-agent-security-review.md",
+    "./.claude/agents/open-security-agent-yellow.md",
+    "./.claude/agents/open-security-agent-blue.md",
+    "./.claude/agents/open-security-agent-purple.md",
+    "./.claude/agents/open-security-agent-orange.md",
+    "./.claude/agents/open-security-agent-green.md",
+    "./.claude/agents/open-security-agent-security-builder.md"
+  ],
+  "skills": [
+    "./skills/cybersec-descoberta",
+    "./skills/cybersec-auditoria",
+    "./skills/cybersec-arquitetura",
+    "./skills/cybersec-web-api",
+    "./skills/cybersec-infra",
+    "./skills/cybersec-dependencias",
+    "./skills/cybersec-ia-mcp",
+    "./skills/cybersec-reteste",
+    "./.claude/skills/open-security-agent-review"
+  ]
+}

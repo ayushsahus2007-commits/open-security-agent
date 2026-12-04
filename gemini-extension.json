@@ -1,0 +1,6 @@
+{
+  "name": "open-security-agent",
+  "version": "0.4.0",
+  "description": "AI-powered cybersecurity team extension for Gemini CLI: Phase 0 stack discovery, 95+ OWASP ASVS 5.0 & CWE Top 25 playbooks, adversarial Red Team review, systemic fixes, and automated retesting.",
+  "contextFileName": "GEMINI.md"
+}
