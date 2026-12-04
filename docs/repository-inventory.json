@@ -1,0 +1,119 @@
+[
+  {
+    "repository": "0xSteph/pentest-ai-agents",
+    "tree_sha": "e5d7aa02c4c0c29a90e4789034b45e0cb7488e89",
+    "entries": 104,
+    "commit": "e5d7aa02c4c0c29a90e4789034b45e0cb7488e89",
+    "additional_file": "SECURITY.md",
+    "additional_file_sha": "f16fa4aaba3df3baba80aa7fb94a2a6b8aeab12e",
+    "read": true
+  },
+  {
+    "repository": "GH05TCREW/pentestagent",
+    "tree_sha": "5bcf872186c12583cb4295b3f6e7cda80e92b59a",
+    "entries": 208,
+    "commit": "5bcf872186c12583cb4295b3f6e7cda80e92b59a",
+    "additional_file": "LICENSE.txt",
+    "additional_file_sha": "f7b9623ba390c3ab93e255d7634a344095ac62d2",
+    "read": true
+  },
+  {
+    "repository": "elder-plinius/G0DM0D3",
+    "tree_sha": "f6301765fb90eb7b336bdf365319cd2fe44b1187",
+    "entries": 138,
+    "commit": "f6301765fb90eb7b336bdf365319cd2fe44b1187",
+    "additional_file": "CONTRIBUTING.md",
+    "additional_file_sha": "e3ce37656fc45cede8df0a1058ad45b52b336860",
+    "read": true
+  },
+  {
+    "repository": "GreyDGL/PentestGPT",
+    "tree_sha": "e8b1bb77d1ac00329675cec3b060aba971ec1ac8",
+    "entries": 197,
+    "commit": "e8b1bb77d1ac00329675cec3b060aba971ec1ac8",
+    "additional_file": "docs/architecture.md",
+    "additional_file_sha": "754ae0a6e120b61c06fb3b9f9606ac7e55c0b7c5",
+    "read": true
+  },
+  {
+    "repository": "cloudflare/security-audit-skill",
+    "tree_sha": "c1c8a8c1471069fb0e188eeaff69b8e8db6564a8",
+    "entries": 24,
+    "commit": "c1c8a8c1471069fb0e188eeaff69b8e8db6564a8",
+    "additional_file": "skills/security-audit/VALIDATION-AND-REPORTING.md",
+    "additional_file_sha": "5e200d7387e665e53e0e4190fa4a5814c334c507",
+    "read": true
+  },
+  {
+    "repository": "usestrix/strix",
+    "tree_sha": "7995bcf9cd253c814e8044cc8f27d49b23397136",
+    "entries": 665,
+    "commit": "7995bcf9cd253c814e8044cc8f27d49b23397136",
+    "additional_file": "strix/skills/analysis/counterevidence.md",
+    "additional_file_sha": "fa657ba4bed0170a20c813ec764965e41e409bbc",
+    "read": true
+  },
+  {
+    "repository": "captn3m0/security-engineering-ebook",
+    "tree_sha": "6e3abfdc2859116ff6f3aae726ca3fea99484c71",
+    "entries": 10,
+    "commit": "6e3abfdc2859116ff6f3aae726ca3fea99484c71",
+    "additional_file": "LICENSE",
+    "additional_file_sha": "1615a9b987d8b5326596cec287a1456a9b9d489d",
+    "read": true
+  },
+  {
+    "repository": "KeygraphHQ/shannon",
+    "tree_sha": "ccd96a286f635c6d1d7ccab1e353f7146ed81fc0",
+    "entries": 489,
+    "commit": "ccd96a286f635c6d1d7ccab1e353f7146ed81fc0",
+    "additional_file": "apps/worker/src/services/reporting.ts",
+    "additional_file_sha": "e52588684fe20a2871c7ff4d08ff4034d078a506",
+    "read": true
+  },
+  {
+    "repository": "SnailSploit/Claude-Red",
+    "tree_sha": "6196ba7464662de34e8744d359f175d1a7bca530",
+    "entries": 203,
+    "commit": "6196ba7464662de34e8744d359f175d1a7bca530",
+    "additional_file": "CONTRIBUTING.md",
+    "additional_file_sha": "c9a599e90e76e0acdfbc84a30a71918f14769ff5",
+    "read": true
+  },
+  {
+    "repository": "elementalsouls/Claude-OSINT",
+    "tree_sha": "c359ec1b44d01d324ba98698277e96ccbcd3e890",
+    "entries": 130,
+    "commit": "c359ec1b44d01d324ba98698277e96ccbcd3e890",
+    "additional_file": "docs/architecture.md",
+    "additional_file_sha": "0dd59d6aa56d1208bde158fae9f4348b5987fca5",
+    "read": true
+  },
+  {
+    "repository": "blacklanternsecurity/red-run",
+    "tree_sha": "f5c070ccd4f5b1ce055f8e7ce93af8cc85b9f932",
+    "entries": 327,
+    "commit": "f5c070ccd4f5b1ce055f8e7ce93af8cc85b9f932",
+    "additional_file": "docs/architecture.md",
+    "additional_file_sha": "1cfe5568626caf3daf00f72d825b65db864d6c26",
+    "read": true
+  },
+  {
+    "repository": "BaaRai/ARTEX",
+    "tree_sha": "490b4e68310ab28babc52a3db6db1a1b4e7117ed",
+    "entries": 1686,
+    "commit": "490b4e68310ab28babc52a3db6db1a1b4e7117ed",
+    "additional_file": "db/evidence_secrets_test.go",
+    "additional_file_sha": "d49079eb59bf104b11c23d213b34a2b22266ad7e",
+    "read": true
+  },
+  {
+    "repository": "failsafe-security/artex",
+    "tree_sha": "388b1a38c17750215baae8286a6851474b25d116",
+    "entries": 982,
+    "commit": "388b1a38c17750215baae8286a6851474b25d116",
+    "additional_file": "evidence/store_test.go",
+    "additional_file_sha": "8d90847d7cfe617f3ab853fa4173064f047a181e",
+    "read": true
+  }
+]

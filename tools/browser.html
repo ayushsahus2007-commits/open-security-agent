@@ -1,0 +1,18 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'unsafe-inline'; form-action 'none'; base-uri 'none'; frame-src 'none'">
+<title>Open Security Agent · revisão de formulários</title>
+<style>
+:root{color-scheme:dark;font-family:system-ui,sans-serif;background:#111315;color:#f3f0e9}
+body{max-width:54rem;margin:8vh auto;padding:0 1.5rem}h1{font-size:clamp(2rem,5vw,3.6rem);line-height:1.05;letter-spacing:-.045em}
+header{color:#fd8466;letter-spacing:.1em;font-weight:700}p{max-width:47rem;line-height:1.5}
+button,input{font:inherit}button{border:1px solid #fd8466;background:#222629;color:#fff;padding:.6rem 1rem;border-radius:.35rem;cursor:pointer}
+pre{background:#1d2023;padding:1rem;overflow:auto;border-left:4px solid #fd8466;white-space:pre-wrap}
+</style></head><body>
+<header>OPEN SECURITY AGENT</header><h1>Revisão de formulários</h1>
+<p>Escolha uma cópia HTML local de até 1 MiB para verificar se algum formulário declara um campo de senha e permite envio por GET. O relatório mostra propriedades do formulário e omite valores dos campos.</p>
+<p><label>Arquivo HTML <input type="file" id="source" accept=".htm,.html,text/html"></label></p>
+<button type="button" id="demo">Testar com um exemplo</button>
+<pre id="result" aria-live="polite">Aguardando arquivo ou exemplo.</pre>
+<script src="form-review.js"></script><script src="browser-ui.js"></script></body></html>

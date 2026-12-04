@@ -1,0 +1,28 @@
+name: Check Open Security Agent
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        python: ['3.11', '3.12']
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python }}
+      - name: Install integration dependencies
+        run: |
+          python -m pip install -r requirements-mcp.txt -r requirements-browser.txt
+          python -m playwright install --with-deps chromium
+      - name: Test published index, adapters, evidence and browser
+        env:
+          OPEN_SECURITY_AGENT_TEST_BROWSER: '1'
+        run: python -m unittest discover -s tests -v
+      - name: Rebuild the index and run retrieval regression
+        run: |
+          python -m open_security_agent index
+          python tools/verify_release.py
+          python evaluation/benchmark.py

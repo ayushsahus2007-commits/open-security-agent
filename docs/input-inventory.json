@@ -1,0 +1,416 @@
+[
+  {
+    "source": "anderson-security-engineering.zip",
+    "archive_sha256": "2652610a041d5f4fbfdabe67f6df63d6311ce30b97b8a38d96670ac2bd414a2b",
+    "inventory": [
+      {
+        "file": "chapters/ch01-what-is-security-engineering.md",
+        "sha256": "2271c18a525cf7b07a6a4aa9f6f9b80cb5132aa1f2bde1a905e9bbdc9a3f38f6"
+      },
+      {
+        "file": "chapters/ch02-who-is-the-opponent.md",
+        "sha256": "b6fa902cc71dd22a403de2e962f308a3e5e5fab282a3c8c93de1be7f5c941711"
+      },
+      {
+        "file": "chapters/ch03-psychology-and-usability.md",
+        "sha256": "f00b4f5174399c7f39ff2469d2824628293af15040199105c34828920ba9b22d"
+      },
+      {
+        "file": "chapters/ch04-protocols.md",
+        "sha256": "4f04246b5faaf9e759ad0dd7939bcc509a5e01ba85f62bb8d9da15fa2c1524c2"
+      },
+      {
+        "file": "chapters/ch05-cryptography.md",
+        "sha256": "a1e77fc4eca4fffa2340072c76e6748df1efc37c18c481a4525e4af7c9b1bb20"
+      },
+      {
+        "file": "chapters/ch06-access-control.md",
+        "sha256": "eb30b52400944a9e7ceeb524102a393cff1e0d84856087d174e5c6b068c6fbce"
+      },
+      {
+        "file": "chapters/ch07-distributed-systems.md",
+        "sha256": "88985eb5a7a6ea22176ded8f8265f6af75b2eb9f6efdda34ef59f78cc73cf841"
+      },
+      {
+        "file": "chapters/ch08-economics.md",
+        "sha256": "7af6de4952701f1d47487e339caf7f1035f5de8e4b7e736da9f16d8230229578"
+      },
+      {
+        "file": "chapters/ch09-multilevel-security.md",
+        "sha256": "26d887afb9bc9369cb9ef711663cf6d1143e9915e1457caba549186987ceffe6"
+      },
+      {
+        "file": "chapters/ch10-boundaries.md",
+        "sha256": "932a76e1768d0014259d7008ec0b19cd9ecd0e370e406973f4353132e575750f"
+      },
+      {
+        "file": "chapters/ch11-inference-control.md",
+        "sha256": "ef3e26f15f3beb88366e5507d0c25b355dac64eb08a121c5a59ce2b988a697d3"
+      },
+      {
+        "file": "chapters/ch12-banking-and-bookkeeping.md",
+        "sha256": "973314f008bac1653157cfe46bb9eb22b79064289e6718f3c21bc9dbe62ca4f6"
+      },
+      {
+        "file": "chapters/ch13-locks-and-alarms.md",
+        "sha256": "6b4b20b4508be0af2dbf97f019942a8acc386bc7eee6d195b14a183db625db5d"
+      },
+      {
+        "file": "chapters/ch14-monitoring-and-metering.md",
+        "sha256": "322a7f20e7f1a759e711b4b7127c899f40f7c79333bf803ba47d30e7d2ebc278"
+      },
+      {
+        "file": "chapters/ch15-nuclear-command-and-control.md",
+        "sha256": "cff9c00b62e89ea82497f0d8cea4731931f80f96eada89caa6b771e40517ffd2"
+      },
+      {
+        "file": "chapters/ch16-security-printing-and-seals.md",
+        "sha256": "408ba38259bb6d0140ff9e29c4640fd8787c1b552d3977b37ee49597eaac9819"
+      },
+      {
+        "file": "chapters/ch17-biometrics.md",
+        "sha256": "3e83fa0ab7a525a25b53b7807f6af9e935ef4c029c50a2fb49d5c417e9d7a7d3"
+      },
+      {
+        "file": "chapters/ch18-tamper-resistance.md",
+        "sha256": "579197d99fb4907ecc26418f0d88c66ef4486a759c225f5e3c25faa0ee64faa7"
+      },
+      {
+        "file": "chapters/ch19-side-channels.md",
+        "sha256": "91c8cbde585664fc340e5ba3624a357b8303e16c358c390818550b95fcc7d9f9"
+      },
+      {
+        "file": "chapters/ch20-cryptographic-engineering.md",
+        "sha256": "b13ebdc1d600ca7f9d1ed21911ea134f02e3c3e80b07db714b28b7d0e73678ae"
+      },
+      {
+        "file": "chapters/ch21-network-defence.md",
+        "sha256": "bf2cef9562e885f7e27e55b8703abf5a71502a8a28caa5e377cf5d19cf861106"
+      },
+      {
+        "file": "chapters/ch22-phones.md",
+        "sha256": "81d7807acb3ef4698dc8a77e4ba0f94b270b07bc0965577f91ded2d3cb15e606"
+      },
+      {
+        "file": "chapters/ch23-electronic-and-information-warfare.md",
+        "sha256": "186e98757c5c412d33d2af010b82b9ea099f309ba4e9f3dff9c78002ad8894d6"
+      },
+      {
+        "file": "chapters/ch24-copyright-and-drm.md",
+        "sha256": "1b01fa297bdde4cedbe0f566e6ec585ebf1660e3c8f0de66fab1e44742cd151f"
+      },
+      {
+        "file": "chapters/ch25-new-directions.md",
+        "sha256": "4e22edf1c352dc1983d8473521b38df8b90a11eb09e499f8be7f2f0d60dcde62"
+      },
+      {
+        "file": "chapters/ch26-surveillance-or-privacy.md",
+        "sha256": "30f8bd632ed88c5890b314aabd96c09289d4fb1388d11aabd9f3a6a5ca65fcc7"
+      },
+      {
+        "file": "chapters/ch27-secure-systems-development.md",
+        "sha256": "2468f357ae61d5195f7e1f128316199b135842c7553e0c9a84de58bc927696a3"
+      },
+      {
+        "file": "chapters/ch28-assurance-and-sustainability.md",
+        "sha256": "2a77cfe1daf230fb0d55f5186d638f4263e75e4af8c2704f07fd9b6c962827c0"
+      },
+      {
+        "file": "chapters/ch29-beyond-computer-says-no.md",
+        "sha256": "efd9110e70f3c6438997f486a31360280c96827465a652684b3b729eea632b2d"
+      },
+      {
+        "file": "cheatsheet.md",
+        "sha256": "2b5f74f72092134783bde76f3e26d16e7ba4d742e86205efffdb55127538f462"
+      },
+      {
+        "file": "glossary.md",
+        "sha256": "13f7d3101031535905ceb7898fc22616bac40df20fa3474fd7d92df5eeec0961"
+      },
+      {
+        "file": "patterns.md",
+        "sha256": "645c7240fb4516321a94cd6b13457a33857b92e2b0acf084386e0c1d28e035f4"
+      },
+      {
+        "file": "SKILL.md",
+        "sha256": "3eadf8a65f3f2d47e8ee9b39fc08bbb35c3acc78b20452db793bc8109d304083"
+      }
+    ]
+  },
+  {
+    "source": "martin-clean-architecture.zip",
+    "archive_sha256": "bdaf4c16a83bb755c122e0e81ab5a4b15a980efa8ccef136b1b71895b4388b7e",
+    "inventory": [
+      {
+        "file": "chapters/ch01-design-and-architecture.md",
+        "sha256": "babf4ba5b5fba3ba8c3e2b4a706c1ce86c997f5e19aaebb4fb69f26e7f170a66"
+      },
+      {
+        "file": "chapters/ch02-a-tale-of-two-values.md",
+        "sha256": "d5b6c2692e6579223dc544ee5a9f833caf9ff7feca477cd860181063d779fa9a"
+      },
+      {
+        "file": "chapters/ch03-paradigm-overview.md",
+        "sha256": "4bc1d79b8207000b97b58855cc253e5e214fe400617b6baff4d6bfcf46f659ba"
+      },
+      {
+        "file": "chapters/ch04-structured-programming.md",
+        "sha256": "06ce53719e73f497f3aca4949d3d2ca330874f3f4d5a1689395ce519ade1bab8"
+      },
+      {
+        "file": "chapters/ch05-object-oriented-programming.md",
+        "sha256": "93be1849c04a0df49625b74c3d441337597be28010aec37b45a0f59a792d6be3"
+      },
+      {
+        "file": "chapters/ch06-functional-programming.md",
+        "sha256": "e876d2de3311362682a344153101fe3557f676aa3615f9e41a1ac67170c74185"
+      },
+      {
+        "file": "chapters/ch07-srp.md",
+        "sha256": "ff0b8f1eb36d806a61a842cdcb6b1f4a91257bd3dc63e3d8aea6556ba85019ff"
+      },
+      {
+        "file": "chapters/ch08-ocp.md",
+        "sha256": "9310ffa64a22a37fdaa4af0c08e732137334053bfe7dd31f028cc1ec89b1b448"
+      },
+      {
+        "file": "chapters/ch09-lsp.md",
+        "sha256": "e6ab8974328289d40c4d6db94cb6b5d2fb94d727bb69ea278d1bd9662bc3e4ac"
+      },
+      {
+        "file": "chapters/ch10-isp.md",
+        "sha256": "29c63cbca8fe80497f2eb7a1f797ee83828a3c50a6b2a5a3e4f0d4513849506e"
+      },
+      {
+        "file": "chapters/ch11-dip.md",
+        "sha256": "81e6b734b2deb23e301052c3e144f4eb94af31cb6676beff1a2bb78b36b88893"
+      },
+      {
+        "file": "chapters/ch12-components.md",
+        "sha256": "df45126df7b9be2992c8b210ea74807391a79d25f7aebdee02fc192c6a16b49b"
+      },
+      {
+        "file": "chapters/ch13-component-cohesion.md",
+        "sha256": "f31035c03808e37219c645169a8bc7b0e52022d3b64265f0dfea1e8412b4dc89"
+      },
+      {
+        "file": "chapters/ch14-component-coupling.md",
+        "sha256": "b4f1f8e1033a4a953db9687c04b586f864df9078a2360fdd08b5534cc0cbb555"
+      },
+      {
+        "file": "chapters/ch15-what-is-architecture.md",
+        "sha256": "ee579c4801e19212240009b8a39e55eb9df3b535e53365634ee20d60cbd045ed"
+      },
+      {
+        "file": "chapters/ch16-independence.md",
+        "sha256": "faf7b04ba29185930959ee164126d5daeaeabc9c606ad6efbb8c6c07d37da976"
+      },
+      {
+        "file": "chapters/ch17-boundaries.md",
+        "sha256": "b3cd4d2c56226dc4352844ab475489fbcc7540dc04598377a903d99676be2477"
+      },
+      {
+        "file": "chapters/ch18-boundary-anatomy.md",
+        "sha256": "0da4354847096b494d1e7b12e49292b2deb4819b02c9137331e5a7700bf4c212"
+      },
+      {
+        "file": "chapters/ch19-policy-and-level.md",
+        "sha256": "f6f15e7abf17a52a0bc61ae026c5409be5c91f6c1bfcaeb684f277032876faea"
+      },
+      {
+        "file": "chapters/ch20-business-rules.md",
+        "sha256": "b5e7446110609b8c330b72b3fc606c0029ad25aa5201b0768351c8947994ef43"
+      },
+      {
+        "file": "chapters/ch21-screaming-architecture.md",
+        "sha256": "a15215447e48f3cc8343d9d168dabab2555485782ab2925830cddf478008479e"
+      },
+      {
+        "file": "chapters/ch22-the-clean-architecture.md",
+        "sha256": "798bc2529a782d61990dbffe4825447b7ea4b5fddf52869b9dd178f467c49df6"
+      },
+      {
+        "file": "chapters/ch23-presenters-and-humble-objects.md",
+        "sha256": "41936bfbfceb4b84ce179dfe551c65c1cc5b3b60a92f4a6e03eb7a0ef2fae4b5"
+      },
+      {
+        "file": "chapters/ch24-partial-boundaries.md",
+        "sha256": "b011b28bef8285151b3163383fa27f7fe52f553c3ec42af362c00c1b554cb496"
+      },
+      {
+        "file": "chapters/ch25-layers-and-boundaries.md",
+        "sha256": "d193f3755f11c0d0110d17d5f59c157ae11e3d074670aecf8f2d9ff98b2d33f3"
+      },
+      {
+        "file": "chapters/ch26-the-main-component.md",
+        "sha256": "7a4e19417208dd826def3eb0506cf46dcc22fe7244eb185b411d478fbbd7c463"
+      },
+      {
+        "file": "chapters/ch27-services.md",
+        "sha256": "6d6b7a5cd8abdb6ad33e4483c01269c5281ab83fe2dd06ec4abd934e8d4c35ae"
+      },
+      {
+        "file": "chapters/ch28-the-test-boundary.md",
+        "sha256": "236e5706b18bc3a4e4c7c6f2bab05cec6a946b0c67dc8cfa2c9074a3b64de920"
+      },
+      {
+        "file": "chapters/ch29-clean-embedded-architecture.md",
+        "sha256": "b91702f6eaf59b0269d38acf4fac1193fbea4f6ffdf63a04797603bf8169d6aa"
+      },
+      {
+        "file": "chapters/ch30-the-database-is-a-detail.md",
+        "sha256": "576237d7faf8ba65b8dac3dda6476dd54f387973cc712f8c26fe7ba7da1e1a68"
+      },
+      {
+        "file": "chapters/ch31-the-web-is-a-detail.md",
+        "sha256": "06432162b873e5d839b8c31b0f2600e450250749ebf1de71e1f6e2550e4a21b0"
+      },
+      {
+        "file": "chapters/ch32-frameworks-are-details.md",
+        "sha256": "1d1d6750410087ba089dd8c428a9057a0fe4edecb76b4737d18f278d103eb9f0"
+      },
+      {
+        "file": "chapters/ch33-case-study-video-sales.md",
+        "sha256": "a6af3f4fd74c929772936f5e7e8194531feef1fa2b35f2d0f28ca42a1deb07fd"
+      },
+      {
+        "file": "chapters/ch34-the-missing-chapter.md",
+        "sha256": "0240a4e5a7c1caacc72f91f5c80dfb2bce85beb5dceb82d37567009cba2788b2"
+      },
+      {
+        "file": "cheatsheet.md",
+        "sha256": "269a2df6e9f288101a36e10e976c57d4d429f8d2a56e06f162461869324abb3e"
+      },
+      {
+        "file": "glossary.md",
+        "sha256": "d977d25cb6180658462517392fdbbaeeab9546b59c0ae00e07a2dc4ccb610c8c"
+      },
+      {
+        "file": "patterns.md",
+        "sha256": "33a3fa61aed652559c65cd45932904b9ece12ccb3b469408b655c3b1434e915e"
+      },
+      {
+        "file": "SKILL.md",
+        "sha256": "2f5b55f330f4c13875016f3e4db4a5b9d4a46f0bc107a8660ef1d24f1f50edbf"
+      }
+    ]
+  },
+  {
+    "source": "richards-ford-software-architecture.zip",
+    "archive_sha256": "678d79b666654ca2612b1373f40af3a4175e480f1425f4b8c9e3ddb191aaf2f5",
+    "inventory": [
+      {
+        "file": "chapters/ch01-introduction.md",
+        "sha256": "57bbb80fab018fc391aa8c54ad90614f29f8e8eedfb5b25092b312d145e5adb0"
+      },
+      {
+        "file": "chapters/ch02-architectural-thinking.md",
+        "sha256": "8ef3655efa204066d1af53934fd5480c37faeaf1fe0ab6ec900b3608947f7b61"
+      },
+      {
+        "file": "chapters/ch03-modularity.md",
+        "sha256": "5d9d8fc1a09979186afd14c4f13f4cb773af32c7bcf29e97fc9a54294680770d"
+      },
+      {
+        "file": "chapters/ch04-architecture-characteristics-defined.md",
+        "sha256": "a0961cd46b9f3a0d52088cef9785c2c193fa35f5c7e0a8a13678f3883ca4165e"
+      },
+      {
+        "file": "chapters/ch05-identifying-architectural-characteristics.md",
+        "sha256": "3a3f9daacdbd27be635de45660168397ace490e6931357f66229a41b69972d6e"
+      },
+      {
+        "file": "chapters/ch06-measuring-and-governing.md",
+        "sha256": "e05840f7957592480406ce0adab4dbb0a7e85dc8aecaacd54229548f976f4692"
+      },
+      {
+        "file": "chapters/ch07-scope-of-architecture-characteristics.md",
+        "sha256": "34ab75b7c78f551b713de502600117a8d67952e5972a20c714c14c893b3b026c"
+      },
+      {
+        "file": "chapters/ch08-component-based-thinking.md",
+        "sha256": "cca2a955dec8c64a9901ccf6cdc08db31ec45db275166deb230e3cd687901fd5"
+      },
+      {
+        "file": "chapters/ch09-style-foundations.md",
+        "sha256": "3579d186f8103832d7dfd46f65108db2a60fe04af4221482c7ca509b45c36633"
+      },
+      {
+        "file": "chapters/ch10-layered-architecture.md",
+        "sha256": "f910328be21b0866f9cabc705a5867f127cd0eda8a7024c331a156229e61fa34"
+      },
+      {
+        "file": "chapters/ch11-pipeline-architecture.md",
+        "sha256": "451d7dcf783abf16ee81fbe75e61ff9b6b69dc16575868ef4a23ead3a8c1856a"
+      },
+      {
+        "file": "chapters/ch12-microkernel-architecture.md",
+        "sha256": "036727d5e07e5610717d3617ee523a36dbfb841e20225bcb3319fcd9a5460c49"
+      },
+      {
+        "file": "chapters/ch13-service-based-architecture.md",
+        "sha256": "27d843a60d7e442d211472f4e41175e73089dbf8d84965051aa838d68047a159"
+      },
+      {
+        "file": "chapters/ch14-event-driven-architecture.md",
+        "sha256": "71508a79a3dd150cf373768275f55b08b0c7ff19e077cdcfed9ee216b2e2950b"
+      },
+      {
+        "file": "chapters/ch15-space-based-architecture.md",
+        "sha256": "6de59ba3d4add0b75be0ba409de03af9bf3568060396bc9ca1e0af46bb23df1c"
+      },
+      {
+        "file": "chapters/ch16-orchestration-driven-soa.md",
+        "sha256": "f80d5ee1a64beb948f724f3e0268f12f3614db983acc693c5af667b64e7ca48a"
+      },
+      {
+        "file": "chapters/ch17-microservices-architecture.md",
+        "sha256": "89471078fee30608c11803c801b5c9703a09952eb8559e284f9263e63d2c9987"
+      },
+      {
+        "file": "chapters/ch18-choosing-an-architecture-style.md",
+        "sha256": "50c0cf35b0e7515cdad0493c0963b0e0bf2851ab1f885c169a5efbfdecf508a1"
+      },
+      {
+        "file": "chapters/ch19-architecture-decisions.md",
+        "sha256": "f9ea343e06fe78bf1c2764141f2bf84b298f2ae2156ba4ab4267f47f97459121"
+      },
+      {
+        "file": "chapters/ch20-analyzing-architecture-risk.md",
+        "sha256": "261da861680a0c5b72df2064f489360fbad9561a0da4a79df100d0b5c16a7c01"
+      },
+      {
+        "file": "chapters/ch21-diagramming-and-presenting.md",
+        "sha256": "94f01d923a3d5ef9903abbd1d5401efc4559e104008d1efade73b69ed8e6be59"
+      },
+      {
+        "file": "chapters/ch22-making-teams-effective.md",
+        "sha256": "de7ede95cb297000809b512ef344f75a5a6f76d9f60562a919b3550ac9e512ee"
+      },
+      {
+        "file": "chapters/ch23-negotiation-and-leadership.md",
+        "sha256": "8658b373fb477ac1d47faf50d4a575c524ec1c7c002adf585ad3af1283103d34"
+      },
+      {
+        "file": "chapters/ch24-developing-a-career-path.md",
+        "sha256": "1b083a3360f420f7b0f9d878c999c6cc5802b92e41a7f89d872477f73498a014"
+      },
+      {
+        "file": "cheatsheet.md",
+        "sha256": "d6162a68e88543de37bfb23e0ca4f7397f0f821d790b8a471f0b5352073db24c"
+      },
+      {
+        "file": "glossary.md",
+        "sha256": "5f7b74b12fb4496c8d6bfecaef3c5abe8fc31272250cd84e0e851ccb9c1988c3"
+      },
+      {
+        "file": "patterns.md",
+        "sha256": "40148fd5f540de54775f1fed1ccdba9136348c80b2098c372629b4cc15bd541a"
+      },
+      {
+        "file": "SKILL.md",
+        "sha256": "27a777a4a06424ab748051d723adb8ee5c2225820c536f6041ee5eba1211e0f7"
+      }
+    ]
+  }
+]

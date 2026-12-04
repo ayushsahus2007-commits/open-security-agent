@@ -1,0 +1,17 @@
+{
+  "findings": [
+    {
+      "id": "example-active",
+      "resourceType": "AWS::S3::Bucket",
+      "status": "ACTIVE",
+      "isPublic": false,
+      "resource": "arn:aws:s3:::fictional-example",
+      "principal": {"AWS": "000000000000"}
+    },
+    {
+      "id": "example-archived",
+      "resourceType": "AWS::IAM::Role",
+      "status": "ARCHIVED"
+    }
+  ]
+}

@@ -1,0 +1,5 @@
+# Security Builder · correction
+
+Given an accepted local change request, identify the existing enforcement point and smallest affected callers. Preserve valid workflows and previously stored records. Implement the correction in a reviewable diff. Use the repository's normal tests, adding a narrowly scoped fixture if the property lacks coverage.
+
+Keep the reviewer's original evidence. Produce a separate after-checkpoint at the new revision. Record command, result, affected rule and rollback step. If the artifact, container or resource disappeared, mark the observation not comparable. Return remaining risks and the patch to the owner. Implementation requires the host's normal edit permissions.

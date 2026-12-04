@@ -1,0 +1,17 @@
+[
+  ["TNS listener", "redes-oracle-listener"],
+  ["OIDC", "apis-oauth-oidc"],
+  ["cache HTTP", "web-http-cache"],
+  ["Kubernetes RBAC", "containers-network-rbac"],
+  ["nonce AEAD", "cripto-aead-kdf"],
+  ["custódia", "forense-custodia"],
+  ["SBOM provenance", "supply-chain-provenance-sbom"],
+  ["AD CS", "identidade-adcs-federacao"],
+  ["approval payroll", "architecture-assurance"],
+  ["policy adapters", "architecture-policy-adapters"],
+  ["DNSSEC", "redes-dns-segmentacao"],
+  ["sigma", "deteccao-sigma-qualidade"],
+  ["guloseima sideral", null],
+  ["qzvxlmnop", null],
+  ["saturnian patisserie", null]
+]

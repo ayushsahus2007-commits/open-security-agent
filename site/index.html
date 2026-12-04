@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Open Security Agent — Cibersegurança open source</title>
+<meta name="description" content="Equipe inteligente para revisão de segurança orientada a pentest, defesa e correção com evidências locais.">
+<meta name="theme-color" content="#0e1511">
+<link rel="stylesheet" href="./style.css"><script src="./site.js" defer></script></head>
+<body><header class="shell"><a class="brand" href="#inicio"><span aria-hidden="true">›_</span> Open Security Agent</a><nav aria-label="Menu"><a href="#equipe">Equipe</a><a href="#fluxo">Como funciona</a><a href="https://github.com/iannini25/open-security-agent">GitHub ↗</a></nav></header>
+<main id="inicio">
+<section class="hero shell"><div class="hero-copy"><p class="kicker">Cibersegurança open source</p><h1>Encontre o risco.<br><em>Verifique a correção.</em></h1><p class="lead">Uma equipe inteligente para revisar código, cloud e configurações, validar achados e retestar correções com evidências.</p>
+<a class="cta" href="https://github.com/iannini25/open-security-agent"><span>Explorar no GitHub</span><b aria-hidden="true">↗</b></a></div>
+<div class="terminal" id="demo"><div class="bar"><span aria-hidden="true">● ● ●</span><span>open-security-agent / demo</span></div>
+<div class="terminal-body"><p class="command"><i aria-hidden="true">$ </i><code id="cmd">python3 -m open_security_agent demo</code></p>
+<p class="result"><span>K01 · Modo privilegiado</span><strong>review → pass</strong></p>
+<p class="result"><span>K02 · Elevação de privilégios</span><strong>review → pass</strong></p>
+<p class="sample">Saída resumida do exemplo Kubernetes.</p><button id="copy" type="button">Copiar comando</button><span id="copy-status" role="status"></span></div></div>
+</section>
+<section class="shell compatibility" aria-label="Integrações"><img src="assets/cover.jpg" alt="Open Security Agent. Claude, Codex, Antigravity, Grok, DeepSeek e mais." width="1560" height="626"></section>
+<section id="equipe" class="shell block"><p class="kicker">A equipe</p><h2>Oito papéis. <em>Uma trilha de evidências.</em></h2><div class="team">
+<article class="member" style="--role:#fa7c6e"><img src="assets/mascots/red.jpg" alt="" width="160" height="205" loading="lazy"><div><a href="https://github.com/iannini25/open-security-agent/blob/main/agents/red.md"><h3>Scout <span aria-hidden="true">↗</span></h3></a><p class="role">Red Team</p><p>Conduz a revisão e identifica riscos em código e configurações.</p></div></article>
+<article class="member" style="--role:#83b7ff"><img src="assets/mascots/blue.jpg" alt="" width="160" height="205" loading="lazy"><div><a href="https://github.com/iannini25/open-security-agent/blob/main/agents/blue.md"><h3>Sentinel <span aria-hidden="true">↗</span></h3></a><p class="role">Blue Team</p><p>Define sinais de detecção e a resposta aos achados.</p></div></article>
+<article class="member" style="--role:#f4d36c"><img src="assets/mascots/yellow.jpg" alt="" width="160" height="205" loading="lazy"><div><a href="https://github.com/iannini25/open-security-agent/blob/main/agents/yellow.md"><h3>Blueprint <span aria-hidden="true">↗</span></h3></a><p class="role">Yellow Team</p><p>Desenha controles de segurança e critérios de aceitação.</p></div></article>
+<article class="member" style="--role:#c3a1f5"><img src="assets/mascots/purple.jpg" alt="" width="160" height="205" loading="lazy"><div><a href="https://github.com/iannini25/open-security-agent/blob/main/agents/purple.md"><h3>Echo <span aria-hidden="true">↗</span></h3></a><p class="role">Purple Team</p><p>Retesta a correção e verifica a cobertura da detecção.</p></div></article>
+<article class="member" style="--role:#ffac69"><img src="assets/mascots/orange.jpg" alt="" width="160" height="205" loading="lazy"><div><a href="https://github.com/iannini25/open-security-agent/blob/main/agents/orange.md"><h3>Mentor <span aria-hidden="true">↗</span></h3></a><p class="role">Orange Team</p><p>Transforma achados confirmados em orientação para devs.</p></div></article>
+<article class="member" style="--role:#a3e635"><img src="assets/mascots/green.jpg" alt="" width="160" height="205" loading="lazy"><div><a href="https://github.com/iannini25/open-security-agent/blob/main/agents/green.md"><h3>Relay <span aria-hidden="true">↗</span></h3></a><p class="role">Green Team</p><p>Prepara implantação, monitoramento e reversão.</p></div></article>
+<article class="member" style="--role:#e7ece8"><img src="assets/mascots/review.jpg" alt="" width="160" height="205" loading="lazy"><div><a href="https://github.com/iannini25/open-security-agent/blob/main/agents/security-review.md"><h3>Lens <span aria-hidden="true">↗</span></h3></a><p class="role">Security Review</p><p>Reabre a evidência e verifica explicações alternativas.</p></div></article>
+<article class="member" style="--role:#65dacf"><img src="assets/mascots/builder.jpg" alt="" width="160" height="205" loading="lazy"><div><a href="https://github.com/iannini25/open-security-agent/blob/main/agents/security-builder.md"><h3>Forge <span aria-hidden="true">↗</span></h3></a><p class="role">Security Builder</p><p>Aplica correções aprovadas e adiciona testes de regressão.</p></div></article>
+</div></section>
+<section id="fluxo" class="shell block"><p class="kicker">Do achado ao reteste</p><h2>Como a revisão funciona</h2><img class="flow" src="assets/review-flow.png" alt="Fluxo: Red Team delimita o escopo, Security Review confere a evidência, Security Builder aplica a correção aprovada e Purple Team retesta." width="1280" height="460" loading="lazy">
+<div class="details"><div><h3>Entradas locais</h3><p>Analise manifestos Kubernetes, relatórios SARIF, exportações do IAM Access Analyzer e cópias de formulários HTML.</p></div>
+<div><h3>Evidência para decidir</h3><p>Consulte as notas com fontes, mantenha relatórios antes e depois da correção e confira o que ainda depende de validação.</p></div></div></section>
+<section class="shell block help"><p class="kicker">Primeiros passos</p><h2>Rode o exemplo no seu terminal.</h2><p>A CLI usa Python 3.11+ com SQLite FTS5. O exemplo roda localmente com dados fictícios.</p><a class="cta" href="https://github.com/iannini25/open-security-agent/blob/main/docs/primeiros-passos.md"><span>Abrir o guia</span><b aria-hidden="true">↗</b></a></section>
+</main>
+<footer class="shell"><div><a class="brand" href="#inicio"><span aria-hidden="true">›_</span> Open Security Agent</a><a href="https://github.com/iannini25/open-security-agent/blob/main/LICENSE">Apache 2.0 ↗</a></div><p class="wordmark" aria-hidden="true">OPEN SECURITY</p></footer>
+</body></html>

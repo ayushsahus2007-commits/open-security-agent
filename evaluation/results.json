@@ -1,0 +1,59 @@
+{
+  "profile": "warm FTS only, one process, top 3, 20 repetitions",
+  "python": "3.12.16",
+  "sqlite": "3.53.1",
+  "index_bytes": 380928,
+  "queries_timed": 300,
+  "positive": 12,
+  "top1": 12,
+  "top3": 12,
+  "negative": 3,
+  "empty_as_expected": 3,
+  "median_ms": 0.019,
+  "p95_ms": 0.033,
+  "results": {
+    "TNS listener": [
+      "redes-oracle-listener"
+    ],
+    "OIDC": [
+      "apis-oauth-oidc"
+    ],
+    "cache HTTP": [
+      "web-http-cache"
+    ],
+    "Kubernetes RBAC": [
+      "containers-network-rbac"
+    ],
+    "nonce AEAD": [
+      "cripto-aead-kdf",
+      "cripto-crypto-state",
+      "fundamentos-cripto-aplicada"
+    ],
+    "custódia": [
+      "forense-custodia"
+    ],
+    "SBOM provenance": [
+      "supply-chain-provenance-sbom"
+    ],
+    "AD CS": [
+      "identidade-adcs-federacao"
+    ],
+    "approval payroll": [
+      "architecture-assurance"
+    ],
+    "policy adapters": [
+      "architecture-policy-adapters",
+      "architecture-decision-template"
+    ],
+    "DNSSEC": [
+      "redes-dns-segmentacao"
+    ],
+    "sigma": [
+      "deteccao-sigma-qualidade",
+      "deteccao-detection-contract"
+    ],
+    "guloseima sideral": [],
+    "qzvxlmnop": [],
+    "saturnian patisserie": []
+  }
+}
