@@ -4,7 +4,7 @@ from typing import Any, Literal
 
 from mcp.server.fastmcp import FastMCP
 from mcp.server.fastmcp.resources import TextResource
-from open_security_agent import finding
+from open_security_agent import coverage as review_coverage, finding
 from open_security_agent.__main__ import database
 from open_security_agent.catalog import ROOT, catalog, search
 
@@ -55,6 +55,14 @@ def retest(before_json: str, after_json: str, finding_id: str,
     """Record reviewer-owned regression outcomes. Accepts JSON, not commands or paths."""
     before, after = (finding.parse(value.encode("utf-8")) for value in (before_json, after_json))
     return finding.retest(before, after, finding_id, before_result, after_result)
+
+
+@app.tool(structured_output=True)
+def coverage(ledger_json: str | None = None) -> dict[str, Any]:
+    """Describe supported review methods or summarize a supplied coverage ledger."""
+    if ledger_json is None:
+        return review_coverage.capabilities()
+    return review_coverage.assess(finding.parse(ledger_json.encode("utf-8")))
 
 
 def register_resources():

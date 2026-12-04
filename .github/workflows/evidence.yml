@@ -28,3 +28,4 @@ jobs:
           python3 -m open_security_agent verify osa-normalized.json osa-original.json --scope "$RUNNER_TEMP" | tee "$RUNNER_TEMP/osa-proof.json"
           python3 -c 'import json, os, pathlib; proof = pathlib.Path(os.environ["RUNNER_TEMP"]) / "osa-proof.json"; assert json.loads(proof.read_text())["input_verified"]'
           python3 evaluation/evidence_benchmark.py
+          python3 -m open_security_agent coverage coverage-ledger.json --scope examples

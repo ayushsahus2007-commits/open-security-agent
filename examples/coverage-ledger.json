@@ -1,0 +1,24 @@
+{
+  "schema": "open-security-agent/coverage-ledger@1",
+  "revision": "synthetic-fixture",
+  "scope": "Example project containing a Kubernetes manifest only.",
+  "areas": [
+    {
+      "id": "infrastructure",
+      "state": "reviewed",
+      "methods": ["configuration-review"],
+      "reason": "Reviewed declared container settings in the bundled example.",
+      "evidence": [{"sha256": "78ff0c57554493117de44fbb93195ebfe1430627e315df2d0a1507512f258a74", "pointer": "/spec/containers/0/securityContext"}]
+    },
+    {
+      "id": "runtime",
+      "state": "pending",
+      "reason": "No deployment evidence was supplied."
+    },
+    {
+      "id": "identity-and-sessions",
+      "state": "out-of-scope",
+      "reason": "The example contains no identity provider or application session flow."
+    }
+  ]
+}

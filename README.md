@@ -28,6 +28,10 @@ The mascots represent eight roles your coding agent can use during a review.
 </tr>
 </table>
 
+## Review coverage
+
+Run `python3 -m open_security_agent coverage` to see built-in checks, supported report imports, and review areas. A scoped coverage ledger makes pending, omitted and out-of-scope areas visible. Coverage describes the reviewed revision and available evidence. An empty findings list says nothing about omitted work. See the [coverage guide](docs/defensive-coverage.md).
+
 ## Scanner evidence and incident replay
 
 Import an existing Checkov, Gitleaks, or OSV-Scanner JSON export. The local CLI and MCP normalize it to traceable candidates. Review the evidence, record your authorized regression outcomes, and compare the reports before and after a fix.

@@ -7,7 +7,7 @@ import sys
 import tempfile
 from pathlib import Path
 
-from . import catalog, finding
+from . import catalog, coverage, finding
 from .inputs import read_scoped
 from .aws import triage_aws
 from .review import audit, compare
@@ -80,6 +80,9 @@ def main():
     retest.add_argument("--scope", type=Path, required=True)
     for stage in ("before", "after"):
         retest.add_argument(f"--{stage}-result", required=True, choices=("pass", "fail", "skipped"))
+    ledger = commands.add_parser("coverage", help="describe capabilities or summarize a declared review ledger")
+    ledger.add_argument("ledger", nargs="?")
+    ledger.add_argument("--scope", type=Path)
     commands.add_parser("replay-demo", help="replay bundled synthetic security telemetry")
     commands.add_parser("demo", help="run review and retest against two bundled manifests")
     args = parser.parse_args()
@@ -106,6 +109,13 @@ def main():
             data = finding.retest(before, after, args.finding_id, args.before_result, args.after_result)
         else:
             data = finding.compare_reports(before, after)
+    elif args.command == "coverage":
+        if args.ledger is None:
+            data = coverage.capabilities()
+        else:
+            if args.scope is None:
+                parser.error("coverage requires --scope when a ledger is supplied")
+            data = coverage.assess(finding.parse(read_scoped(args.scope, args.ledger)))
     elif args.command == "replay-demo":
         data = replay_demo()
     elif args.command == "review":

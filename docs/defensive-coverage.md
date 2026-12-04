@@ -14,3 +14,20 @@ Use a weakness identifier only when the observed behavior matches the definition
 | Cloud and containers | Review resolved policy, workload identity, isolation, and public-access inventory | Compare declared before and after controls and inspect runtime evidence separately | [Kubernetes Pod Security Standards](https://kubernetes.io/docs/concepts/security/pod-security-standards/) |
 
 The scope of a replay is its fictional event stream. Run the replay-demo command to observe how repeated denials produce an alert while a telemetry outage produces a separate coverage gap. The fixture does not exercise a deployed detector.
+
+## Measure what the review actually covered
+
+Run the capability inventory and then assess a project-specific ledger:
+
+```sh
+python3 -m open_security_agent coverage
+python3 -m open_security_agent coverage coverage-ledger.json --scope examples
+```
+
+The first command separates built-in checks, report imports, and review areas. The second reports reviewer-declared status for the explicitly named revision and scope. Missing baseline areas are `not-reviewed`. Use `pending` for work identified but blocked or incomplete and `out-of-scope` only with a reason. Review changes in scope alongside changes in results. Use IDs such as `custom-billing-proration` for new application-specific areas.
+
+A `reviewed` entry requires a reason, at least one evidence reference with SHA-256 and JSON pointer, and a method beyond scanner intake. Reference an evidence manifest if your locator is a source line or deployment record. The command checks the ledger structure. It does not read artifacts named by the ledger, assess evidence completeness, or determine that the reviewed area is free of vulnerabilities. Keep ledgers and source reports with the owning team.
+
+For web verification, map review work to versioned requirements and use complementary evidence from source, configuration, runtime and tests. Re-evaluate the affected areas after code changes, dependency updates, new advisories or newly understood threats.
+
+[OWASP ASVS](https://owasp.org/www-project-application-security-verification-standard/) · [OWASP Web Security Testing Guide](https://wstg.owasp.org/) · [NIST SSDF](https://csrc.nist.gov/pubs/sp/800/218/final)

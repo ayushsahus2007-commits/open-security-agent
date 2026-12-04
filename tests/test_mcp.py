@@ -32,4 +32,4 @@ class ProtocolTest(unittest.IsolatedAsyncioTestCase):
                                                             "original_json": raw})
                 self.assertTrue(checked.structuredContent["input_verified"])
                 tools=await client.list_tools()
-                self.assertEqual({t.name for t in tools.tools},{"find_notes","list_domains","scan","verify","compare","retest"})
+                self.assertEqual({t.name for t in tools.tools},{"find_notes","list_domains","scan","verify","compare","retest","coverage"})
