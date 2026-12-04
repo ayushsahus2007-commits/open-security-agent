@@ -21,7 +21,7 @@ jobs:
       - uses: actions/configure-pages@v5
       - run: |
           mkdir -p site/assets
-          cp -R assets/cover.jpg assets/review-flow.png assets/mascots site/assets/
+          cp -R assets/mascots site/assets/
       - uses: actions/upload-pages-artifact@v3
         with:
           path: site
