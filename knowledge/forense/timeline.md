@@ -12,7 +12,7 @@ license: "Original project synthesis"
 content_type: "synthesis"
 review_status: "editorial"
 related_ids: ["forense-custodia"]
-cwe_ids: []
+cwe_ids: ["CWE-778"]
 attack_ids: []
 language: "en"
 sha256: "b839fe2fb19dda31eeb27efa5958acb20303e54c2dc658c338a18a1ee75be6e3"
@@ -25,11 +25,11 @@ The timeline integrates times of creation, writing, event and ingestion, tied to
 
 ## Prerequisites
 
- Identify fonts, formats, drive, clock offset, boot IDs, and memory collection or proof disk.
+Identify fonts, formats, drive, clock offset, boot IDs, and memory collection or proof disk.
 
 ## Invariants and trust boundaries
 
- Register raw and normalized timestamp, offset and trust. Order relationships are only strong with temporal consistency or explicit causality.
+Register raw and normalized timestamp, offset and trust. Order relationships are only strong with temporal consistency or explicit causality.
 
 ## Failure classes, evidence, and false positives
 

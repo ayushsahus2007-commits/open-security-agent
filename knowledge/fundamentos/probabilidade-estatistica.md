@@ -1,6 +1,6 @@
 ---
 id: "fundamentos-probabilidade-estatistica"
-title: " Prevalence, accuracy and uncertainty in detection"
+title: "Prevalence, accuracy and uncertainty in detection"
 domain: "fundamentos"
 subdomain: "probabilidade-estatistica"
 source_id: "nist"
@@ -25,7 +25,7 @@ For prevalence p, sensitivity s and false positive rate f, PPV = ps / (ps + (1-p
 
 ## Border of trust and interpretation
 
- Expected positives, eligible intake, alerts and confirmation. Estimate metrics by temporal cut, source and version and examine variation by family, as correlated samples reduce the effective size.
+Expected positives, eligible intake, alerts and confirmation. Estimate metrics by temporal cut, source and version and examine variation by family, as correlated samples reduce the effective size.
 
 ## Validation with synthetic evidence
 

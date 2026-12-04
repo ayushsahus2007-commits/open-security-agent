@@ -1,6 +1,6 @@
 ---
 id: "fundamentos-cripto-aplicada"
-title: " cryptographic constructions, domains and state management"
+title: "cryptographic constructions, domains and state management"
 domain: "fundamentos"
 subdomain: "cripto-aplicada"
 source_id: "ietf"
@@ -29,7 +29,7 @@ A test with reference cipher validates compatibility in known vectors. Nonce pro
 
 ## Validation with synthetic evidence
 
- Give fixtures with AAD change, previous read key and counters after restore. Evaluate return of plaintext, controlled rejection and compatibility status without real keys. Register entries, environment version, expected results, observed and sample limitations.
+Give fixtures with AAD change, previous read key and counters after restore. Evaluate return of plaintext, controlled rejection and compatibility status without real keys. Register entries, environment version, expected results, observed and sample limitations.
 
 ## References
 

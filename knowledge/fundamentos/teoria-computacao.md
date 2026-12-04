@@ -12,7 +12,7 @@ license: "Original project synthesis"
 content_type: "synthesis"
 review_status: "editorial"
 related_ids: ["web-sessoes-origem"]
-cwe_ids: []
+cwe_ids: ["CWE-841"]
 attack_ids: []
 language: "en"
 sha256: "97b03fd43ac6f0f7c4a34f92a313df43fd2b1aaf6b5a1ebc3660f113900d0bd8"
@@ -25,7 +25,7 @@ A finite automaton describes states, alphabet and transitions of a limited scope
 
 ## Border of trust and interpretation
 
- If the log observes only a few states, conclusions on non-observable transitions need hypothesis. A compiled implementation may differ from the parser specification or error recovery.
+If the log observes only a few states, conclusions on non-observable transitions need hypothesis. A compiled implementation may differ from the parser specification or error recovery.
 
 ## Validation with synthetic evidence
 

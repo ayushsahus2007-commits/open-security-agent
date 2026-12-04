@@ -1,6 +1,6 @@
 ---
 id: "deteccao-resposta-edr"
-title: "Screening, containment, recovery and EDR coverage"
+title: "Triage, containment, recovery and EDR coverage"
 domain: "deteccao"
 subdomain: "resposta-edr"
 source_id: "nist"
@@ -12,12 +12,12 @@ license: "Original project synthesis"
 content_type: "synthesis"
 review_status: "editorial"
 related_ids: ["deteccao-sigma-qualidade"]
-cwe_ids: []
+cwe_ids: ["CWE-778"]
 attack_ids: []
 language: "en"
 sha256: "9f17132a2109cfba824fc92d9a666a5acfb45185bea9b40715fb38336cd68190"
 ---
-# Screening, containment, recovery and EDR coverage
+# Triage, containment, recovery and EDR coverage
 
 ## Technical overview and architecture
 
@@ -25,15 +25,15 @@ Screening converts alert into hypothesis, containment reduces impact and recover
 
 ## Prerequisites
 
- Raise sensors, responsible team, SLA, service impact, identity telemetry and incident criteria.
+Raise sensors, responsible team, SLA, service impact, identity telemetry and incident criteria.
 
 ## Invariants and trust boundaries
 
- Each action needs owner, firing condition, evidence and record. EDR data, SIEM and identity need temporal reference and host.
+Each action needs owner, firing condition, evidence and record. EDR data, SIEM and identity need temporal reference and host.
 
 ## Failure classes, evidence, and false positives
 
- Update service can generate incident-like signals. Sensors missing in endpoint subset create false negative. Incorrect dedup can merge events.
+Update service can generate incident-like signals. Sensors missing in endpoint subset create false negative. Incorrect dedup can merge events.
 
 ## Authorized assessment and evidence interpretation
 
@@ -45,7 +45,7 @@ Use proportional containment and test restoration procedure. Measure time to evi
 
 ## Limitations and open questions
 
- Clock deviation, retention and gaps change the interpretation. NIST SP 800-61r3 links response to CSF 2.0.
+Clock deviation, retention and gaps change the interpretation. NIST SP 800-61r3 links response to CSF 2.0.
 
 ## Primary references
 

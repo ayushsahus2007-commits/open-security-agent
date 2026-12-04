@@ -2,11 +2,11 @@
 
 ## Technical overview and architecture
 
- Gateway, API, workers and database observe identities at different times. An authorized request at 10am does not prove that a job is authorized at 11am. Model the edges as tuples (actor, authority, tenant, object, action, instant). Distinguishing execution delegated by the user of an institutional task changes the reauthorization rule. The second needs a major service and explicit policy.
+Gateway, API, workers and database observe identities at different times. An authorized request at 10am does not prove that a job is authorized at 11am. Model the edges as tuples (actor, authority, tenant, object, action, instant). Distinguishing execution delegated by the user of an institutional task changes the reauthorization rule. The second needs a major service and explicit policy.
 
-## Prerequisites and borders
+## Prerequisites and boundaries
 
- Gather routes, resolves, jobs, cache names and connection cycle. For each edge, identify who creates, who validates and who consumes the tenant identifier. The body tenant can select previously authorized context. Storage must continue applying scope in query and relationships. RLS may offer additional protection when its deployment does not allow accidental bypass.
+Gather routes, resolvers, jobs, cache names and connection cycle. For each edge, identify who creates, who validates and who consumes the tenant identifier. The body tenant can select previously authorized context. Storage must continue applying scope in query and relationships. RLS may offer additional protection when its deployment does not allow accidental bypass.
 
 ## Invariants and project failures
 
@@ -22,15 +22,15 @@ The presence of a tenant in the JWT field does not prove binding to objects. A w
 
 ## Evidence, safe assessment and false positives
 
- Create two own tenants with the same local identifier feature and one user in each. The matrix varies tenant, role, action, version and object status. Include a revoked authorization between queue and execution. Compare the expected decision, local trace, line count and artifact presence. With a pool of a connection, run sequential fixtures separated by commit and rollback. First test the main authorized, then the other tenant and then a non-context execution. A 404 response may represent legitimate concealment, non-existent resource or scope failure. Compare the decision records and the artifact status.
+Create two own tenants with the same local identifier feature and one user in each. The matrix varies tenant, role, action, version and object status. Include a revoked authorization between queue and execution. Compare the expected decision, local trace, line count and artifact presence. With a pool of a connection, run sequential fixtures separated by commit and rollback. First test the main authorized, then the other tenant and then a non-context execution. A 404 response may represent legitimate concealment, non-existent resource or scope failure. Compare the decision records and the artifact status.
 
 ## Mitigation, contextual impact, and retesting
 
- Authorization policy must be triggered in each protected consumer. Propose authenticated or referenced context by the server, limit duration, partition keys and prefer constraints by incorporating tenants into relationships. In PostgreSQL, confirm the current RLS policy and the effective role. `BYPASSRLS`, use of `FORCE ROW LEVEL SECURITY` and transactional cycle before assigning coverage. For asynchronous transactions, define whether the executor revalidated user access or operates under an independent service policy. Retest reading, alteration, export, revocation and non-existence. The acceptance criterion requires no reading, alteration or artifact between borders and the authorized case still functional.
+Authorization policy must be triggered in each protected consumer. Propose authenticated or referenced context by the server, limit duration, partition keys and prefer constraints by incorporating tenants into relationships. In PostgreSQL, confirm the current RLS policy and the effective role. `BYPASSRLS`, use of `FORCE ROW LEVEL SECURITY` and transactional cycle before assigning coverage. For asynchronous transactions, define whether the executor revalidated user access or operates under an independent service policy. Retest reading, alteration, export, revocation and non-existence. The acceptance criterion requires no reading, alteration or artifact between boundaries and the authorized case still functional.
 
 ## Limitations
 
- Fixtures confirm observed contracts. Replication, reprocessing and backup restoration have their own paths. Without observing queue consumption, the coverage ends on request.
+Fixtures confirm observed contracts. Replication, reprocessing and backup restoration have their own paths. Without observing queue consumption, the coverage ends on request.
 
 ## Primary references
 

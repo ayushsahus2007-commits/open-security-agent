@@ -29,11 +29,11 @@ Get coverage goals and inventory of countermeasures, components, and data source
 
 ## Invariants and trust boundaries
 
- Taxonomic relationship is hypothesis, with validation by telemetry observed and negative. Preserves versions, IDs and granularity.
+Taxonomic relationship is hypothesis, with validation by telemetry observed and negative. Preserves versions, IDs and granularity.
 
 ## Failure classes, evidence, and false positives
 
- Tactical level mappings can hide subbehaviours. Control installed without log coverage has uncertain effectiveness.
+Tactical level mappings can hide subbehaviours. Control installed without log coverage has uncertain effectiveness.
 
 ## Authorized assessment and evidence interpretation
 
@@ -41,11 +41,11 @@ Use synthetic evidence matrix. Differentiate expected event, alertness, human ac
 
 ## Mitigation, contextual impact, and retesting
 
- Define metric with denominator, for example eligible cases with sensor, rule and verifiable screening. Retest after parser review. Evaluate the impact by the asset, the effective authority and the observable condition described in the analysis.
+Define metric with denominator, for example eligible cases with sensor, rule and verifiable screening. Retest after parser review. Evaluate the impact by the asset, the effective authority and the observable condition described in the analysis.
 
 ## Limitations and open questions
 
- Compliance or presence of a tool is a partial evidence. Exclusions must remain in the denominator or have explicit justification.
+Compliance or presence of a tool is a partial evidence. Exclusions must remain in the denominator or have explicit justification.
 
 ## Primary references
 

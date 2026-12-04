@@ -6,7 +6,7 @@ A failure emerges where the state violates a property. The root cause may be in 
 
 ## Prerequisites
 
- Gather exact review, diffs, contracts, data flow, architecture and unit code testing.
+Gather exact review, diffs, contracts, data flow, architecture and unit code testing.
 
 ## Invariants and trust boundaries
 
@@ -14,7 +14,7 @@ Link entry, transformation, decision and effect by path. Associate CWE to the sp
 
 ## Failure classes, evidence, and false positives
 
- Differences between versions, flags and dependencies produce false positives. A patch can cover only one entry for failure.
+Differences between versions, flags and dependencies produce false positives. A patch can cover only one entry for failure.
 
 ## Authorized assessment and evidence interpretation
 

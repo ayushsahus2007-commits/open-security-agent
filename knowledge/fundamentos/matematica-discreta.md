@@ -25,11 +25,11 @@ Model authorization as predicate on finite sets of actor, action, object and ten
 
 ## Border of trust and interpretation
 
- Sample reviews cover observed cases. Combinatorial analysis needs to indicate unknown value, without converting absence of information into automatic denial. Denial and exception need explicit precedence.
+Sample reviews cover observed cases. Combinatorial analysis needs to indicate unknown value, without converting absence of information into automatic denial. Denial and exception need explicit precedence.
 
 ## Validation with synthetic evidence
 
- Build table 2 × 2 of local objects and actors of synthetic tenants. Check the universal property for all states and identify the omitted part of the universe. Register entries, environment version, expected results, observed results and sample limitations.
+Build table 2 × 2 of local objects and actors of synthetic tenants. Check the universal property for all states and identify the omitted part of the universe. Register entries, environment version, expected results, observed results and sample limitations.
 
 ## References
 

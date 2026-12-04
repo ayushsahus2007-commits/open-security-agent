@@ -12,7 +12,7 @@ license: "Original project synthesis"
 content_type: "synthesis"
 review_status: "editorial"
 related_ids: ["forense-timeline"]
-cwe_ids: []
+cwe_ids: ["CWE-362"]
 attack_ids: []
 language: "en"
 sha256: "55838b1fb0b7367d200e437254d08a775edefddeab83f954d3c9438ba342a125"
@@ -21,7 +21,7 @@ sha256: "55838b1fb0b7367d200e437254d08a775edefddeab83f954d3c9438ba342a125"
 
 ## Model and invariant
 
- Happeners-before models partial causal order. A wall clock can diverge between hosts, while message IDs and local sequences materialize edges of causality. Retries over queues with delivery at least once require semantics of idempotence.
+Happens-before models partial causal order. A wall clock can diverge between hosts, while message IDs and local sequences materialize edges of causality. Retries over queues with delivery at least once require semantics of idempotence.
 
 ## Border of trust and interpretation
 

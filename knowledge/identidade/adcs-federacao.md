@@ -21,7 +21,7 @@ sha256: "31951cd9fa870d433b2625cdad13de20934b34ebcd007f511b46ecd04cdab25c"
 
 ## Technical overview and architecture
 
-CA validates registration, issues certificate and maintains a state of revocation. The federation transforms clays and propagates trust between emitters. MFA protects the authentication step.
+CA validates registration, issues certificate and maintains a state of revocation. The federation transforms claims and propagates trust between issuers. MFA protects the authentication step.
 
 ## Prerequisites
 
@@ -33,7 +33,7 @@ Use of certificate for identity requires unambiguous association, minimum emissi
 
 ## Failure classes, evidence, and false positives
 
- Wide template, mismapped clay or unavailable revocation increase confidence. Planned renewal and machine enrollment may seem suspicious emission.
+Wide template, mismapped clay or unavailable revocation increase confidence. Planned renewal and machine enrollment may seem suspicious emission.
 
 ## Authorized assessment and evidence interpretation
 
@@ -41,7 +41,7 @@ Compare version of the template, expected subject, approval and user you request
 
 ## Mitigation, contextual impact, and retesting
 
- Separate template administration, AC and applications. Restrict enrollment, apply phishing resistant MFA where fit and retest the recovery flow. Evaluate the impact by the asset, effective authority and the observable condition described in the analysis.
+Separate template administration, AC and applications. Restrict enrollment, apply phishing resistant MFA where fit and retest the recovery flow. Evaluate the impact by the asset, effective authority and the observable condition described in the analysis.
 
 ## Limitations and open questions
 

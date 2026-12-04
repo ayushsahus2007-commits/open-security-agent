@@ -21,11 +21,11 @@ sha256: "bca84c41e07d6e102fbc7ee78de477f3d0d629276e8c49f9e381f5bbbd6a4339"
 
 ## Model and invariant
 
- Requirements should describe verifiable property, environment caveats and accept criterion. Supply chain preserves relationship between demand, review, verifiable build and effectively published workload.
+Requirements should describe verifiable property, environment caveats and accept criterion. Supply chain preserves relationship between demand, review, verifiable build and effectively published workload.
 
 ## Border of trust and interpretation
 
- Code review, dependency analysis and test validate different layers. Partial correction can treat only one caller. Evidence needs to recover build, cases and test date.
+Code review, dependency analysis and test validate different layers. Partial correction can treat only one caller. Evidence needs to recover build, cases and test date.
 
 ## Validation with synthetic evidence
 

@@ -16,7 +16,7 @@ Use the project domain vocabulary. Preserve differences between
 
 ## Synthetic example
 
- Two modules use distinct customer identifiers.
+Two modules use distinct client identifiers.
 define a translation point, authority over the link table and
  how to treat a delayed message after change of permission.
  acceptance covers legitimate mapping and expected rejection when missing

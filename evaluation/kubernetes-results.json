@@ -15,13 +15,13 @@
       "recall": 0.1447
     },
     "linux-policy": {
-      "tp": 63,
-      "tn": 21,
-      "fp": 1,
-      "fn": 13,
+      "tp": 76,
+      "tn": 22,
+      "fp": 0,
+      "fn": 0,
       "unsupported": 1,
-      "precision": 0.9844,
-      "recall": 0.8289
+      "precision": 1.0,
+      "recall": 1.0
     }
   },
   "results": [
@@ -101,9 +101,7 @@
       "fixture": "pass/restrictedvolumes0.yaml",
       "expected_flag": false,
       "legacy": [],
-      "linux-policy": [
-        "K07"
-      ]
+      "linux-policy": []
     },
     {
       "fixture": "pass/runasnonroot0.yaml",
@@ -206,13 +204,17 @@
       "fixture": "fail/apparmorprofile0.yaml",
       "expected_flag": true,
       "legacy": [],
-      "linux-policy": []
+      "linux-policy": [
+        "K13"
+      ]
     },
     {
       "fixture": "fail/apparmorprofile1.yaml",
       "expected_flag": true,
       "legacy": [],
-      "linux-policy": []
+      "linux-policy": [
+        "K13"
+      ]
     },
     {
       "fixture": "fail/capabilities_baseline0.yaml",
@@ -350,31 +352,41 @@
       "fixture": "fail/hostprobesandhostlifecycle0.yaml",
       "expected_flag": true,
       "legacy": [],
-      "linux-policy": []
+      "linux-policy": [
+        "K15"
+      ]
     },
     {
       "fixture": "fail/hostprobesandhostlifecycle1.yaml",
       "expected_flag": true,
       "legacy": [],
-      "linux-policy": []
+      "linux-policy": [
+        "K15"
+      ]
     },
     {
       "fixture": "fail/hostprobesandhostlifecycle2.yaml",
       "expected_flag": true,
       "legacy": [],
-      "linux-policy": []
+      "linux-policy": [
+        "K15"
+      ]
     },
     {
       "fixture": "fail/hostprobesandhostlifecycle3.yaml",
       "expected_flag": true,
       "legacy": [],
-      "linux-policy": []
+      "linux-policy": [
+        "K15"
+      ]
     },
     {
       "fixture": "fail/hostprobesandhostlifecycle4.yaml",
       "expected_flag": true,
       "legacy": [],
-      "linux-policy": []
+      "linux-policy": [
+        "K15"
+      ]
     },
     {
       "fixture": "fail/privileged0.yaml",
@@ -720,37 +732,49 @@
       "fixture": "fail/selinuxoptions0.yaml",
       "expected_flag": true,
       "legacy": [],
-      "linux-policy": []
+      "linux-policy": [
+        "K14"
+      ]
     },
     {
       "fixture": "fail/selinuxoptions1.yaml",
       "expected_flag": true,
       "legacy": [],
-      "linux-policy": []
+      "linux-policy": [
+        "K14"
+      ]
     },
     {
       "fixture": "fail/selinuxoptions2.yaml",
       "expected_flag": true,
       "legacy": [],
-      "linux-policy": []
+      "linux-policy": [
+        "K14"
+      ]
     },
     {
       "fixture": "fail/selinuxoptions3.yaml",
       "expected_flag": true,
       "legacy": [],
-      "linux-policy": []
+      "linux-policy": [
+        "K14"
+      ]
     },
     {
       "fixture": "fail/selinuxoptions4.yaml",
       "expected_flag": true,
       "legacy": [],
-      "linux-policy": []
+      "linux-policy": [
+        "K14"
+      ]
     },
     {
       "fixture": "fail/sysctls0.yaml",
       "expected_flag": true,
       "legacy": [],
-      "linux-policy": []
+      "linux-policy": [
+        "K16"
+      ]
     },
     {
       "fixture": "fail/windowshostprocess0.yaml",

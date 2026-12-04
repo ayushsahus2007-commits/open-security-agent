@@ -2,13 +2,13 @@
 
 ## Technical overview and architecture
 
-Model a decision like `principal, session, action, resource, conditions, time`. The same ARN or email displayed on a log can be a stable identity, a temporary session or an interposed identity. The control plane and data plane can consult different authorities. An explicit decision preserves the chain until the resource, KMS and network border when relevant.
+Model a decision like `principal, session, action, resource, conditions, time`. The same ARN or email displayed on a log can be a stable identity, a temporary session or an interposed identity. The control plane and data plane can consult different authorities. An explicit decision preserves the chain until the resource, KMS and network boundary when relevant.
 
 ## Prerequisites
 
- Gather desired configuration, effective configuration at event time, organization and resource policies, logs, service scope and delegated identities. Capture origin and timestamp of each export. Apply redaction on real identifiers before passing material to an LLM.
+Gather desired configuration, effective configuration at event time, organization and resource policies, logs, service scope and delegated identities. Capture origin and timestamp of each export. Apply redaction on real identifiers before passing material to an LLM.
 
-## Invariants and borders
+## Invariants and boundaries
 
 1. Determine the main effective and delegation path that results in it.
 2. Evaluate organizational restrictions, identity, session, resource and conditions according to provider and service.
@@ -23,11 +23,11 @@ Use a synthetic table with read grant, session limit, resource policy, key polic
 
 ## Mitigation and retest
 
- Remove unnecessary concessions of broad scope and maintain dedicated identities. Restrict delegation by verifiable claims and resource scope. Register and rollback controlled policy changes, with evidence collected before and after propagation. Retest valid operation, other feature, main revoked, network border and access after rotation. For each line, register service, configuration version, moment, decision and log reference.
+Remove unnecessary concessions of broad scope and maintain dedicated identities. Restrict delegation by verifiable claims and resource scope. Register and rollback controlled policy changes, with evidence collected before and after propagation. Retest valid operation, other feature, main revoked, network boundary and access after rotation. For each line, register service, configuration version, moment, decision and log reference.
 
 ## Limitations
 
- Policy and analysis tools cover specific services. Incomplete logs can support verification of absence of telemetry, with effective authorization still undetermined.
+Policy and analysis tools cover specific services. Incomplete logs can support verification of absence of telemetry, with effective authorization still undetermined.
 
 ## Primary references
 

@@ -21,11 +21,11 @@ sha256: "70298db140aeeb6239815a11d4bbbcaa3fe22db59855c2493109986fb3530d19"
 
 ## Technical overview and architecture
 
-Processes operate with tokens that carry SIDs and privileges. ACLs govern resources. Integrity levels and virtualization-based isolation add borders where supported.
+Processes operate with tokens that carry SIDs and privileges. ACLs govern resources. Integrity levels and virtualization-based isolation add boundaries where supported.
 
 ## Prerequisites
 
- Collect Windows version, services, accounts, logon types, ACLs, VBS configuration and events.
+Collect Windows version, services, accounts, logon types, ACLs, VBS configuration and events.
 
 ## Invariants and trust boundaries
 

@@ -25,7 +25,7 @@ AEAD authentica ciphertext and AAD. Unsecreted hash provides distinct MAC proper
 
 ## Prerequisites
 
- Identify algorithm, envelope, serialization, origin of entropy, nonce allocator, AAD, KDF and volume limits.
+Identify algorithm, envelope, serialization, origin of entropy, nonce allocator, AAD, KDF and volume limits.
 
 ## Invariants and trust boundaries
 
@@ -37,7 +37,7 @@ Retries, snapshots and counters restarted can repeat nonce. Miscellaneous serial
 
 ## Authorized assessment and evidence interpretation
 
- Validate integrity with reference vectors and rest and rotation independent fixtures. Test modification rejection and typed internal error without exposing content.
+Validate integrity with reference vectors and rest and rotation independent fixtures. Test modification rejection and typed internal error without exposing content.
 
 ## Mitigation, contextual impact, and retesting
 

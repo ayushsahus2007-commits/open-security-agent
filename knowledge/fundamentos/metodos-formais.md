@@ -21,7 +21,7 @@ sha256: "13cb8358eb2e0c4b7f0529126e336a3bd4a16c01056e7e6dd8add9deee3c723e"
 
 ## Model and invariant
 
- Safety prohibits undue states. Liveness requires progress under stated hypotheses, such as eventual delivery or fair scheduling. A model checker lists states of finite model and displays counterexample to property.
+Safety prohibits undue states. Liveness requires progress under stated hypotheses, such as eventual delivery or fair scheduling. A model checker lists states of finite model and displays counterexample to property.
 
 ## Border of trust and interpretation
 

@@ -1,12 +1,12 @@
-# Authorisation and provenance at the border of agents with RAG and MCP
+# Authorisation and provenance at the boundary of agents with RAG and MCP
 
 ## Technical overview and architecture
 
- Host policy, retrieval query, search result and suggested action live in distinct layers of trust. The server knows which records your process can consult, and the host chooses which tools it exposes to the model. LLM treats context as text. Security controls need to be applied also in the deterministic layers.
+Host policy, retrieval query, search result and suggested action live in distinct layers of trust. The server knows which records your process can consult, and the host chooses which tools it exposes to the model. LLM treats context as text. Security controls need to be applied also in the deterministic layers.
 
 ## Prerequisites
 
- List identities, ACL schema, who sends documents, how namespace is selected, which tools are authorized by main, how prompt is formed and where output destinations are allowed. Use test without real data.
+List identities, ACL schema, who sends documents, how namespace is selected, which tools are authorized by main, how prompt is formed and where output destinations are allowed. Use test without real data.
 
 ## Invariants and trust boundaries
 
@@ -30,7 +30,7 @@ Use identity filtering, index isolation, ACLs at the appropriate level, tool and
 
 ## Limitations
 
- Gateways and observability of different MCPs may have their own guarantees. Local transport limits identity to access to the process and directory. Remote authentication requires specific design by resource and audience.
+Gateways and observability of different MCPs may have their own guarantees. Local transport limits identity to access to the process and directory. Remote authentication requires specific design by resource and audience.
 
 ## Primary references
 

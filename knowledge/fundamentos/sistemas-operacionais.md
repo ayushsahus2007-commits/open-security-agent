@@ -12,7 +12,7 @@ license: "Original project synthesis"
 content_type: "synthesis"
 review_status: "editorial"
 related_ids: ["sistemas-linux-confinamento"]
-cwe_ids: []
+cwe_ids: ["CWE-403", "CWE-269"]
 attack_ids: []
 language: "en"
 sha256: "bc1430e6b91f7b0644b59a705cc0e520846c546f22b72ad9542c3705b08699f8"

@@ -1,6 +1,6 @@
 ---
 id: "fundamentos-linguagens"
-title: " Type systems, error handling, and interfaces"
+title: "Type systems, error handling, and interfaces"
 domain: "fundamentos"
 subdomain: "linguagens"
 source_id: "llvm"
@@ -12,7 +12,7 @@ license: "Original project synthesis"
 content_type: "synthesis"
 review_status: "editorial"
 related_ids: ["apis-isolamento-tenant"]
-cwe_ids: []
+cwe_ids: ["CWE-703", "CWE-843"]
 attack_ids: []
 language: "en"
 sha256: "2c8dcb47e52a7dfa3111481cf0eebc754a0e8951fa3ed60a3dfcbcd8788f3f13"
@@ -21,7 +21,7 @@ sha256: "2c8dcb47e52a7dfa3111481cf0eebc754a0e8951fa3ed60a3dfcbcd8788f3f13"
 
 ## Model and invariant
 
- Type is a data construction contract, with checks at different times. Nullability, ownership, collection limits and errors have different representations on the FFI limits, serialization and persistence. Compiler can prove more or less than the application system requires.
+Type is a data construction contract, with checks at different times. Nullability, ownership, collection limits and errors have different representations on the FFI limits, serialization and persistence. Compiler can prove more or less than the application system requires.
 
 ## Border of trust and interpretation
 

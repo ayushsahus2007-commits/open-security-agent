@@ -6,7 +6,7 @@ Ingestion transforms external data, retrieval chooses context and the model inte
 
 ## Prerequisites
 
- List origins, licenses, publisher papers, ACL, indexer, filters, embeddings and citation recipients.
+List origins, licenses, publisher papers, ACL, indexer, filters, embeddings and citation recipients.
 
 ## Invariants and trust boundaries
 
@@ -22,7 +22,7 @@ Use two fictitious tenants, reliable docs and a synthetic doc with harmless inst
 
 ## Mitigation, contextual impact, and retesting
 
- Separate integration of external content, maintain allowlist, use signed manifestations in production and context limit and data passed on to the model. Evaluate the impact by the asset, effective authority and the observable condition described in the analysis.
+Separate integration of external content, maintain allowlist, use signed manifestations in production and context limit and data passed on to the model. Evaluate the impact by the asset, effective authority and the observable condition described in the analysis.
 
 ## Limitations and open questions
 

@@ -1,6 +1,6 @@
 ---
 id: "cloud-iam-multicloud"
-title: " Effective IAM in AWS, Azure, and GCP"
+title: "Effective IAM in AWS, Azure, and GCP"
 domain: "cloud"
 subdomain: "iam-multicloud"
 source_id: "aws"
@@ -25,7 +25,7 @@ AWS combines policies and limits according to main and session. Azure RBAC evalu
 
 ## Prerequisites
 
- Export identity, resource, organization, session, federation, scope and logs policies. Separate accounts, projects, subscriptions and organizations.
+Export identity, resource, organization, session, federation, scope and logs policies. Separate accounts, projects, subscriptions and organizations.
 
 ## Invariants and trust boundaries
 
@@ -41,11 +41,11 @@ Do offline snapshot evaluation and stop with simulated decision logs. Human main
 
 ## Mitigation, contextual impact, and retesting
 
- Reduce larges, use short-lived federated identity, separate control and data and monitor changes. Retest allow and deny at each border. Evaluate the impact by the asset, effective authority and observable condition described in the analysis.
+Reduce larges, use short-lived federated identity, separate control and data and monitor changes. Retest allow and deny at each boundary. Evaluate the impact by the asset, effective authority and observable condition described in the analysis.
 
 ## Limitations and open questions
 
- Provider models differ and require current reference. An organization policy limits grants effectiveness according to service and configuration.
+Provider models differ and require current reference. An organization policy limits grants effectiveness according to service and configuration.
 
 ## Primary references
 

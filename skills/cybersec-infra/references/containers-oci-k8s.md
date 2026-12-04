@@ -2,19 +2,19 @@
 
 ## Technical overview and architecture
 
- Namespaces and cgroups isolate resources, capabilities and secump reduce authority, admission valida spec and kubet implements execution.
+Namespaces and cgroups isolate resources, capabilities and secump reduce authority, admission valida spec and kubet implements execution.
 
 ## Prerequisites
 
- Identify runtime OCI, Kubernetes version, CNI, admission, registrations, images and runtimeClasses.
+Identify runtime OCI, Kubernetes version, CNI, admission, registrations, images and runtimeClasses.
 
 ## Invariants and trust boundaries
 
- Pod should operate with appropriate UID, minimum privileges, defined profile and limited mounts. Applying policy requires considering final workload and exceptions by namespace.
+Pod should operate with appropriate UID, minimum privileges, defined profile and limited mounts. Applying policy requires considering final workload and exceptions by namespace.
 
 ## Failure classes, evidence, and false positives
 
- Dry-run or warn can signal without blocking. Mutant Admission can change the final configuration. Fixed Digest confirms the identity of the artifact.
+Dry-run or warn can signal without blocking. Mutant Admission can change the final configuration. Fixed Digest confirms the identity of the artifact.
 
 ## Authorized assessment and evidence interpretation
 
@@ -22,11 +22,11 @@ Review rendered manifests and PodSpec admitted offline. Use fixtures with restri
 
 ## Mitigation, contextual impact, and retesting
 
- Apply appropriate profile with planned audit→enforce transition, sign images, fix digest and retest update, init containers and ephemeral containers. Evaluate the impact by the asset, effective authority and observable condition described in the analysis.
+Apply appropriate profile with planned audit→enforce transition, sign images, fix digest and retest update, init containers and ephemeral containers. Evaluate the impact by the asset, effective authority and observable condition described in the analysis.
 
 ## Limitations and open questions
 
-A spec control does not prove insulation running. Host and runtime layers need independent verification.
+A spec control does not prove isolation running. Host and runtime layers need independent verification.
 
 ## Primary references
 

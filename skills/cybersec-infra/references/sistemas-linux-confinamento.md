@@ -6,11 +6,11 @@ DAC controls owner and mode, capabilities divide authority, namespaces delimit v
 
 ## Prerequisites
 
- Collect kernel, distro, supervisor, UID/GID, capabilities, namesspaces, secump, LSM, mounts and logs.
+Collect kernel, distro, supervisor, UID/GID, capabilities, namesspaces, secump, LSM, mounts and logs.
 
 ## Invariants and trust boundaries
 
- Defaults should fall into the minimum effective privilege. Protection depends on assembly, open descriptors, effective capabilities and LSM context. Denial logs need origin and timestamp.
+Defaults should fall into the minimum effective privilege. Protection depends on assembly, open descriptors, effective capabilities and LSM context. Denial logs need origin and timestamp.
 
 ## Failure classes, evidence, and false positives
 
@@ -18,7 +18,7 @@ Service configured with restrictions can inherit broader context. Timeout, LSM a
 
 ## Authorized assessment and evidence interpretation
 
- Study systemd unit and fixtures of events. Confirm effective UIDs, sets of capabilities, expected mounts, syscall of benign application and cgroup limits.
+Study systemd unit and fixtures of events. Confirm effective UIDs, sets of capabilities, expected mounts, syscall of benign application and cgroup limits.
 
 ## Mitigation, contextual impact, and retesting
 
@@ -26,7 +26,7 @@ Combine filesystem isolation, dedicated identities, secconmp, LSM and updates. C
 
 ## Limitations and open questions
 
-Seccomp's presence confirms filtering. Security depends on effective filter and host border.
+Seccomp's presence confirms filtering. Security depends on effective filter and host boundary.
 
 ## Primary references
 

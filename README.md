@@ -62,7 +62,7 @@ python3 -m open_security_agent review examples/before/pod.json --profile linux-p
 python3 -m open_security_agent retest-manifests before/pod.json after/pod.json --scope examples
 ```
 
-The Linux policy profile has 12 rule IDs and checks supported Kubernetes workload manifests as data. The pinned [Kubernetes benchmark](docs/validation.md#kubernetes-policy-benchmark) measures precision and recall at Pod level. A local Gitleaks scan is available for an explicitly selected file. See [scanner setup and output](docs/finding-schema.md#run-gitleaks-locally).
+The Linux policy profile has 16 rule IDs and checks supported Kubernetes workload manifests as data. The pinned [Kubernetes benchmark](docs/validation.md#kubernetes-policy-benchmark) measures precision and recall at Pod level. A local Gitleaks scan is available for an explicitly selected file. See [scanner setup and output](docs/finding-schema.md#run-gitleaks-locally).
 
 ## Try it in a minute
 

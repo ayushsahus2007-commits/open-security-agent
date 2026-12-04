@@ -25,11 +25,11 @@ RBAC decides verbs by resources or subresources. CNI applies network range when 
 
 ## Prerequisites
 
- List pod selector, namespace labels, CNI, RoleBindings, ClusterRoleBindings and ServiceAccounts.
+List pod selector, namespace labels, CNI, RoleBindings, ClusterRoleBindings and ServiceAccounts.
 
 ## Invariants and trust boundaries
 
-Input and output insulation depends on selection and applicable policies. No broad binding without motive and control of who can change labels that define borders.
+Input and output isolation depends on selection and applicable policies. No broad binding without motive and control of who can change labels that define boundaries.
 
 ## Failure classes, evidence, and false positives
 

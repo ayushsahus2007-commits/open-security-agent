@@ -36,6 +36,10 @@ jobs:
           python -m pip install PyYAML==6.0.3
           git clone --depth 1 --branch v0.35.0 https://github.com/kubernetes/pod-security-admission.git "$RUNNER_TEMP/pss-fixtures"
           python evaluation/kubernetes_benchmark.py "$RUNNER_TEMP/pss-fixtures" --check evaluation/kubernetes-results.json
+          for suite in v1.31 v1.32 v1.34; do
+            python evaluation/kubernetes_benchmark.py "$RUNNER_TEMP/pss-fixtures" --suite "$suite" \
+              | python -c "import json,sys; p=json.load(sys.stdin)['profiles']['linux-policy']; sys.exit(p['fp'] or p['fn'])"
+          done
       - name: Run Gitleaks offline integration test
         if: matrix.mcp == '2.3.0'
         run: |

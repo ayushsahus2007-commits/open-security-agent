@@ -12,7 +12,7 @@ license: "Original project synthesis"
 content_type: "synthesis"
 review_status: "editorial"
 related_ids: ["deteccao-resposta-edr"]
-cwe_ids: []
+cwe_ids: ["CWE-778"]
 attack_ids: []
 language: "en"
 sha256: "37fbdf2e9a11992aae22f567c94f9b0df856f5c6aa95add8d1a9df5aac5bddcc"
@@ -21,7 +21,7 @@ sha256: "37fbdf2e9a11992aae22f567c94f9b0df856f5c6aa95add8d1a9df5aac5bddcc"
 
 ## Technical overview and architecture
 
- Sensors send events to the collector, which normalizes and delivers to the detection mechanism. Sigma formalizes selection, condition and parts of the contract; conversion materializes specific query.
+Sensors send events to the collector, which normalizes and delivers to the detection mechanism. Sigma formalizes selection, condition and parts of the contract; conversion materializes specific query.
 
 ## Prerequisites
 

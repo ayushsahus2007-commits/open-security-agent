@@ -2,23 +2,23 @@
 
 ## Technical overview and architecture
 
- Host connects servers and decides tool exposure. Server implements resource authorization. Model proposes operations and receives answers with unreliable data.
+Host connects servers and decides tool exposure. Server implements resource authorization. Model proposes operations and receives answers with unreliable data.
 
 ## Prerequisites
 
- Register client, transport, tools, credentials, access limits and scopes per operation.
+Register client, transport, tools, credentials, access limits and scopes per operation.
 
 ## Invariants and trust boundaries
 
-The tool reads by canonical ID and validates limits. In local transport, identity depends on the OS border. Remote requires credentials model and audit by resource.
+The tool reads by canonical ID and validates limits. In local transport, identity depends on the OS boundary. Remote requires credentials model and audit by resource.
 
 ## Failure classes, evidence, and false positives
 
- Description, result and contained data may influence future calls. Server with excessive access may act as confused intermediate.
+Description, result and contained data may influence future calls. Server with excessive access may act as confused intermediate.
 
 ## Authorized assessment and evidence interpretation
 
- Discovery test, schemas, invalid arguments, denied reading and chat with falsified tool response using harmless data.
+Discovery test, schemas, invalid arguments, denied reading and chat with falsified tool response using harmless data.
 
 ## Mitigation, contextual impact, and retesting
 

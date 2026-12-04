@@ -1,6 +1,6 @@
 ---
 id: "fundamentos-arquitetura-computadores"
-title: " Computer architecture and execution borders"
+title: "Computer architecture and execution boundaries"
 domain: "fundamentos"
 subdomain: "arquitetura-computadores"
 source_id: "riscv"
@@ -12,12 +12,12 @@ license: "Original project synthesis"
 content_type: "synthesis"
 review_status: "editorial"
 related_ids: ["binarios-mitigacoes"]
-cwe_ids: []
+cwe_ids: ["CWE-1303"]
 attack_ids: []
 language: "en"
 sha256: "4d9bf175c82cc5f77618b1143cb9ac95f1eea1a395382ab8d29917e070862276"
 ---
-# Computer architecture and execution borders
+# Computer architecture and execution boundaries
 
 ## Model and invariant
 

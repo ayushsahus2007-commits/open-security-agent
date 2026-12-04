@@ -10,7 +10,7 @@ Get SBOM or inventory, installed version, exposure, service, CVE sources, CVSS, 
 
 ## Invariants and trust boundaries
 
- Apply first product and version verification, then context and priority. Register source and timestamp of each signal.
+Apply first product and version verification, then context and priority. Register source and timestamp of each signal.
 
 ## Failure classes, evidence, and false positives
 
@@ -22,11 +22,11 @@ Cross-reference synthetic data with inventory and confirm correction via compati
 
 ## Mitigation, contextual impact, and retesting
 
- Create queue by deadline and context, register exception with responsible and deadline, and prioritize correction coverage and exposure mitigation. Evaluate the impact by the asset, the effective authority, and the observable condition described in the analysis.
+Create queue by deadline and context, register exception with responsible and deadline, and prioritize correction coverage and exposure mitigation. Evaluate the impact by the asset, the effective authority, and the observable condition described in the analysis.
 
 ## Limitations and open questions
 
- CVS v3 and v4 use different metrics. A CISA deadline has administrative scope-dependent applicability.
+CVS v3 and v4 use different metrics. A CISA deadline has administrative scope-dependent applicability.
 
 ## Primary references
 
