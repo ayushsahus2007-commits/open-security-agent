@@ -40,6 +40,6 @@ Open the local URL printed by Harness, select this checkout as the workspace, se
 
 ## Portable specialty installation
 
-Run `python3 integrations/install_skills.py --help`. The modes are `codex`, `claude`, `ambos` (Codex and Claude), `antigravity` and `deepseek`. They copy the seven self-contained specialty folders. The complete kit runs from its checkout. For Cursor or Grok Build, point the agent at the checkout README and role briefs.
+Run `python3 integrations/install_skills.py --help`. The modes are `codex`, `claude`, `both` (Codex and Claude), `antigravity` and `deepseek`. They copy the seven self-contained specialty folders. The complete kit runs from its checkout. For Cursor or Grok Build, point the agent at the checkout README and role briefs.
 
 [Codex skills](https://developers.openai.com/codex/skills/) · [Codex agents](https://developers.openai.com/codex/subagents/) · [Claude Code skills](https://code.claude.com/docs/en/skills) · [Claude subagents](https://code.claude.com/docs/en/sub-agents) · [Cursor rules](https://cursor.com/docs/context/rules) · [Grok Build](https://x.ai/news/grok-build-cli) · [Antigravity workspace rules](https://antigravity.google/docs/commands/learn/)

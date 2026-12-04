@@ -5,7 +5,8 @@ import re
 import unicodedata
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parents[1]
+PACKAGE = Path(__file__).resolve().parent
+ROOT = PACKAGE / "_data" if (PACKAGE / "_data").is_dir() else PACKAGE.parent
 STOP = set("a as ao aos com da das de do dos e em na nas no nos o os para por um uma the in of for and to how como".split())
 ALIASES = {"cookies":"cookie", "sessions":"sessoes", "session":"sessao", "tenants":"tenant",
            "k8s":"kubernetes", "arquitetura":"architecture", "boundaries":"fronteiras"}

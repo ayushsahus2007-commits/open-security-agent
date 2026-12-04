@@ -1,0 +1,4 @@
+include assets/catalog.sqlite
+recursive-include architecture *.md
+recursive-include knowledge *.md
+recursive-include examples *.json *.html *.sarif

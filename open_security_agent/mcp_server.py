@@ -1,0 +1,77 @@
+"""Expose the packaged catalog over MCP stdio. Start with the environment that has mcp installed."""
+from contextlib import closing
+from typing import Any, Literal
+
+from mcp.server.fastmcp import FastMCP
+from mcp.server.fastmcp.resources import TextResource
+from open_security_agent import finding
+from open_security_agent.__main__ import database
+from open_security_agent.catalog import ROOT, catalog, search
+
+app = FastMCP("open-security-agent-knowledge")
+
+
+@app.tool()
+def find_notes(query: str, domain: str | None = None, limit: int = 3) -> list[dict]:
+    """Return up to ten distinct notes with a bounded excerpt and source. Empty means no section matched."""
+    if not (1 <= limit <= 10) or len(query) > 512:
+        raise ValueError("Limit must be 1–10 and query at most 512 characters")
+    with closing(database()) as db:
+        return search(db, query, limit, domain)
+
+
+@app.tool()
+def list_domains() -> list[dict]:
+    """List topic identifiers and article counts."""
+    with closing(database()) as db:
+        return [dict(r) for r in db.execute("SELECT domain,COUNT(*) AS notes FROM cards GROUP BY domain ORDER BY domain")]
+
+
+@app.tool(structured_output=True)
+def scan(tool: Literal["checkov", "gitleaks", "osv"], report_json: str,
+         output: Literal["json", "sarif"] = "json") -> dict[str, Any]:
+    """Normalize a supplied local scanner export as data. Does not run a scanner."""
+    report = finding.scan(tool, report_json.encode("utf-8"))
+    return finding.sarif(report) if output == "sarif" else report
+
+
+@app.tool(structured_output=True)
+def verify(report_json: str, original_json: str) -> dict[str, Any]:
+    """Check normalized evidence against the original export, without executing tests."""
+    return finding.verify(finding.parse(report_json.encode("utf-8")), original_json.encode("utf-8"))
+
+
+@app.tool(structured_output=True)
+def compare(before_json: str, after_json: str) -> dict[str, Any]:
+    """Compare two normalized exports from the same scanner. Missing findings are not proof of a fix."""
+    before, after = (finding.parse(value.encode("utf-8")) for value in (before_json, after_json))
+    return finding.compare_reports(before, after)
+
+
+@app.tool(structured_output=True)
+def retest(before_json: str, after_json: str, finding_id: str,
+           before_result: Literal["pass", "fail", "skipped"],
+           after_result: Literal["pass", "fail", "skipped"]) -> dict[str, Any]:
+    """Record reviewer-owned regression outcomes. Accepts JSON, not commands or paths."""
+    before, after = (finding.parse(value.encode("utf-8")) for value in (before_json, after_json))
+    return finding.retest(before, after, finding_id, before_result, after_result)
+
+
+def register_resources():
+    import hashlib
+    with closing(database()) as db:
+        notes = catalog(db)
+    for note in notes:
+        path = (ROOT / note["path"]).resolve()
+        if not any(path.is_relative_to(ROOT / d) for d in ("knowledge","architecture")):
+            raise ValueError("Invalid article path")
+        raw = path.read_bytes()
+        if hashlib.sha256(raw).hexdigest() != note["sha256"]:
+            raise ValueError(f"Index differs from {note['path']}. Run python -m open_security_agent index.")
+        app.add_resource(TextResource(uri="open-security-agent://notes/"+note["id"], name=note["title"],
+                                      description=note["path"], mime_type="text/markdown", text=raw.decode("utf-8")))
+
+
+def main():
+    register_resources()
+    app.run(transport="stdio")

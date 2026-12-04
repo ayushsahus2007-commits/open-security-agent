@@ -1,4 +1,4 @@
-"""Instala as skills deste pacote no projeto indicado."""
+"""Install bundled skills into a project."""
 import argparse
 import filecmp
 import shutil
@@ -22,34 +22,34 @@ def identical(source, target):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("cliente", choices=(*TARGETS, "ambos"), default="ambos", nargs="?")
-    parser.add_argument("--projeto", type=Path, default=Path.cwd())
+    parser.add_argument("client", choices=(*TARGETS, "both", "ambos"), default="both", nargs="?")
+    parser.add_argument("--project", "--projeto", type=Path, default=Path.cwd())
     args = parser.parse_args()
-    project = args.projeto.resolve()
+    project = args.project.resolve()
     if not project.is_dir():
-        parser.error("A pasta do projeto precisa existir.")
+        parser.error("The project directory must exist.")
     base = Path(__file__).resolve().parents[1] / "skills"
     skills = sorted(p for p in base.iterdir() if (p / "SKILL.md").is_file())
     if not skills:
-        parser.error("O pacote não contém skills.")
-    targets = ("codex", "claude") if args.cliente == "ambos" else (args.cliente,)
+        parser.error("The package has no skills.")
+    targets = ("codex", "claude") if args.client in ("both", "ambos") else (args.client,)
     pending = []
     for client in targets:
         parent = project / TARGETS[client]
         destination = parent / "skills"
         if parent.is_symlink() or destination.is_symlink():
-            parser.error(f"A pasta {destination} é um link simbólico. Use uma pasta do projeto.")
+            parser.error(f"{destination} is a symbolic link. Use a directory inside the project.")
         for skill in skills:
             target = destination / skill.name
             if target.exists() or target.is_symlink():
                 if not identical(skill, target):
-                    parser.error(f"Já existe uma versão diferente em {target}.")
+                    parser.error(f"A different version already exists in {target}.")
             else:
                 pending.append((skill, target))
     for source, target in pending:
         target.parent.mkdir(parents=True, exist_ok=True)
         shutil.copytree(source, target)
-    print(f"{len(skills)} skills disponíveis por cliente em {project}.")
+    print(f"Installed or verified {len(skills)} skills per client in {project}.")
 
 
 if __name__ == "__main__":

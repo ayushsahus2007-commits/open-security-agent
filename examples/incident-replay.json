@@ -1,0 +1,9 @@
+{
+  "events": [
+    {"event": "access.denied", "control": "object-owner", "source": "fixture-alice"},
+    {"event": "access.denied", "control": "object-owner", "source": "fixture-alice"},
+    {"event": "access.granted", "control": "object-owner", "source": "fixture-bob"},
+    {"event": "access.denied", "control": "object-owner", "source": "fixture-alice"},
+    {"event": "audit.unavailable", "control": "object-owner", "source": "fixture-audit"}
+  ]
+}

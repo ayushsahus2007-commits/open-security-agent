@@ -9,9 +9,9 @@ document.getElementById("source").addEventListener("change", async event => {
   const file = event.target.files[0];
   if (!file) return;
   if (file.size > 1024 * 1024) {
-    report.textContent = "O limite é 1 MiB.";
+    report.textContent = "The limit is 1 MiB.";
     return;
   }
   try { show(await file.text()); }
-  catch { report.textContent = "Não foi possível ler o HTML."; }
+  catch { report.textContent = "Could not read the HTML file."; }
 });

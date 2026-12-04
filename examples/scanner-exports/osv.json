@@ -1,0 +1,1 @@
+{"results":[{"source":{"path":"requirements.txt","type":"lockfile"},"packages":[{"package":{"name":"demo-package","version":"1.0.0","ecosystem":"PyPI"},"vulnerabilities":[{"id":"OSV-EXAMPLE-001","details":"Synthetic advisory for parser tests only."}]}]}]}

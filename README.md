@@ -4,7 +4,7 @@
 
 **An AI-powered cybersecurity toolkit for pentest-oriented review, defense, and remediation.** Give your coding agent a scoped change. The team traces risk in code, cloud reports, and configuration, challenges findings against evidence, and retests approved fixes.
 
-[Project site](https://iannini25.github.io/open-security-agent/) · [Guia em português](docs/primeiros-passos.md) · [Agent setup](docs/clients.md) · [Coverage and validation](docs/validation.md) · [Research notes](docs/research.md)
+[Project site](https://iannini25.github.io/open-security-agent/) · [Getting started](docs/primeiros-passos.md) · [Agent setup](docs/clients.md) · [Coverage and validation](docs/validation.md) · [Research notes](docs/research.md)
 
 ## Meet the team
 
@@ -27,6 +27,17 @@ The mascots represent eight roles your coding agent can use during a review.
 <td width="25%" valign="top"><img src="assets/mascots/builder.jpg" width="96" alt="Forge mascot"><br><strong>Forge</strong><br><a href="agents/security-builder.md">Security Builder</a><br>Implements approved fixes and covers them with regression tests.</td>
 </tr>
 </table>
+
+## Scanner evidence and incident replay
+
+Import an existing Checkov, Gitleaks, or OSV-Scanner JSON export. The local CLI and MCP normalize it to traceable candidates. Review the evidence, record your authorized regression outcomes, and compare the reports before and after a fix.
+
+```bash
+python3 -m open_security_agent scan checkov checkov.json --scope examples/scanner-exports
+python3 -m open_security_agent replay-demo
+```
+
+The incident demo replays fictional authorization events, producing a detection alert and an explicit telemetry gap. See the [defensive coverage map](docs/defensive-coverage.md). The [evidence contract](docs/finding-schema.md) explains JSON, SARIF, scoped input and the review handoff.
 
 ## Try it in a minute
 
@@ -64,6 +75,14 @@ flowchart TD
 ```
 
 Red leads the review. Use only the roles a change needs. For a one-file configuration fix, Red, Security Review and a retest may be enough. Each role has a [short operating brief](agents/). On hosts with native delegation, the reviewer can work in its own context. In a single session, identify a second pass as a self-review.
+
+## Install from source
+
+With [uv](https://docs.astral.sh/uv/), install and run the CLI in one command from the repository:
+
+```sh
+uvx --from git+https://github.com/iannini25/open-security-agent@main open-security-agent demo
+```
 
 ## The layers
 

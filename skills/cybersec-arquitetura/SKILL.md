@@ -1,15 +1,16 @@
 ---
 name: cybersec-arquitetura
-description: "Revise ou desenhe a arquitetura de sistemas próprios. Use para mapear fronteiras, responsabilidades, dependências, decisões de arquitetura, mudanças incrementais e critérios de aceitação."
+description: "Map trust boundaries and review security architecture changes."
 ---
 
-# Revisão de arquitetura
+# Security architecture
 
-1. Leia as instruções do projeto, a documentação de arquitetura, entradas do sistema, manifests e testes de integração existentes. Identifique o que foi observado e o que ainda é hipótese.
-2. Mapeie atores, dados sensíveis, serviços, filas e armazenamentos. Em cada transição, anote quem controla a entrada, onde a autorização ocorre e quem sustenta a decisão em runtime.
-3. Explicite requisitos e invariantes antes de sugerir mudanças. Por exemplo, a seleção de uma empresa no front-end deve corresponder ao escopo autorizado no servidor e na persistência.
-4. Compare a arquitetura atual com a menor mudança viável. Registre limites, efeitos para callers, custo de migração, disponibilidade, telemetria e reversão.
-5. Para uma decisão relevante, registre contexto, decisão, alternativas e consequências em ADR no formato do projeto. Esclareça ambiguidades que alterem escopo ou comportamento.
-6. Prefira mudanças pequenas com critérios verificáveis. Use fixtures locais e testes existentes para confirmar comportamento legítimo, isolamento e compatibilidade. Vincule qualquer conclusão à versão ou ao diff observado.
+1. Read the architecture documentation, manifests, services and existing integration tests. Separate observed facts from assumptions.
+2. Map actors, sensitive data, services, queues and storage. At each boundary identify who controls the input, who authorizes it and what enforces the decision.
+3. State the invariant before proposing changes. The same tenant or ownership constraint must hold through the server, persistence and background work.
+4. Compare the smallest viable changes for caller compatibility, migration costs, availability, telemetry and rollback. Record material decisions and alternatives in an ADR.
+5. Use ordinary tests with synthetic data to check compatibility and isolation. Deliver the dependency map, pending decisions, change sequence and acceptance evidence.
 
-Entregue mapa de dependências e fronteiras, decisões pendentes, sequência de mudanças e evidência de aceitação. Para detalhes, use [matriz de revisão e ADR](references/decisoes.md).
+## Reference material
+
+- [Architecture decision records](references/decisoes.md)

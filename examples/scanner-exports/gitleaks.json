@@ -1,0 +1,1 @@
+[{"RuleID":"generic-api-key","File":"src/settings.py","StartLine":6,"Secret":"fixture-value-never-export","Match":"inert fixture"}]

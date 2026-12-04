@@ -1,29 +1,18 @@
 ---
 name: cybersec-web-api
-description: "Revisa segurança de aplicações web e APIs próprias. Use para autorização, autenticação, sessões, cookies, OAuth/OIDC, isolamento multi-tenant, filas e cache."
+description: "Review authorization, sessions, tenant boundaries and HTTP trust contracts."
 ---
 
-# Web api defensiva
+# Web and API security review
 
-Trabalhe com repositórios próprios ou autorizados, código local, configurações exportadas e evidência saneada. Limite a atividade a revisão defensiva, correções e testes locais de propriedades esperadas com dados fictícios. Use as permissões normais do cliente.
+1. Read the relevant route, middleware, service logic and storage query. Identify the actual control that owns each authorization decision.
+2. Trace object ownership, tenant identity, session changes and caches. Consider alternate code paths including background jobs and webhooks.
+3. Use normal regression tests with fictional inputs to verify the intended property. Record the source anchor, evidence gaps and competing explanations.
 
-## Fluxo
+## Reference material
 
-1. Catalogue rotas, resolvers, jobs e serviços relevantes a partir do código. Trace cada operação da entrada ao acesso aos dados, preservando principal, tenant, ação e objeto.
-2. Confira as decisões no servidor, os filtros na persistência e o vínculo de identidade em caches e jobs. Em login, separe emissão, renovação, revogação e validação de sessão ou token.
-3. Cruze o código com configurações locais de cookies, CORS, CSP e CDN. Distinga intenção de configuração da versão efetivamente publicada.
-4. Para a correção, use testes de contrato com perfis e objetos fictícios. Verifique ao menos um caso legítimo permitido e as negações esperadas, sem tráfego contra ambientes externos.
-
-## Resultado
-
-Para cada achado, registre evidência e localização, versão, propriedade afetada, impacto contextual, proposta de correção e critério de reteste. Separe observado, inferido e desconhecido. Indique testes que foram executados e resultados. Preserve dados sensíveis fora da saída. Use IDs de requisitos somente com versão e fonte verificadas.
-
-## Referências sob demanda
-
-Leia somente os documentos pertinentes à tarefa.
-
-- [Isolamento multi-tenant sob concorrência, filas e pooling](references/apis-tenant-isolation.md)
-- [Autorização por objeto, função e tenant em APIs](references/apis-isolamento-tenant.md)
-- [OAuth 2.0, OIDC, JWT e vínculo de tokens](references/apis-oauth-oidc.md)
-- [Sessões, origem e fronteiras navegador-servidor](references/web-sessoes-origem.md)
-- [Consistência de HTTP, parsers e cache compartilhado](references/web-http-cache.md)
+- [Concurrent tenant isolation](references/apis-tenant-isolation.md)
+- [Object and function authorization](references/apis-isolamento-tenant.md)
+- [OAuth, OIDC and token binding](references/apis-oauth-oidc.md)
+- [Sessions and browser origin](references/web-sessoes-origem.md)
+- [HTTP parsers and shared caching](references/web-http-cache.md)

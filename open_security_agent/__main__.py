@@ -7,9 +7,11 @@ import sys
 import tempfile
 from pathlib import Path
 
-from . import catalog
+from . import catalog, finding
+from .inputs import read_scoped
 from .aws import triage_aws
 from .review import audit, compare
+from .replay import demo as replay_demo
 from .sarif import triage
 
 
@@ -22,6 +24,8 @@ def database():
 
 
 def rebuild():
+    if catalog.ROOT == catalog.PACKAGE / "_data":
+        raise ValueError("Rebuild the catalog from a source checkout")
     directory = catalog.ROOT / "assets"
     fd, tmp = tempfile.mkstemp(dir=directory)
     os.close(fd)
@@ -56,6 +60,27 @@ def main():
     diff = commands.add_parser("compare", help="compare checkpoints for the same resource")
     diff.add_argument("before", type=Path)
     diff.add_argument("after", type=Path)
+    scan = commands.add_parser("scan", help="normalize a previously exported scanner report")
+    scan.add_argument("tool", choices=sorted(finding.TOOLS))
+    scan.add_argument("report")
+    scan.add_argument("--scope", type=Path, required=True)
+    scan.add_argument("--format", choices=("json", "sarif"), default="json")
+    verify = commands.add_parser("verify", help="verify normalized evidence against its source export")
+    verify.add_argument("report")
+    verify.add_argument("original")
+    verify.add_argument("--scope", type=Path, required=True)
+    evidence_diff = commands.add_parser("compare-findings", help="compare normalized scanner evidence")
+    evidence_diff.add_argument("before")
+    evidence_diff.add_argument("after")
+    evidence_diff.add_argument("--scope", type=Path, required=True)
+    retest = commands.add_parser("retest", help="record reviewer-supplied regression results")
+    retest.add_argument("before")
+    retest.add_argument("after")
+    retest.add_argument("finding_id")
+    retest.add_argument("--scope", type=Path, required=True)
+    for stage in ("before", "after"):
+        retest.add_argument(f"--{stage}-result", required=True, choices=("pass", "fail", "skipped"))
+    commands.add_parser("replay-demo", help="replay bundled synthetic security telemetry")
     commands.add_parser("demo", help="run review and retest against two bundled manifests")
     args = parser.parse_args()
     if args.command == "index":
@@ -67,6 +92,22 @@ def main():
             data = catalog.catalog(db,args.domain) if args.command=="list" else catalog.search(db,args.query,args.limit,args.domain)
         finally:
             db.close()
+    elif args.command == "scan":
+        data = finding.scan(args.tool, read_scoped(args.scope, args.report))
+        if args.format == "sarif":
+            data = finding.sarif(data)
+    elif args.command == "verify":
+        data = finding.verify(finding.parse(read_scoped(args.scope, args.report)),
+                              read_scoped(args.scope, args.original))
+    elif args.command in ("compare-findings", "retest"):
+        before = finding.parse(read_scoped(args.scope, args.before))
+        after = finding.parse(read_scoped(args.scope, args.after))
+        if args.command == "retest":
+            data = finding.retest(before, after, args.finding_id, args.before_result, args.after_result)
+        else:
+            data = finding.compare_reports(before, after)
+    elif args.command == "replay-demo":
+        data = replay_demo()
     elif args.command == "review":
         data = audit(args.manifest.read_bytes())
     elif args.command == "sarif":
@@ -81,8 +122,12 @@ def main():
     print(json.dumps(data, indent=2, ensure_ascii=False))
 
 
-if __name__ == "__main__":
+def entrypoint():
     try:
         main()
-    except (OSError, ValueError, sqlite3.Error) as e:
+    except (OSError, ValueError, RecursionError, sqlite3.Error) as e:
         sys.exit(str(e))
+
+
+if __name__ == "__main__":
+    entrypoint()

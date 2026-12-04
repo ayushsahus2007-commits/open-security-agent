@@ -1,0 +1,30 @@
+name: Verify security evidence pipeline
+on: [pull_request, push]
+permissions:
+  contents: read
+jobs:
+  evidence:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Normalize the included Checkov fixture
+        id: normalize
+        uses: ./.github/actions/normalize-evidence
+        with:
+          scanner: checkov
+          scope: examples/scanner-exports
+          report: checkov.json
+      - name: Verify normalized evidence and benchmark
+        env:
+          NORMALIZED_REPORT: ${{ steps.normalize.outputs.report }}
+        run: |
+          cp "$NORMALIZED_REPORT" "$RUNNER_TEMP/osa-normalized.json"
+          cp examples/scanner-exports/checkov.json "$RUNNER_TEMP/osa-original.json"
+          python3 -m open_security_agent verify osa-normalized.json osa-original.json --scope "$RUNNER_TEMP" | tee "$RUNNER_TEMP/osa-proof.json"
+          python3 -c 'import json, os, pathlib; proof = pathlib.Path(os.environ["RUNNER_TEMP"]) / "osa-proof.json"; assert json.loads(proof.read_text())["input_verified"]'
+          python3 evaluation/evidence_benchmark.py

@@ -1,0 +1,36 @@
+name: Normalize Open Security Agent evidence
+description: Normalize a scanner export already produced by an authorized CI job.
+inputs:
+  scanner:
+    description: Report type (checkov, gitleaks, or osv).
+    required: true
+  scope:
+    description: Directory containing the export.
+    required: true
+  report:
+    description: Report filename relative to scope.
+    required: true
+  format:
+    description: Output format (json or sarif).
+    default: json
+outputs:
+  report:
+    description: Path to the normalized report in runner temp.
+    value: ${{ steps.normalize.outputs.report }}
+runs:
+  using: composite
+  steps:
+    - id: normalize
+      shell: bash
+      env:
+        OSA_SCANNER: ${{ inputs.scanner }}
+        OSA_SCOPE: ${{ inputs.scope }}
+        OSA_REPORT: ${{ inputs.report }}
+        OSA_FORMAT: ${{ inputs.format }}
+      run: |
+        set -euo pipefail
+        umask 077
+        report=$(mktemp "$RUNNER_TEMP/osa-report.XXXXXXXX")
+        PYTHONPATH="$GITHUB_ACTION_PATH/../../.." python3 -m open_security_agent scan \
+          "$OSA_SCANNER" "$OSA_REPORT" --scope="$OSA_SCOPE" --format="$OSA_FORMAT" > "$report"
+        printf 'report=%s\n' "$report" >> "$GITHUB_OUTPUT"

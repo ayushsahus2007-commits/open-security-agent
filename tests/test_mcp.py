@@ -1,4 +1,5 @@
 import importlib.util
+import json
 import sys
 import unittest
 from open_security_agent.catalog import ROOT
@@ -21,5 +22,14 @@ class ProtocolTest(unittest.IsolatedAsyncioTestCase):
                 result=await client.call_tool("find_notes",{"query":"Oracle listener","limit":1})
                 self.assertFalse(result.isError)
                 self.assertIn("redes-oracle-listener",str(result.content))
+                raw = (ROOT / "examples/scanner-exports/gitleaks.json").read_text()
+                imported = await client.call_tool("scan", {"tool": "gitleaks", "report_json": raw})
+                self.assertFalse(imported.isError)
+                self.assertNotIn("fixture-value-never-export", str(imported.content))
+                normalized = imported.structuredContent
+                self.assertEqual(normalized["findings"][0]["state"], "unresolved")
+                checked = await client.call_tool("verify", {"report_json": json.dumps(normalized),
+                                                            "original_json": raw})
+                self.assertTrue(checked.structuredContent["input_verified"])
                 tools=await client.list_tools()
-                self.assertEqual({t.name for t in tools.tools},{"find_notes","list_domains"})
+                self.assertEqual({t.name for t in tools.tools},{"find_notes","list_domains","scan","verify","compare","retest"})

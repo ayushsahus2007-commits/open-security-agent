@@ -8,7 +8,7 @@ From the checkout, serve just the public tool files on your own machine:
 python3 -m http.server 8765 --bind 127.0.0.1 --directory tools
 ```
 
-Open **http://127.0.0.1:8765/browser.html**. Click **Testar com um exemplo**, or select `examples/before/sessions.html`. The result should show one named password control and a form that allows GET. Select the after file to review its POST declaration. The browser reads the selected file locally. It parses markup into a detached document and displays only the structural report. Stop the local server with Ctrl+C.
+Open **http://127.0.0.1:8765/browser.html**. Click **Try an example**, or select `examples/before/sessions.html`. The result should show one named password control and a form that allows GET. Select the after file to review its POST declaration. The browser reads the selected file locally. It parses markup into a detached document and displays only the structural report. Stop the local server with Ctrl+C.
 
 ## CLI for a project-owned development page
 

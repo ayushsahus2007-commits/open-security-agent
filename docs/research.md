@@ -43,3 +43,9 @@ SecurityHub exposed 24 category labels and 6,034 listings when consulted. The pa
 The AWS Arsenal repository was inventoried at tree `8a0d26757ddbdfbfaf8cdb171347fb5fade9dfdb`. Its main catalog, legacy list, AMI packaging and catalog generator were considered as source material. The new AWS adapter uses a documented AWS export format and synthetic fixture. A cloud collector can handle account access separately and hand the team a local export. See [tool catalog](tool-catalog.md) for the evidence carried at each layer.
 
 [SecurityHub](https://s.ahawk.dev/tools) · [My Arsenal of AWS Security Tools](https://github.com/toniblyx/my-arsenal-of-aws-security-tools)
+
+## Context-aware PR review
+
+Anthropic's Claude Code Security Review uses PR diffs and a separate false-positive filtering stage. Its README explicitly restricts its use to trusted PRs because it is not hardened against prompt injection. This repository adopts the separation of candidate intake, independent review and retest. The evidence importer uses structured allowlisted fields, imposes local input scope, and does not send untrusted report prose to a model. Model review and scoped file access remain separate security boundaries.
+
+[Claude Code Security Review](https://github.com/anthropics/claude-code-security-review)
