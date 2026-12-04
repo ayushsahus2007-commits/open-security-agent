@@ -1,6 +1,6 @@
 ---
 id: "deteccao-sigma-qualidade"
-title: "Sigma, SIEM e qualidade de telemetria"
+title: "Sigma, SIEM and telemetry quality"
 domain: "deteccao"
 subdomain: "sigma-qualidade"
 source_id: "sigma"
@@ -14,43 +14,43 @@ review_status: "editorial"
 related_ids: ["deteccao-resposta-edr"]
 cwe_ids: []
 attack_ids: []
-language: "pt-BR"
-sha256: "2b5614b37aa252f84f632dac5dcc2611e96f885f9dbc9ea73e7397284201af5d"
+language: "en"
+sha256: "37fbdf2e9a11992aae22f567c94f9b0df856f5c6aa95add8d1a9df5aac5bddcc"
 ---
-# Sigma, SIEM e qualidade de telemetria
+# Sigma, SIEM and telemetry quality
 
-## Resumo técnico e arquitetura
+## Technical overview and architecture
 
-Sensores enviam eventos ao coletor, que normaliza e entrega ao mecanismo de detecção. Sigma formaliza seleção, condição e partes do contrato; conversão materializa consulta específica.
+ Sensors send events to the collector, which normalizes and delivers to the detection mechanism. Sigma formalizes selection, condition and parts of the contract; conversion materializes specific query.
 
-## Pré-requisitos
+## Prerequisites
 
-Inventarie logsource, campos reais, transformações, timezone, versões do backend, retenção e características de eventos legítimos.
+Logsource inventory, real fields, transformations, timezone, backend versions, retention and legitimate event features.
 
-## Invariantes e fronteiras de confiança
+## Invariants and trust boundaries
 
-Campos e tipos precisam corresponder à logsource. Null, campo ausente e string vazia merecem testes separados. Timestamp de evento e ingestão têm papéis diferentes.
+Fields and types need to match logsource. Null, missing field and empty string deserve separate tests. Event and ingestion timestamp have different roles.
 
-## Classes de falhas, evidências e falsos positivos
+## Failure classes, evidence, and false positives
 
-Atraso, duplicidade, parser inconsistente e processo administrativo legítimo geram alertas enganosos. Mudança de backend altera equivalência da consulta.
+Delay, duplicity, inconsistent parser and legitimate administrative process generate misleading alerts. Backend change changes query equivalence.
 
-## Avaliação autorizada e interpretação das evidências
+## Authorized assessment and evidence interpretation
 
-Teste regra com eventos sintéticos positivos, negativos, duplicados e atrasados. Compare consulta convertida e predicado conceitual. Divulgue matriz de confusão observada.
+Test rule with positive, negative, duplicated and delayed synthetic events. Compare converted query and conceptual predicate. Disclose observed confusion matrix.
 
-## Mitigação, impacto contextual e reteste
+## Mitigation, contextual impact, and retesting
 
-Versione mappings e regras, meça perda de eventos e ajuste janelas pelo atraso real. Reteste com amostra legítima independente e preserve trilha. Avalie o impacto pelo ativo, pela autoridade efetiva e pela condição observável descrita na análise.
+Versione maps and rules, measure event loss and adjust windows by actual delay. Retest with legitimate independent sample and preserve track. Evaluate the impact by asset, effective authority and observable condition described in the analysis.
 
-## Limitações e questões abertas
+## Limitations and open questions
 
-Precisão agregada depende da prevalência. Ausência de alerta exige comprovação de ingestão e cobertura.
+Aggregated accuracy depends on prevalence. Absence of alert requires proof of intake and coverage.
 
-## Referências primárias
+## Primary references
 
-- [Referência principal](https://github.com/SigmaHQ/sigma-specification)
+- [Primary reference](https://github.com/SigmaHQ/sigma-specification)
 
-## Documento relacionado
+## Related article
 
-- [Triagem, contenção, recuperação e cobertura de EDR](resposta-edr.md)
+- [Screening, containment, recovery and EDR coverage](resposta-edr.md)

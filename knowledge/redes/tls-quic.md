@@ -1,6 +1,6 @@
 ---
 id: "redes-tls-quic"
-title: "TLS 1.3, QUIC e confiança em proxies"
+title: "TLS 1.3, QUIC and confidence in proxies"
 domain: "redes"
 subdomain: "tls-quic"
 source_id: "ietf"
@@ -12,49 +12,49 @@ license: "Original project synthesis"
 content_type: "synthesis"
 review_status: "editorial"
 related_ids: ["redes-dns-segmentacao"]
-cwe_ids: []
+cwe_ids: ["CWE-295"]
 attack_ids: []
-language: "pt-BR"
-sha256: "2c41288062e91de69089f1e1537063580ace25925afae284769993b8db724244"
+language: "en"
+sha256: "d5804fbd54e374e4fc756ee199f77bdc9c3e1cb483a518691ddb1fa33437edbd"
 ---
-# TLS 1.3, QUIC e confiança em proxies
+# TLS 1.3, QUIC and confidence in proxies
 
-## Resumo técnico e arquitetura
+## Technical overview and architecture
 
-TLS autentica endpoints e deriva chaves por sessão. QUIC integra o handshake TLS e protege transporte sobre UDP. O certificado do edge identifica uma fronteira distinta do trecho edge→origin.
+TLS authenticates endpoints and derives keys per session. QUIC integrates the TLS handleshake and protects transport over UDP. The edge certificate identifies a distinct border from the edge→origin stretch.
 
-## Pré-requisitos
+## Prerequisites
 
-Inventarie listeners TCP/UDP, versões, TLS tickets, certificados e hops que terminam TLS. Separe captura passiva, métricas do edge e eventos do serviço.
+ Inventory listers TCP/UDP, versions, TLS tickets, certificates and hops ending TLS. Separate passive capture, edge metrics and service events.
 
-## Invariantes e fronteiras de confiança
+## Invariants and trust boundaries
 
-ALPN deve ser compatível em cada hop. 0-RTT depende de política anti-replay e de semântica segura. mTLS precisa validar cadeia, nome e finalidade de chave no ponto que autoriza.
+ALPN must be compatible in each hop. 0-RTT depends on anti-replay policy and secure semantics. mTLS needs to validate chain, name and key purpose at the point it authorizes.
 
-## Classes de falhas, evidências e falsos positivos
+## Failure classes, evidence, and false positives
 
-Sessão retomada, fallback para TCP, interceptação corporativa e perda de pacotes podem produzir traces diferentes. Ausência de handshake completo na captura pode ser resumption. NAT pode mudar a tupla sem trocar a conexão QUIC.
+Resumption session, fallback to TCP, corporate interception and packet loss can produce different traits. Lack of complete handshake in capture can be resumption. NAT can change the tuple without changing the QUIC connection.
 
-## Avaliação autorizada e interpretação das evidências
+## Authorized assessment and evidence interpretation
 
-Correlacione negotiation, ALPN, session resumption e request ID nos dois hops. Em ambiente próprio, use uma transação de leitura idempotente e verifique o caminho escolhido sem modificar o serviço.
+Correlate negotiation, ALPN, session resumption and request ID in both hops. In your own environment, use an idempotent read transaction and check the chosen path without modifying the service.
 
-## Mitigação, impacto contextual e reteste
+## Mitigation, contextual impact, and retesting
 
-Desabilite early data para operações com efeito, proteja o canal até a origem e monitore idade de certificados. Reteste conexões novas e retomadas e confirme a configuração observada de cada lado. Avalie o impacto pelo ativo, pela autoridade efetiva e pela condição observável descrita na análise.
+Disable early data for operations in effect, protect the channel to the origin and monitor certificate age. Retest new and resumed connections and confirm the observed configuration on each side. Evaluate the impact by the asset, effective authority and observable condition described in the analysis.
 
-## Limitações e questões abertas
+## Limitations and open questions
 
-UDP/443 filtrado pode parecer regressão de TLS. Criptografia do transporte limita o que uma captura revela. Consulte também RFC 9000 e RFC 9001.
+ Filtered UDP/443 may look like TLS regression. Transport encryption limits what a capture reveals. See also RFC 9000 and RFC 9001.
 
-## Referências primárias
+## Primary references
 
-- [Referência principal](https://www.rfc-editor.org/rfc/rfc8446.html)
-- [Referência complementar](https://www.rfc-editor.org/rfc/rfc9000.html)
-- [Referência complementar](https://www.rfc-editor.org/rfc/rfc8200.html)
-- [Referência complementar](https://www.rfc-editor.org/rfc/rfc4271.html)
-- [Referência complementar](https://www.rfc-editor.org/rfc/rfc8415.html)
+- [Primary reference](https://www.rfc-editor.org/rfc/rfc8446.html)
+- [Additional reference](https://www.rfc-editor.org/rfc/rfc9000.html)
+- [Additional reference](https://www.rfc-editor.org/rfc/rfc8200.html)
+- [Additional reference](https://www.rfc-editor.org/rfc/rfc4271.html)
+- [Additional reference](https://www.rfc-editor.org/rfc/rfc8415.html)
 
-## Documento relacionado
+## Related article
 
-- [DNSSEC, IPv6 e segmentação em redes roteadas](dns-segmentacao.md)
+- [DNSSEC, IPv6 and segmentation on routing networks](dns-segmentacao.md)

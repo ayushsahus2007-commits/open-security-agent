@@ -1,6 +1,6 @@
 ---
 id: "cripto-crypto-state"
-title: "Contrato de estado para AEAD e rotação"
+title: " State contracts for AEAD and key rotation"
 domain: "cripto"
 subdomain: "crypto-state"
 source_id: "nist"
@@ -12,54 +12,54 @@ license: "Original project synthesis"
 content_type: "synthesis"
 review_status: "editorial"
 related_ids: ["cripto-aead-kdf"]
-cwe_ids: []
+cwe_ids: ["CWE-323"]
 attack_ids: []
-language: "pt-BR"
-sha256: "e122bd1dd86034a853a61a242c6baedb564557e569be8da525aded74fc48b91b"
+language: "en"
+sha256: "2e209bbbd09296c5a78a9dda0262189018f74529b443854c5b8584955cf3c020"
 ---
-# Contrato de estado para AEAD e rotação
+# State contracts for AEAD and key rotation
 
-## Resumo técnico e arquitetura
+## Technical overview and architecture
 
-Defina um envelope versionado com tipo, identificador de chave, versão, nonce e ciphertext autenticado. O formato publicado define a serialização, e a validação deve evitar interpretações múltiplas. AAD vincula contexto, por exemplo classe de registro, versão do envelope e tenant quando esses valores definem quem pode ler. A camada de autorização escolhe o tenant. AAD preserva o vínculo criptográfico na hora da leitura.
+ Set an envelope versioned with type, key identifier, version, nonce and authenticated ciphertext. The published format defines serialization, and validation should avoid multiple interpretations. AAD links context, for example registration class, envelope version, and tenant when these values define who can read. The authorization layer chooses the tenant. AAD preserves the cryptographic link at the time of reading.
 
-## Pré-requisitos
+## Prerequisites
 
-Conheça algoritmo, biblioteca, key provider, orçamento de mensagens por chave, concorrência, estratégia de backup e prazo de leitura de dados históricos. Registre qual combinação de chaves e versão está habilitada para escrever e quais ainda podem ler.
+ Learn algorithm, library, key provider, key message budget, competition, backup strategy, and historical data reading time. Register which key combination and version is enabled to write and which ones you can still read.
 
-## Invariantes e fronteiras
+## Invariants and borders
 
-- `key_id` aponta para uma chave previamente autorizada. O formato não concede autoridade para baixar novas chaves.
-- Para algoritmos que exigem nonces únicos, a propriedade é por chave. Persistência do contador, restauração e múltiplos escritores fazem parte do contrato.
-- Leituras identificam versão e key ID antes de autenticar. Plaintext só é liberado após sucesso de autenticação.
-- Rotação reduz escopo de escrita, preserva leitura planejada e permite desativação documentada. Log de uso de chave evita capturar plaintext ou material secreto.
+- `key_id` points to a previously authorized key. The format does not grant authority to download new keys.
+- For algorithms that require unique nonces, the property is by key. Counter persistence, restoration and multiple writers are part of the contract.
+- Readings identify version and key ID before authenticating. Plaintext is only released after authentication success.
+- Rotation reduces writing scope, preserves planned reading and allows documented deactivation. Key usage log avoids capturing plaintext or secret material.
 
-## Classes de falha e falsos positivos
+## Failure classes and false positives
 
-Uma restauração pode reintroduzir estado antigo do alocador, embora a chave tenha permanecido atual. Outra causa de tag inválida é diferenças de AAD ou de bytes canonizados entre versões. Chave selecionada incorretamente e truncamento de arquivo podem produzir o mesmo sinal. A ausência de falhas em uma janela normal não demonstra comportamento durante recuperação.
+A restore can reintroduce old allocator status, although the key has remained current. Another invalid tag cause is differences in AAD or canonized bytes between versions. Incorrectly selected key and file truncation can produce the same signal. The absence of failures in a normal window shows no behavior during recovery.
 
-## Avaliação segura
+## Safe assessment
 
-Elabore uma tabela de cenários com chaves sintéticas. Para cada um, registre software, versão do formato, writer, `key_id` e transição, sem material secreto.
+ Draw up a scenario table with synthetic keys. For each, register software, format version, writer, `key_id` and transition, no secret material.
 
-| Situação | Propriedade observável |
+| Situation | Observable property |
 |---|---|
-| Leitura na versão atual | Identidade e autenticidade verificadas antes do retorno |
-| Ciphertext ou AAD sintético modificado | Erro controlado e nenhum plaintext |
-| Escrita concorrente | Alocação mantém a propriedade exigida pelo algoritmo |
-| Restart ou restore | Alocador segue o novo estado ou a chave muda de modo planejado |
-| Envelope antigo em release nova | Leitura segue matriz de compatibilidade prevista |
+| Reading in the current version | Identity and authenticity verified before return |
+| Ciphertext or modified synthetic AAD | Controlled error and no plaintext |
+| Competing writing | Allocation maintains the property required by the algorithm |
+| Restort or restor | Allocator follows the new state or key changes plan |
+| Old envelope in new release | Reading follows expected compatibility matrix |
 
-## Mitigação e reteste
+## Mitigation and retest
 
-Use bibliotecas e gerência de chaves maduras. Escolha a construção conforme a propriedade de nonce que o sistema consegue assegurar. Desative escrita antiga, migre os dados e revogue leitura somente após validar retenção, contingência e recuperação. Critério de aceitação inclui rastreabilidade de versões, validação negativa genérica e possibilidade de rollback que não reintroduz reutilização de estado.
+Use libraries and mature key management. Choose construction as per the nonce property that the system can secure. Disable old writing, migrate data, and revoke reading only after validating retention, contingency, and recovery. Acceptance criteria include version traceability, generic negative validation, and possibility of rollback that does not reintroduce state reuse.
 
-## Limitações
+## Limitations
 
-Resultados de vetores padronizados cobrem interoperabilidade de algoritmo, e propriedades em produção dependem da fonte de aleatoriedade, topologia e restauração. Conserve a justificativa de limites quantitativos conforme construção e parâmetros.
+ Results of standardized vectors cover algorithm interoperability, and production properties depend on the source of randomness, topology and restoration. Keep the justification of quantitative limits according to construction and parameters.
 
-## Referências primárias
+## Primary references
 
 - [RFC 5116](https://www.rfc-editor.org/rfc/rfc5116.html)
 - [NIST SP 800-57](https://csrc.nist.gov/pubs/sp/800/57/pt1/r5/final)
-- [AEAD e KDF](aead-kdf.md)
+- [AEAD and KDF](aead-kdf.md)

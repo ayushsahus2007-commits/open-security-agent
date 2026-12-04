@@ -1,6 +1,6 @@
 ---
 id: "purple-roe-metricas"
-title: "Purple Team, regras de engajamento e contrato de telemetria"
+title: " Purple Team, rules of engagement and telemetry contract"
 domain: "purple"
 subdomain: "roe-metricas"
 source_id: "attack"
@@ -14,43 +14,43 @@ review_status: "editorial"
 related_ids: ["purple-controle-contramedidas"]
 cwe_ids: []
 attack_ids: []
-language: "pt-BR"
-sha256: "e0df69dfe4965a94cae7d906889887632d408c0a293a2d42c760a492584fd763"
+language: "en"
+sha256: "33bd21dbae9aefc0c69283cca8e639cc0f303abc3421852b3520bfdf2a89e918"
 ---
-# Purple Team, regras de engajamento e contrato de telemetria
+# Purple Team, rules of engagement and telemetry contract
 
-## Resumo técnico e arquitetura
+## Technical overview and architecture
 
-Planejamento associa objetivo a controle esperado, sensor, regra, analista e retenção. Entre exercício e SOC, um contrato formaliza as evidências.
+ Planning associates objective to expected control, sensor, rule, analyst and retention. Between exercise and SOC, a contract formalizes the evidence.
 
-## Pré-requisitos
+## Prerequisites
 
-Defina ativos elegíveis, responsáveis, janela, contatos, stop conditions, objetivos de controle e dados autorizados.
+ Set eligible assets, responsible, window, contacts, stop conditions, control objectives and authorized data.
 
-## Invariantes e fronteiras de confiança
+## Invariants and trust boundaries
 
-Simulações benignas usam eventos sintéticos em ambiente próprio. Técnicas e mitigação exigem IDs com versão e vínculo explicado. Separe cobertura observada e potencial.
+Benign simulations use synthetic events in their own environment. Techniques and mitigation require IDs with version and link explained. Separate observed coverage and potential.
 
-## Classes de falhas, evidências e falsos positivos
+## Failure classes, evidence, and false positives
 
-Causa comum é sensor com lacuna, parser incompatível ou expectativa mal definida. Matriz colorida desassociada de amostras superestima cobertura.
+ Common cause is sensor with gap, incompatible parser or poorly defined expectation. Colorless matrix disfellowshipped from samples overestimate coverage.
 
-## Avaliação autorizada e interpretação das evidências
+## Authorized assessment and evidence interpretation
 
-Faça replay offline de eventos benignos no pipeline de teste. Registre origem, cobertura, instante da detecção, resultado de triagem e critério de aprovação.
+Do offline replay of benign events in the test pipeline. Register origin, coverage, moment of detection, screening result and approval criteria.
 
-## Mitigação, impacto contextual e reteste
+## Mitigation, contextual impact, and retesting
 
-Restabeleça aquisição e normalização, calibre alerta e valide repetibilidade com controle negativo e cenário retestado. Avalie o impacto pelo ativo, pela autoridade efetiva e pela condição observável descrita na análise.
+ Restore acquisition and normalization, alert caliber and repeatability validity with negative control and retested scenario. Evaluate the impact by the asset, effective authority and observable condition described in the analysis.
 
-## Limitações e questões abertas
+## Limitations and open questions
 
-Mapeamento ATT&CK requer contexto e versão. As métricas do exercício valem para o recorte e condição de coleta.
+ATT&CK mapping requires context and version. Exercise metrics are valid for cutting and collecting conditions.
 
-## Referências primárias
+## Primary references
 
-- [Referência principal](https://attack.mitre.org/resources/attack-data-and-tools/)
+- [Primary reference](https://attack.mitre.org/resources/attack-data-and-tools/)
 
-## Documento relacionado
+## Related article
 
-- [Mapeamento ATT&CK e D3FEND para engenharia de controle](controle-contramedidas.md)
+- [ATT&CK and D3FEND mapping for control engineering](controle-contramedidas.md)

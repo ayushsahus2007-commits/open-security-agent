@@ -1,39 +1,39 @@
-# Kubernetes NetworkPolicy, RBAC e identidade de serviço
+# Kubernetes NetworkPolicy, RBAC and service identity
 
-## Resumo técnico e arquitetura
+## Technical overview and architecture
 
-RBAC decide verbos por recursos ou subresources. CNI aplica alcance de rede quando suporta NetworkPolicy. Tokens de serviço ligam identidade a issuer e audiência.
+RBAC decides verbs by resources or subresources. CNI applies network range when it supports NetworkPolicy. Service Tokens link identity to issuer and audience.
 
-## Pré-requisitos
+## Prerequisites
 
-Liste seletor de pods, labels de namespaces, CNI, RoleBindings, ClusterRoleBindings e ServiceAccounts.
+ List pod selector, namespace labels, CNI, RoleBindings, ClusterRoleBindings and ServiceAccounts.
 
-## Invariantes e fronteiras de confiança
+## Invariants and trust boundaries
 
-Isolamento de entrada e saída depende de seleção e políticas aplicáveis. Nenhum binding amplo sem motivo e controle de quem pode alterar labels que definem fronteiras.
+Input and output insulation depends on selection and applicable policies. No broad binding without motive and control of who can change labels that define borders.
 
-## Classes de falhas, evidências e falsos positivos
+## Failure classes, evidence, and false positives
 
-Label faltante, agregação de roles e política aditiva podem mudar o resultado. Egress negado pode se confundir com DNS indisponível.
+Missing label, role aggregation and additive policy may change the result. Egress denied may be confused with unavailable DNS.
 
-## Avaliação autorizada e interpretação das evidências
+## Authorized assessment and evidence interpretation
 
-Modele grafos de conexão e permissão com manifests fictícios. Compare peer permitido e negado, DNS previsto e verbos por namespace.
+Model connection graphs and permission with fictitious manifests. Compare peer allowed and denied, predicted DNS and verbs by namespace.
 
-## Mitigação, impacto contextual e reteste
+## Mitigation, contextual impact, and retesting
 
-Use default deny com exceções mínimas, service accounts dedicadas, tokens projetados e controles de alteração. Reteste caminhos de serviço e atualização de labels. Avalie o impacto pelo ativo, pela autoridade efetiva e pela condição observável descrita na análise.
+Use default deny with minimal exceptions, dedicated service accounts, designed tokens and change controls. Retest service paths and label update. Evaluate the impact by the asset, effective authority and observable condition described in the analysis.
 
-## Limitações e questões abertas
+## Limitations and open questions
 
-O efeito depende do CNI e da implementação. L7 e identidade de aplicação requerem controles adicionais.
+The effect depends on CNI and implementation. L7 and application identity require additional controls.
 
-## Referências primárias
+## Primary references
 
-- [Referência principal](https://kubernetes.io/docs/concepts/services-networking/network-policies/)
+- [Primary reference](https://kubernetes.io/docs/concepts/services-networking/network-policies/)
 
-## Documento relacionado
+## Related article
 
-- [OCI, confinamento de Pods e políticas de admissão](containers-oci-k8s.md)
+- [OCI, Pod confinement and admission policies](containers-oci-k8s.md)
 
-Origem no pacote CyberSec 2.0.2: `containers-network-rbac`. A fonte primária e versões aplicáveis constam no texto. SHA-256 do corpo de origem: `e2529755c57cbd1e697bfb45a91e5e54b81fdc607d3c435640e1ba58e5fa0d3c`.
+Origin in CyberSec 2.0.2: `containers-network-rbac`. The primary source and applicable versions are in the text. SHA-256 of the original body: `e2529755c57cbd1e697bfb45a91e5e54b81fdc607d3c435640e1ba58e5fa0d3c`.

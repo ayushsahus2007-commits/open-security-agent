@@ -1,6 +1,6 @@
 ---
 id: "supply-chain-provenance-sbom"
-title: "SBOM, provenance e promoção de artefatos"
+title: "SBOM, provenance and promotion of artifacts"
 domain: "supply-chain"
 subdomain: "provenance-sbom"
 source_id: "slsa"
@@ -12,45 +12,45 @@ license: "Original project synthesis"
 content_type: "synthesis"
 review_status: "editorial"
 related_ids: ["supply-chain-ci-segredos"]
-cwe_ids: []
+cwe_ids: ["CWE-494"]
 attack_ids: []
-language: "pt-BR"
-sha256: "aace85f4c7164b78f8d975904ee6e83b27f2ea639a789516b525cff03804f35f"
+language: "en"
+sha256: "e6dac7f2bfe6debd67c158b11c4067048a7b4588aaef0b830f98bb58ced0dea7"
 ---
-# SBOM, provenance e promoção de artefatos
+# SBOM, provenance and promotion of artifacts
 
-## Resumo técnico e arquitetura
+## Technical overview and architecture
 
-SBOM inventaria componentes, provenance descreve origem e processo de build e assinatura protege autenticidade do documento e sua associação ao artefato.
+SBOM would invent components, provenance describes origin and process of build and signature protects authenticity of the document and its association to the artifact.
 
-## Pré-requisitos
+## Prerequisites
 
-Colete digest, commit, build, identidade do builder, attestations, SBOM e política de promoção.
+ Collect digest, commit, build, builder identity, attestations, SBOM and promotion policy.
 
-## Invariantes e fronteiras de confiança
+## Invariants and trust boundaries
 
-Verificação precisa ligar subject digest, identidade de assinatura, builder permitido, release e política. SBOM precisa corresponder ao artefato distribuído.
+ Accurate verification connect subject digest, signature identity, builder allowed, release and policy. SBOM needs to match the distributed artifact.
 
-## Classes de falhas, evidências e falsos positivos
+## Failure classes, evidence, and false positives
 
-Tag mutável, provenance de outro digest e dependência transitiva ausente quebram a cadeia. Scanner pode confundir nome, versão ou ecossistema.
+Mutable tag, provenance of another digest and absent transitive dependency break the chain. Scanner may confuse name, version or ecosystem.
 
-## Avaliação autorizada e interpretação das evidências
+## Authorized assessment and evidence interpretation
 
-Valide fixtures de attestations com digest igual e diferente e política de trust sintética. Compare SBOM com lockfile e metadados do binário empacotado.
+ Validate fixtures of attestations with equal and different digest and synthetic trust policy. Compare SBOM with lockfile and packaged binary metadata.
 
-## Mitigação, impacto contextual e reteste
+## Mitigation, contextual impact, and retesting
 
-Promova por digest, bloqueie ausência de evidência exigida e compare release com o build autorizado. Mantenha exceções com prazo e trilha. Avalie o impacto pelo ativo, pela autoridade efetiva e pela condição observável descrita na análise.
+ Promote by digest, block absence of required evidence and compare release with the authorized build. Keep time and track exceptions. Evaluate the impact by the asset, effective authority and observable condition described in the analysis.
 
-## Limitações e questões abertas
+## Limitations and open questions
 
-Uma assinatura válida prova controle da chave de assinatura. Validade do builder e escopo da autorização dependem da política verificada.
+A valid signature proves control of the signature key. Validity of the builder and scope of the authorization depend on the verified policy.
 
-## Referências primárias
+## Primary references
 
-- [Referência principal](https://slsa.dev/spec/v1.2/)
+- [Primary reference](https://slsa.dev/spec/v1.2/)
 
-## Documento relacionado
+## Related article
 
-- [Isolamento em CI/CD e ciclo de vida de segredos](ci-segredos.md)
+- [CI/CD isolation and life cycle of secrets](ci-segredos.md)

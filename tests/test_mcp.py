@@ -1,35 +1,56 @@
 import importlib.util
+from contextlib import asynccontextmanager
+from importlib.metadata import version
 import json
 import sys
 import unittest
 from open_security_agent.catalog import ROOT
 
 
+@asynccontextmanager
+async def connect(server):
+    if version("mcp").split(".")[0] == "1":
+        from mcp import ClientSession
+        from mcp.client.stdio import stdio_client
+        async with stdio_client(server) as (read, write):
+            async with ClientSession(read, write) as client:
+                await client.initialize()
+                yield client
+    else:
+        from mcp import Client
+        async with Client(server, read_timeout_seconds=10) as client:
+            yield client
+
+
 @unittest.skipUnless(importlib.util.find_spec("mcp"),"install requirements-mcp.txt")
 class ProtocolTest(unittest.IsolatedAsyncioTestCase):
     async def test_protocol_roundtrip(self):
-        from mcp import ClientSession, StdioServerParameters
-        from mcp.client.stdio import stdio_client
-        server=StdioServerParameters(command=sys.executable,args=[str(ROOT/"integrations/mcp_server.py")])
-        async with stdio_client(server) as (read,write):
-            async with ClientSession(read,write) as client:
-                await client.initialize()
-                resources=await client.list_resources()
-                self.assertGreaterEqual(len(resources.resources),69)
-                oracle=next(r for r in resources.resources if str(r.uri).endswith("/redes-oracle-listener"))
-                page=await client.read_resource(oracle.uri)
-                self.assertIn("Oracle",page.contents[0].text)
-                result=await client.call_tool("find_notes",{"query":"Oracle listener","limit":1})
-                self.assertFalse(result.isError)
-                self.assertIn("redes-oracle-listener",str(result.content))
-                raw = (ROOT / "examples/scanner-exports/gitleaks.json").read_text()
-                imported = await client.call_tool("scan", {"tool": "gitleaks", "report_json": raw})
-                self.assertFalse(imported.isError)
-                self.assertNotIn("fixture-value-never-export", str(imported.content))
-                normalized = imported.structuredContent
-                self.assertEqual(normalized["findings"][0]["state"], "unresolved")
-                checked = await client.call_tool("verify", {"report_json": json.dumps(normalized),
-                                                            "original_json": raw})
-                self.assertTrue(checked.structuredContent["input_verified"])
-                tools=await client.list_tools()
-                self.assertEqual({t.name for t in tools.tools},{"find_notes","list_domains","scan","verify","compare","retest","coverage"})
+        from mcp import StdioServerParameters
+
+        server = StdioServerParameters(command=sys.executable, args=[str(ROOT / "integrations/mcp_server.py")])
+        async with connect(server) as client:
+            resources=await client.list_resources()
+            self.assertGreaterEqual(len(resources.resources),69)
+            oracle=next(r for r in resources.resources if str(r.uri).endswith("/redes-oracle-listener"))
+            page=await client.read_resource(str(oracle.uri))
+            self.assertIn("Oracle",page.contents[0].text)
+            result=await client.call_tool("find_notes",{"query":"Oracle listener","limit":1})
+            self.assertFalse(getattr(result, "is_error", getattr(result, "isError", None)))
+            self.assertIn("redes-oracle-listener",str(result.content))
+            raw = (ROOT / "examples/scanner-exports/gitleaks.json").read_text()
+            imported = await client.call_tool("scan", {"tool": "gitleaks", "report_json": raw})
+            self.assertFalse(getattr(imported, "is_error", getattr(imported, "isError", None)))
+            self.assertNotIn("fixture-value-never-export", str(imported.content))
+            normalized = getattr(imported, "structured_content", getattr(imported, "structuredContent", None))
+            self.assertEqual(normalized["findings"][0]["state"], "unresolved")
+            checked = await client.call_tool("verify", {"report_json": json.dumps(normalized),
+                                                        "original_json": raw})
+            self.assertTrue(getattr(checked, "structured_content", getattr(checked, "structuredContent", None))["input_verified"])
+            manifests = {stage + "_json": (ROOT / "examples" / stage / "pod.json").read_text()
+                         for stage in ("before", "after")}
+            retest = await client.call_tool("retest_manifests", manifests)
+            policy = getattr(retest, "structured_content", getattr(retest, "structuredContent", None))
+            self.assertEqual(policy["method"], "static-manifest")
+            self.assertTrue(any(row["outcome"] == "corrected-declaration" for row in policy["changes"]))
+            tools=await client.list_tools()
+            self.assertEqual({t.name for t in tools.tools},{"find_notes","list_domains","scan","verify","compare","retest","coverage","retest_manifests"})

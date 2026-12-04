@@ -1,6 +1,6 @@
 ---
 id: "fundamentos-linguagens"
-title: "Sistemas de tipos, idiomas de erro e interfaces"
+title: " Type systems, error handling, and interfaces"
 domain: "fundamentos"
 subdomain: "linguagens"
 source_id: "llvm"
@@ -14,24 +14,24 @@ review_status: "editorial"
 related_ids: ["apis-isolamento-tenant"]
 cwe_ids: []
 attack_ids: []
-language: "pt-BR"
-sha256: "8f06d7adaffda9d2353ac7aac106aa031a8c63c63c887bb16e4aff92b85f4713"
+language: "en"
+sha256: "2c8dcb47e52a7dfa3111481cf0eebc754a0e8951fa3ed60a3dfcbcd8788f3f13"
 ---
-# Sistemas de tipos, idiomas de erro e interfaces
+# Type systems, error handling, and interfaces
 
-## Modelo e invariantes
+## Model and invariant
 
-Tipo é um contrato de construção de dados, com verificações em tempos distintos. Nullabilidade, ownership, limites de coleção e erros têm representações diferentes nos limites FFI, serialização e persistência. Compilador pode provar mais ou menos do que o sistema de aplicação exige.
+ Type is a data construction contract, with checks at different times. Nullability, ownership, collection limits and errors have different representations on the FFI limits, serialization and persistence. Compiler can prove more or less than the application system requires.
 
-## Fronteira de confiança e interpretação
+## Border of trust and interpretation
 
-Um schema válido não estabelece autorização. Descarte de erro ou conversão para um tipo amplo enfraquece invariantes. Cruzar linguagem ou biblioteca exige confirmar representação, lifetime e alinhamento.
+A valid schema does not establish authorization. Discard error or conversion to a broad type weakens invariants. Crossing language or library requires confirming representation, lifetime and alignment.
 
-## Validação com evidência sintética
+## Validation with synthetic evidence
 
-Modele um DTO sintético com campo ausente, presente vazio e null. Exija decisões distintas, se exigidas pelo contrato, e teste negativo na borda de parsing e persistência. Registre entradas, versão do ambiente, resultados esperados, observados e limitações da amostra.
+Model a synthetic DTO with absent field, empty present and null. Requires different decisions, if required by the contract, and negative test at parsing edge and persistence. Register entries, environment version, expected results, observed and sample limitations.
 
-## Referências
+## References
 
-- [Fonte primária](https://llvm.org/docs/LangRef.html)
-- [Aplicação à segurança](../apis/isolamento-tenant.md)
+- [Primary source](https://llvm.org/docs/LangRef.html)
+- [Application to safety](../apis/isolamento-tenant.md)

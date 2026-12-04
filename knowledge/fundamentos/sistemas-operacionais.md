@@ -1,6 +1,6 @@
 ---
 id: "fundamentos-sistemas-operacionais"
-title: "Processos, proteção e políticas no sistema operacional"
+title: "Processes, protection and policies in the operating system"
 domain: "fundamentos"
 subdomain: "sistemas-operacionais"
 source_id: "ostep"
@@ -14,24 +14,24 @@ review_status: "editorial"
 related_ids: ["sistemas-linux-confinamento"]
 cwe_ids: []
 attack_ids: []
-language: "pt-BR"
-sha256: "2619a474e7f79ebe77fc418c2cf078e5a4d5353a25a85d86e2b9701512037fe8"
+language: "en"
+sha256: "bc1430e6b91f7b0644b59a705cc0e520846c546f22b72ad9542c3705b08699f8"
 ---
-# Processos, proteção e políticas no sistema operacional
+# Processes, protection and policies in the operating system
 
-## Modelo e invariantes
+## Model and invariant
 
-O SO separa processo, identidades, direitos de acesso e recursos persistentes. Um descritor aberto tem autoridade no próprio objeto. Revogar a política de abertura pode deixar um descritor já adquirido utilizável, conforme a implementação.
+The OS separates process, identities, access rights and persistent resources. An open descriptor has authority in the object itself. Revoke the opening policy can leave an already acquired descriptor usable, according to implementation.
 
-## Fronteira de confiança e interpretação
+## Border of trust and interpretation
 
-Distinguir posse de referência, namespace visível, direito solicitado, cache de autorização e decisão do LSM. Processos filhos podem herdar estado que a checagem superficial da configuração não mostra.
+Distinguishing reference possession, visible namespace, requested right, LSM authorization cache and decision. Child processes may inherit status that the surface check of the configuration does not show.
 
-## Validação com evidência sintética
+## Validation with synthetic evidence
 
-Compare snapshot pré e pós-reinício de um serviço de teste com descritores benignos. Identifique o que o output prova sobre o estado atual e o que depende da configuração de criação do processo. Registre entradas, versão do ambiente, resultados esperados, observados e limitações da amostra.
+Compare pre and post-restart snapshot of a test service with benign descriptors. Identify what the output proves about the current state and what depends on the process creation configuration. Register entries, environment version, expected results, observed and sample limitations.
 
-## Referências
+## References
 
-- [Fonte primária](https://pages.cs.wisc.edu/~remzi/OSTEP/)
-- [Aplicação à segurança](../sistemas/linux-confinamento.md)
+- [Primary source](https://pages.cs.wisc.edu/~remzi/OSTEP/)
+- [Application to safety](../sistemas/linux-confinamento.md)

@@ -1,6 +1,6 @@
 ---
 id: "purple-controle-contramedidas"
-title: "Mapeamento ATT&CK e D3FEND para engenharia de controle"
+title: "ATT&CK and D3FEND mapping for control engineering"
 domain: "purple"
 subdomain: "controle-contramedidas"
 source_id: "d3fend"
@@ -14,43 +14,43 @@ review_status: "editorial"
 related_ids: ["purple-roe-metricas"]
 cwe_ids: []
 attack_ids: []
-language: "pt-BR"
-sha256: "bf9e935e13cbb6818a291a0c497264706f63051e2eedf1a108cd5a824c40309c"
+language: "en"
+sha256: "73343568da2dc1d51281dc106b593593b93f259358ae60e0b63069d0c3aa5580"
 ---
-# Mapeamento ATT&CK e D3FEND para engenharia de controle
+# ATT&CK and D3FEND mapping for control engineering
 
-## Resumo técnico e arquitetura
+## Technical overview and architecture
 
-ATT&CK organiza comportamento adversário. D3FEND organiza contramedidas e artefatos digitais. Camada de defesa liga controle, implementação e observabilidade.
+ATT&CK organizes opposing behavior. D3FEND organizes countermeasures and digital artifacts. Defense layer links control, implementation and observability.
 
-## Pré-requisitos
+## Prerequisites
 
-Obtenha objetivos de cobertura e inventário de contramedidas, componentes e fontes de dados.
+Get coverage goals and inventory of countermeasures, components, and data sources.
 
-## Invariantes e fronteiras de confiança
+## Invariants and trust boundaries
 
-Relação taxonômica é hipótese, com validação por telemetria observada e negativo. Preserve versões, IDs e granularidade.
+ Taxonomic relationship is hypothesis, with validation by telemetry observed and negative. Preserves versions, IDs and granularity.
 
-## Classes de falhas, evidências e falsos positivos
+## Failure classes, evidence, and false positives
 
-Mapeamentos em nível de tática podem esconder subcomportamentos. Controle instalado sem cobertura de logs tem efetividade incerta.
+ Tactical level mappings can hide subbehaviours. Control installed without log coverage has uncertain effectiveness.
 
-## Avaliação autorizada e interpretação das evidências
+## Authorized assessment and evidence interpretation
 
-Use matriz sintética de evidências. Diferencie evento esperado, alerta, ação humana e evidência de contenção.
+Use synthetic evidence matrix. Differentiate expected event, alertness, human action, and evidence of containment.
 
-## Mitigação, impacto contextual e reteste
+## Mitigation, contextual impact, and retesting
 
-Defina métrica com denominador, por exemplo casos elegíveis com sensor, regra e triagem verificáveis. Reteste após revisão de parser. Avalie o impacto pelo ativo, pela autoridade efetiva e pela condição observável descrita na análise.
+ Define metric with denominator, for example eligible cases with sensor, rule and verifiable screening. Retest after parser review. Evaluate the impact by the asset, the effective authority and the observable condition described in the analysis.
 
-## Limitações e questões abertas
+## Limitations and open questions
 
-Conformidade ou presença de ferramenta é uma evidência parcial. Exclusões devem permanecer no denominador ou ter justificativa explícita.
+ Compliance or presence of a tool is a partial evidence. Exclusions must remain in the denominator or have explicit justification.
 
-## Referências primárias
+## Primary references
 
-- [Referência principal](https://d3fend.mitre.org/)
+- [Primary reference](https://d3fend.mitre.org/)
 
-## Documento relacionado
+## Related article
 
-- [Purple Team, regras de engajamento e contrato de telemetria](roe-metricas.md)
+- [Purple Team, rules of engagement and telemetry contract](roe-metricas.md)

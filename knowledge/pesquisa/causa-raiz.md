@@ -1,6 +1,6 @@
 ---
 id: "pesquisa-causa-raiz"
-title: "Revisão de código e análise de causa raiz para correção"
+title: " Code review and root-cause analysis for remediation"
 domain: "pesquisa"
 subdomain: "causa-raiz"
 source_id: "cwe"
@@ -14,43 +14,43 @@ review_status: "editorial"
 related_ids: ["pesquisa-diagnosticos"]
 cwe_ids: []
 attack_ids: []
-language: "pt-BR"
-sha256: "a1ab3ae0b8972c2192bd7eb14a654db677944b81895e528afd649156f284f3a8"
+language: "en"
+sha256: "d13d6ee70c0ddbc25a79603d2d4b1f1142f6cd7fdcd0f382a0921959ed123820"
 ---
-# Revisão de código e análise de causa raiz para correção
+# Code review and root-cause analysis for remediation
 
-## Resumo técnico e arquitetura
+## Technical overview and architecture
 
-Uma falha emerge onde o estado viola uma propriedade. A causa raiz pode estar no contrato, no ciclo de vida ou na interpretação do dado antes do sink.
+A failure emerges where the state violates a property. The root cause may be in the contract, in the life cycle or in the interpretation of the data before the sink.
 
-## Pré-requisitos
+## Prerequisites
 
-Reúna revisão exata, diffs, contratos, fluxo de dados, arquitetura e testes unitários de código próprio.
+ Gather exact review, diffs, contracts, data flow, architecture and unit code testing.
 
-## Invariantes e fronteiras de confiança
+## Invariants and trust boundaries
 
-Vincule entrada, transformação, decisão e efeito por caminho. Associe CWE à causa específica quando sustentada. Separe mudança corretiva de refatoração adjacente.
+Link entry, transformation, decision and effect by path. Associate CWE to the specific cause when sustained. Separate corrective change from adjacent refactoring.
 
-## Classes de falhas, evidências e falsos positivos
+## Failure classes, evidence, and false positives
 
-Diferenças entre versões, flags e dependências produzem falsos positivos. Um patch pode cobrir apenas uma entrada para a falha.
+ Differences between versions, flags and dependencies produce false positives. A patch can cover only one entry for failure.
 
-## Avaliação autorizada e interpretação das evidências
+## Authorized assessment and evidence interpretation
 
-Revise diffs defensivamente e verifique a propriedade corrigida com fixtures benignas e testes de regressão. Use diagnósticos existentes de sanitizers como evidência de contrato, sem derivar exploração.
+Revise diffs defensively and check the corrected property with benign fixtures and regression tests. Use existing diagnoses of sanitizers as evidence of contract without deriving exploitation.
 
-## Mitigação, impacto contextual e reteste
+## Mitigation, contextual impact, and retesting
 
-Centralize validação da propriedade, adicione assertivas de regressão e inventarie chamadores. Preserve reprodutibilidade do build e da divulgação coordenada. Avalie o impacto pelo ativo, pela autoridade efetiva e pela condição observável descrita na análise.
+Centralize property validation, add regression assertions and inventory callers. Preserve build reproducibility and coordinated disclosure. Evaluate the impact by the asset, effective authority and observable condition described in the analysis.
 
-## Limitações e questões abertas
+## Limitations and open questions
 
-Backports e forks exigem avaliação por commit e versão efetiva. Teste negativo comprova um caso observado.
+Backports and forks require evaluation by commit and effective version. Negative test proves one case observed.
 
-## Referências primárias
+## Primary references
 
-- [Referência principal](https://cwe.mitre.org/)
+- [Primary reference](https://cwe.mitre.org/)
 
-## Documento relacionado
+## Related article
 
-- [Sanitizers, avisos estáticos e triagem de regressões](diagnosticos.md)
+- [Sanitizers, static warnings and triage of regressions](diagnosticos.md)

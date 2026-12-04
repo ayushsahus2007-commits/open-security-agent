@@ -1,6 +1,6 @@
 ---
 id: "fundamentos-compiladores"
-title: "Compiladores, comportamento indefinido e artefatos"
+title: " Compilers, undefined behavior, and build artifacts"
 domain: "fundamentos"
 subdomain: "compiladores"
 source_id: "llvm"
@@ -14,24 +14,24 @@ review_status: "editorial"
 related_ids: ["binarios-formatos-abi"]
 cwe_ids: []
 attack_ids: []
-language: "pt-BR"
-sha256: "2dbe1bad9b34887d72a9821b9835204e392b47d11c95bf0d9f12b73f5cb93c73"
+language: "en"
+sha256: "502d73f80dc72829922c0e74cdf3482ec01fb4d6bce8c029d826fc4e3e3ae4f2"
 ---
-# Compiladores, comportamento indefinido e artefatos
+# Compilers, undefined behavior, and build artifacts
 
-## Modelo e invariantes
+## Model and invariant
 
-Código-fonte, IR, instruções e estado em execução representam contratos diferentes. Otimizações dependem de pressupostos sobre memória, aliasing, sinal e concorrência. Comportamento indefinido limita inferências tiradas de uma execução isolada.
+ Source code, IR, instructions and executing state represent different contracts. Optimizations depend on assumptions about memory, aliasing, signal and competition. Undefined behavior limits inferences taken from an isolated execution.
 
-## Fronteira de confiança e interpretação
+## Border of trust and interpretation
 
-Valide revisão, arquitetura, toolchain e flags antes de atribuir causalidade. Símbolos da mesma revisão podem divergir entre builds. Respeite fila de inlining e efeitos de otimização ao correlacionar uma linha.
+ Validate revision, architecture, toolchain and flags before assigning causality. Symbols of the same revision can diverge between builds. Respect inlining queue and optimization effects by correlating a line.
 
-## Validação com evidência sintética
+## Validation with synthetic evidence
 
-Use um exemplo próprio de diferença de versão de build e símbolos. A análise precisa distinguir resultado observado e afirmação de que o programa possui comportamento determinado. Registre entradas, versão do ambiente, resultados esperados, observados e limitações da amostra.
+Use a proper example of build version difference and symbols. The analysis needs to distinguish observed result and statement that the program has determined behavior. Register entries, environment version, expected results, observed results and sample limitations.
 
-## Referências
+## References
 
-- [Fonte primária](https://llvm.org/docs/LangRef.html)
-- [Aplicação à segurança](../binarios/formatos-abi.md)
+- [Primary source](https://llvm.org/docs/LangRef.html)
+- [Application to safety](../binarios/formatos-abi.md)

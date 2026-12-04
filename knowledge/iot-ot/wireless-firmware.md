@@ -1,6 +1,6 @@
 ---
 id: "iot-ot-wireless-firmware"
-title: "WPA3, 802.1X, Bluetooth, NFC e confiança no firmware"
+title: "WPA3, 802.1X, Bluetooth, NFC and firmware confidence"
 domain: "iot-ot"
 subdomain: "wireless-firmware"
 source_id: "nist"
@@ -14,44 +14,44 @@ review_status: "editorial"
 related_ids: ["iot-ot-arquitetura-industrial"]
 cwe_ids: []
 attack_ids: []
-language: "pt-BR"
-sha256: "66355f67c668687284f3e8fcb86ee82e9efa6d331255c32c6ef70aa0ee037050"
+language: "en"
+sha256: "b14ef60b8e3b019b28a6c9b7f4fd98bd498de361133606e05e3e0eac7584d634"
 ---
-# WPA3, 802.1X, Bluetooth, NFC e confiança no firmware
+# WPA3, 802.1X, Bluetooth, NFC and firmware confidence
 
-## Resumo técnico e arquitetura
+## Technical overview and architecture
 
-802.1X liga supplicant, autenticador e serviço de autenticação. WPA3 depende do modo implantado. Bluetooth e NFC têm fronteiras próprias de proximidade e identidade. Firmware depende de raiz de confiança e rollback policy.
+802.1X alloy supplicant, authenticator and authentication service. WPA3 depends on the implemented mode. Bluetooth and NFC have their own proximity and identity borders. Firmware depends on trust root and rollback policy.
 
-## Pré-requisitos
+## Prerequisites
 
-Inventarie SSIDs, EAP, CA de servidor, pairing, leitores NFC, versões de firmware e cadeia de atualização.
+ Inventory SSIDs, EAP, CA server, pairing, NFC readers, firmware versions and update chain.
 
-## Invariantes e fronteiras de confiança
+## Invariants and trust boundaries
 
-EAP precisa validar identidade do servidor conforme implantação. Proximidade ou identificador de tag requer autenticação adicional para decisões sensíveis. Imagem atualizada precisa de verificação de autenticidade.
+EAP needs to validate server identity according to deployment. Proximity or tag identifier requires additional authentication for sensitive decisions. Updated image needs authenticity verification.
 
-## Classes de falhas, evidências e falsos positivos
+## Failure classes, evidence, and false positives
 
-Modo de transição, roaming, cache e relógio afetam logs. Proximidade pode gerar falsos positivos de presença. Firmware assinado pode estar fora da política de versão.
+ Transition mode, roaming, cache and clock affect logs. Proximity can generate false positives of presence. Signed Firmware may be out of version policy.
 
-## Avaliação autorizada e interpretação das evidências
+## Authorized assessment and evidence interpretation
 
-Revise configuração e evidência sintética. Teste troca de certificado, perfil de dispositivo e rollback permitido por política em fixture ou simulador.
+Review setup and synthetic evidence. Test certificate exchange, device profile and rollback allowed by fixture or simulator policy.
 
-## Mitigação, impacto contextual e reteste
+## Mitigation, contextual impact, and retesting
 
-Desative modos legados após planejar migração, restrinja pairing e revalide assinatura e versão em atualização. Reteste provisionamento e recuperação. Avalie o impacto pelo ativo, pela autoridade efetiva e pela condição observável descrita na análise.
+Disable legacy modes after planning migration, restrict pairing and revalidate signature and updated version. Retest provisioning and recovery. Evaluate the impact by the asset, effective authority and observable condition described in the analysis.
 
-## Limitações e questões abertas
+## Limitations and open questions
 
-SP 800-153 antecede WPA3. Confirme requisitos atuais com documentação do fabricante e padrões relevantes.
+SP 800-153 precedes WPA3. Confirm current requirements with manufacturer documentation and relevant standards.
 
-## Referências primárias
+## Primary references
 
-- [Referência principal](https://csrc.nist.gov/pubs/sp/800/153/final)
-- [Referência complementar](https://reference.opcfoundation.org/Core/Part2/v105/docs/)
+- [Primary reference](https://csrc.nist.gov/pubs/sp/800/153/final)
+- [Additional reference](https://reference.opcfoundation.org/Core/Part2/v105/docs/)
 
-## Documento relacionado
+## Related article
 
-- [OT, Modbus, OPC UA e segmentação com segurança operacional](arquitetura-industrial.md)
+- [OT, Modbus, OPC AU and segmentation for operational safety](arquitetura-industrial.md)

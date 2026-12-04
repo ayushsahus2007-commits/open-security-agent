@@ -1,43 +1,43 @@
-# DNSSEC, IPv6 e segmentação em redes roteadas
+# DNSSEC, IPv6 and segmentation on routing networks
 
-## Resumo técnico e arquitetura
+## Technical overview and architecture
 
-VLAN limita domínios de camada 2, ACL controla travessia, NAT traduz endereços e BGP propaga alcance entre redes. DNSSEC valida dados DNS assinados por cadeia de confiança.
+VLAN limits layer domains 2, ACL controls crossing, NAT translates addresses and BGP propagates range between networks. DNSEC validates DNS data signed by trust chain.
 
-## Pré-requisitos
+## Prerequisites
 
-Obtenha zonas, rotas, VLANs, DHCPv4/v6, Router Advertisements, filtros e política do resolvedor. Use dados de rede próprios ou sintetizados.
+Get zones, routes, VLANs, DHCPv4/v6, Router Advertisements, filters and resolver policy. Use own or synthesized network data.
 
-## Invariantes e fronteiras de confiança
+## Invariants and trust boundaries
 
-A política IPv6 deve ser equivalente à IPv4. A fronteira DHCP/RA distingue origem de configuração e rota real. DNSSEC depende da cadeia DS/DNSKEY, validade e política do resolvedor.
+The IPv6 policy must be equivalent to IPv4. The DHCP/RA border distinguishes configuration origin and real route. DNSSEC depends on the DS/DNSKEY chain, validity and resolver policy.
 
-## Classes de falhas, evidências e falsos positivos
+## Failure classes, evidence, and false positives
 
-VLAN com roteamento permissivo mantém alcance. Mudança de DNS, relógio incorreto e rollover quebrado podem coexistir com TCP funcional. O bit AD observado fora de canal confiável tem valor limitado.
+VLAN with permissive routing maintains range. DNS change, incorrect clock and broken rollover can coexist with functional TCP. The observed AD bit outside of reliable channel has limited value.
 
-## Avaliação autorizada e interpretação das evidências
+## Authorized assessment and evidence interpretation
 
-Correlacione timestamps, TTL, código de resposta, interface, ACL aplicada e decisões do resolvedor. Compare uma resposta assinada válida com um fixture de assinatura vencida.
+Correlate timestamps, TTL, response code, interface, applied ACL and resolver decisions. Compare a valid signed response with an expired signature fixture.
 
-## Mitigação, impacto contextual e reteste
+## Mitigation, contextual impact, and retesting
 
-Valide origens de RA/DHCP, use ACL e telemetria dual-stack e controle anúncios de prefixos e importação BGP. Reteste alcance permitido e negado nos dois stacks. Avalie o impacto pelo ativo, pela autoridade efetiva e pela condição observável descrita na análise.
+ Validate RA/DHCP origins, use ACL and dual-stack telemetry and control prefix and import ads BGP. Retest range allowed and denied in both stacks. Evaluate the impact by the asset, effective authority and observable condition described in the analysis.
 
-## Limitações e questões abertas
+## Limitations and open questions
 
-DNSSEC fornece autenticidade e integridade de dados DNS, com confidencialidade tratada separadamente. Captura em um único hop limita atribuição. Consulte RFC 8200, 4271 e 8415.
+DNSSEC provides authenticity and integrity of DNS data, with separately treated confidentiality. Capture in a single hop limits assignment. See RFC 8200, 4271 and 8415.
 
-## Referências primárias
+## Primary references
 
-- [Referência principal](https://www.rfc-editor.org/rfc/rfc4033.html)
-- [Referência complementar](https://www.rfc-editor.org/rfc/rfc9000.html)
-- [Referência complementar](https://www.rfc-editor.org/rfc/rfc8200.html)
-- [Referência complementar](https://www.rfc-editor.org/rfc/rfc4271.html)
-- [Referência complementar](https://www.rfc-editor.org/rfc/rfc8415.html)
+- [Primary reference](https://www.rfc-editor.org/rfc/rfc4033.html)
+- [Additional reference](https://www.rfc-editor.org/rfc/rfc9000.html)
+- [Additional reference](https://www.rfc-editor.org/rfc/rfc8200.html)
+- [Additional reference](https://www.rfc-editor.org/rfc/rfc4271.html)
+- [Additional reference](https://www.rfc-editor.org/rfc/rfc8415.html)
 
-## Documento relacionado
+## Related article
 
-- [TLS 1.3, QUIC e confiança em proxies](redes-tls-quic.md)
+- [TLS 1.3, QUIC and confidence in proxies](redes-tls-quic.md)
 
-Origem no pacote CyberSec 2.0.2: `redes-dns-segmentacao`. A fonte primária e versões aplicáveis constam no texto. SHA-256 do corpo de origem: `2361f22617f344760f31e0b433d7ca70005a932393a22d211c30b16c3ec0db94`.
+Origin in CyberSec 2.0.2: `redes-dns-segmentacao`. The primary source and applicable versions are in the text. SHA-256 of the original body: `2361f22617f344760f31e0b433d7ca70005a932393a22d211c30b16c3ec0db94`.

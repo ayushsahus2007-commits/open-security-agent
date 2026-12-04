@@ -1,6 +1,6 @@
 ---
 id: "deteccao-resposta-edr"
-title: "Triagem, contenção, recuperação e cobertura de EDR"
+title: "Screening, containment, recovery and EDR coverage"
 domain: "deteccao"
 subdomain: "resposta-edr"
 source_id: "nist"
@@ -14,43 +14,43 @@ review_status: "editorial"
 related_ids: ["deteccao-sigma-qualidade"]
 cwe_ids: []
 attack_ids: []
-language: "pt-BR"
-sha256: "4efca3002d1d8da389b859528296b4397b46870b836e47f26dd242785fa747af"
+language: "en"
+sha256: "9f17132a2109cfba824fc92d9a666a5acfb45185bea9b40715fb38336cd68190"
 ---
-# Triagem, contenção, recuperação e cobertura de EDR
+# Screening, containment, recovery and EDR coverage
 
-## Resumo técnico e arquitetura
+## Technical overview and architecture
 
-Triagem converte alerta em hipótese, contenção reduz impacto e recuperação verifica serviço e estado de segurança. EDR fornece observações restritas ao que coletou.
+Screening converts alert into hypothesis, containment reduces impact and recovery checks service and security status. EDR provides observations restricted to what it collected.
 
-## Pré-requisitos
+## Prerequisites
 
-Levante sensores, equipe responsável, SLA, impacto do serviço, telemetria de identidade e critérios de incidente.
+ Raise sensors, responsible team, SLA, service impact, identity telemetry and incident criteria.
 
-## Invariantes e fronteiras de confiança
+## Invariants and trust boundaries
 
-Cada ação precisa de proprietário, condição de disparo, evidência e registro. Dados do EDR, SIEM e identidade precisam de referência temporal e de host.
+ Each action needs owner, firing condition, evidence and record. EDR data, SIEM and identity need temporal reference and host.
 
-## Classes de falhas, evidências e falsos positivos
+## Failure classes, evidence, and false positives
 
-Serviço de atualização pode gerar sinais comparáveis a incidente. Sensores ausentes em subset de endpoints criam falso negativo. Dedup incorreta pode fundir eventos.
+ Update service can generate incident-like signals. Sensors missing in endpoint subset create false negative. Incorrect dedup can merge events.
 
-## Avaliação autorizada e interpretação das evidências
+## Authorized assessment and evidence interpretation
 
-Faça tabletop com eventos fictícios e registre a sequência de decisões, hipótese alternativa e dependências para recuperação.
+Make tabletop with fictitious events and register the sequence of decisions, alternative hypothesis and dependencies for recovery.
 
-## Mitigação, impacto contextual e reteste
+## Mitigation, contextual impact, and retesting
 
-Use contenção proporcional e procedimento de restauração testado. Meça tempo até evidência, tempo até triagem e qualidade de recuperação. Avalie o impacto pelo ativo, pela autoridade efetiva e pela condição observável descrita na análise.
+Use proportional containment and test restoration procedure. Measure time to evidence, time to screening and recovery quality. Evaluate the impact by the asset, effective authority and observable condition described in the analysis.
 
-## Limitações e questões abertas
+## Limitations and open questions
 
-Desvio de relógio, retenção e gaps mudam a interpretação. NIST SP 800-61r3 vincula resposta ao CSF 2.0.
+ Clock deviation, retention and gaps change the interpretation. NIST SP 800-61r3 links response to CSF 2.0.
 
-## Referências primárias
+## Primary references
 
-- [Referência principal](https://csrc.nist.gov/pubs/sp/800/61/r3/final)
+- [Primary reference](https://csrc.nist.gov/pubs/sp/800/61/r3/final)
 
-## Documento relacionado
+## Related article
 
-- [Sigma, SIEM e qualidade de telemetria](sigma-qualidade.md)
+- [Sigma, SIEM and telemetry quality](sigma-qualidade.md)

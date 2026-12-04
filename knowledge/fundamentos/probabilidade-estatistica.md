@@ -1,6 +1,6 @@
 ---
 id: "fundamentos-probabilidade-estatistica"
-title: "Prevalência, precisão e incerteza em detecção"
+title: " Prevalence, accuracy and uncertainty in detection"
 domain: "fundamentos"
 subdomain: "probabilidade-estatistica"
 source_id: "nist"
@@ -14,24 +14,24 @@ review_status: "editorial"
 related_ids: ["deteccao-detection-contract"]
 cwe_ids: []
 attack_ids: []
-language: "pt-BR"
-sha256: "7637f60028627dade4393d861002733ac4f4a91ad57f5c5ed40a54a48b98afbb"
+language: "en"
+sha256: "b6571e8706ad6e05460f74eebade863e67d2711f7afd405c3ca17b3194bc5b4a"
 ---
-# Prevalência, precisão e incerteza em detecção
+# Prevalence, accuracy and uncertainty in detection
 
-## Modelo e invariantes
+## Model and invariant
 
-Para prevalência p, sensibilidade s e taxa de falso positivo f, PPV = ps / (ps + (1-p)f). Com p=0,001, s=0,95 e f=0,01, o valor é cerca de 8,7%. Uma taxa baixa de falsos positivos pode gerar grande volume em população rara.
+For prevalence p, sensitivity s and false positive rate f, PPV = ps / (ps + (1-p)f). With p=0.001, s=0.95 and f=0.01, the value is about 8.7%. A low rate of false positives can generate large volume in a rare population.
 
-## Fronteira de confiança e interpretação
+## Border of trust and interpretation
 
-Separe positivos esperados, ingestão elegível, alertas e confirmação. Estime métricas por corte temporal, fonte e versão e examine variação por família, pois amostras correlacionadas reduzem o tamanho efetivo.
+ Expected positives, eligible intake, alerts and confirmation. Estimate metrics by temporal cut, source and version and examine variation by family, as correlated samples reduce the effective size.
 
-## Validação com evidência sintética
+## Validation with synthetic evidence
 
-Use contagem sintética de TP, FP e FN com e sem eventos perdidos na ingestão. Calcule o efeito sobre precisão, recall e carga de triagem. Registre entradas, versão do ambiente, resultados esperados, observados e limitações da amostra.
+Use synthetic count of TP, FP and FN with and without events lost in ingestion. Calculate the effect on accuracy, recall and screening load. Register entries, environment version, expected results, observed and sample limitations.
 
-## Referências
+## References
 
-- [Fonte primária](https://csrc.nist.gov/pubs/sp/800/61/r3/final)
-- [Aplicação à segurança](../deteccao/detection-contract.md)
+- [Primary source](https://csrc.nist.gov/pubs/sp/800/61/r3/final)
+- [Application to safety](../deteccao/detection-contract.md)

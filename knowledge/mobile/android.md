@@ -1,6 +1,6 @@
 ---
 id: "mobile-android"
-title: "Android, IPC, sandbox e armazenamento"
+title: "Android, IPC, sandbox and storage"
 domain: "mobile"
 subdomain: "android"
 source_id: "android"
@@ -12,45 +12,45 @@ license: "Original project synthesis"
 content_type: "synthesis"
 review_status: "editorial"
 related_ids: ["mobile-ios"]
-cwe_ids: []
+cwe_ids: ["CWE-926", "CWE-927"]
 attack_ids: []
-language: "pt-BR"
-sha256: "33bbcbf48c845f8116c45ec3a3e25051e82762a46da3e31ef1e06362317f0697"
+language: "en"
+sha256: "a3488e40f23679cc217b126a6bb5c67d74660e86847686344542f826c7858aae"
 ---
-# Android, IPC, sandbox e armazenamento
+# Android, IPC, sandbox and storage
 
-## Resumo técnico e arquitetura
+## Technical overview and architecture
 
-O UID do app e SELinux impõem sandbox. Intents, Binder e providers cruzam a fronteira. Keystore e armazenamento têm políticas distintas por dispositivo e usuário.
+The UID of the app and SELinux impose sandbox. Intents, Binder and providers cross the border. Keystore and storage have different policies per device and user.
 
-## Pré-requisitos
+## Prerequisites
 
-Identifique minSdk/targetSdk, merged manifest, assinatura, providers, WebViews e configuração de rede.
+ Identify minSdk/targetSdk, merged manifest, signature, providers, WebViews and network configuration.
 
-## Invariantes e fronteiras de confiança
+## Invariants and trust boundaries
 
-Componentes exportados precisam de necessidade e autorização explícita. Identidade do chamador deve amarrar IPC a operações sensíveis. Keys seguem política de autenticação e backup.
+ Exported components need explicit need and authorization. Caller identity should tie IPC to sensitive operations. Keys follow authentication and backup policy.
 
-## Classes de falhas, evidências e falsos positivos
+## Failure classes, evidence, and false positives
 
-Flavors mudam exported, debuggable e pinagem. Fixtures com app de teste assinado podem ter permissões diferentes da produção.
+Flavors change exported, debuggable and pinning. Fixtures with signed test app may have different production permissions.
 
-## Avaliação autorizada e interpretação das evidências
+## Authorized assessment and evidence interpretation
 
-Revise APK próprio, merged manifest, atributos efetivos, logs simulados de IPC e regras de backup. Valide chamadas benignas de dois perfis fictícios em emulador.
+Review own APK, merge manifest, effective attributes, simulated IPC logs and backup rules. Validate benign calls of two fictitious emulator profiles.
 
-## Mitigação, impacto contextual e reteste
+## Mitigation, contextual impact, and retesting
 
-Restrinja exportação, valide chamador e escopo de URIs, proteja dados locais e reteste cold start, restore e troca de perfil. Avalie o impacto pelo ativo, pela autoridade efetiva e pela condição observável descrita na análise.
+Restrict export, validate caller and URI scope, protect local data and retest cold start, restore and profile change. Evaluate the impact by the asset, effective authority and observable condition described in the analysis.
 
-## Limitações e questões abertas
+## Limitations and open questions
 
-Garantia hardware-backed depende do dispositivo e da configuração. Build debug e release exigem avaliação independente.
+ Hardware-backed warranty depends on device and configuration. Build debug and release require independent evaluation.
 
-## Referências primárias
+## Primary references
 
-- [Referência principal](https://source.android.com/docs/security/app-sandbox)
+- [Primary reference](https://source.android.com/docs/security/app-sandbox)
 
-## Documento relacionado
+## Related article
 
-- [iOS, entitlements, Keychain e transporte](ios.md)
+- [iOS, Entitlements, Keychain and Transport](ios.md)

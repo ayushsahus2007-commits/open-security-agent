@@ -1,6 +1,6 @@
 ---
 id: "fundamentos-metodos-formais"
-title: "Métodos formais, segurança e vivacidade"
+title: "Formal methods, safety, and liveness"
 domain: "fundamentos"
 subdomain: "metodos-formais"
 source_id: "tla"
@@ -14,24 +14,24 @@ review_status: "editorial"
 related_ids: ["apis-tenant-isolation"]
 cwe_ids: []
 attack_ids: []
-language: "pt-BR"
-sha256: "d135e0c83e500f801b6708b43916f44be62d3594804255801a156b4e8cff2138"
+language: "en"
+sha256: "13cb8358eb2e0c4b7f0529126e336a3bd4a16c01056e7e6dd8add9deee3c723e"
 ---
-# Métodos formais, segurança e vivacidade
+# Formal methods, safety, and liveness
 
-## Modelo e invariantes
+## Model and invariant
 
-Safety proíbe estados indevidos. Liveness exige progresso sob hipóteses declaradas, como entrega eventual ou escalonamento justo. Um model checker enumera estados do modelo finito e exibe contraexemplo à propriedade.
+ Safety prohibits undue states. Liveness requires progress under stated hypotheses, such as eventual delivery or fair scheduling. A model checker lists states of finite model and displays counterexample to property.
 
-## Fronteira de confiança e interpretação
+## Border of trust and interpretation
 
-Use atores pequenos, objetos finitos e falhas explícitas. Validação formal cobre o modelo e sua relação com implementação deve ser demonstrada. Limites de estado podem suprimir a situação relevante.
+Use small actors, finite objects and explicit failures. Formal validation covers the model and its relationship with implementation must be demonstrated. Status limits can suppress the relevant situation.
 
-## Validação com evidência sintética
+## Validation with synthetic evidence
 
-Modele obtenção de permissão, enfileiramento, revogação e consumo. Verifique que um job delegado sem autorização não entrega artefato e que uma tarefa válida pode progredir. Registre entradas, versão do ambiente, resultados esperados, observados e limitações da amostra.
+Model obtaining permission, queue, revocation and consumption. Check that a delegate job without permission does not deliver artifact and that a valid task may progress. Register entries, environment version, expected results, observed results and sample limitations.
 
-## Referências
+## References
 
-- [Fonte primária](https://lamport.azurewebsites.net/tla/tla.html)
-- [Aplicação à segurança](../apis/tenant-isolation.md)
+- [Primary source](https://lamport.azurewebsites.net/tla/tla.html)
+- [Application to safety](../apis/tenant-isolation.md)

@@ -7,7 +7,11 @@ jobs:
     runs-on: ubuntu-latest
     strategy:
       matrix:
-        python: ['3.11', '3.12']
+        include:
+          - python: '3.11'
+            mcp: '1.29.0'
+          - python: '3.12'
+            mcp: '2.3.0'
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -15,7 +19,7 @@ jobs:
           python-version: ${{ matrix.python }}
       - name: Install integration dependencies
         run: |
-          python -m pip install -r requirements-mcp.txt -r requirements-browser.txt
+          python -m pip install "mcp==${{ matrix.mcp }}" -r requirements-mcp.txt -r requirements-browser.txt
           python -m playwright install --with-deps chromium
       - name: Test published index, adapters, evidence and browser
         env:
@@ -26,3 +30,18 @@ jobs:
           python -m open_security_agent index
           python tools/verify_release.py
           python evaluation/benchmark.py
+      - name: Check upstream Kubernetes admission fixtures
+        if: matrix.mcp == '2.3.0'
+        run: |
+          python -m pip install PyYAML==6.0.3
+          git clone --depth 1 --branch v0.35.0 https://github.com/kubernetes/pod-security-admission.git "$RUNNER_TEMP/pss-fixtures"
+          python evaluation/kubernetes_benchmark.py "$RUNNER_TEMP/pss-fixtures" --check evaluation/kubernetes-results.json
+      - name: Run Gitleaks offline integration test
+        if: matrix.mcp == '2.3.0'
+        run: |
+          cd "$RUNNER_TEMP"
+          curl --fail --location --silent --show-error --output gitleaks.tar.gz https://github.com/gitleaks/gitleaks/releases/download/v8.30.0/gitleaks_8.30.0_linux_x64.tar.gz
+          echo '79a3ab579b53f71efd634f3aaf7e04a0fa0cf206b7ed434638d1547a2470a66e  gitleaks.tar.gz' | sha256sum -c
+          tar -xzf gitleaks.tar.gz gitleaks
+          cd "$GITHUB_WORKSPACE"
+          OSA_TEST_GITLEAKS="$RUNNER_TEMP/gitleaks" python -m unittest discover -s tests -p test_secret_scan.py -v

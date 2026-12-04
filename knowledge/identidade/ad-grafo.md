@@ -1,6 +1,6 @@
 ---
 id: "identidade-ad-grafo"
-title: "Active Directory, Kerberos e grafo efetivo de privilégios"
+title: "Active Directory, Kerberos and effective privilege graphs"
 domain: "identidade"
 subdomain: "ad-grafo"
 source_id: "microsoft"
@@ -12,45 +12,45 @@ license: "Original project synthesis"
 content_type: "synthesis"
 review_status: "editorial"
 related_ids: ["identidade-adcs-federacao"]
-cwe_ids: []
+cwe_ids: ["CWE-269"]
 attack_ids: []
-language: "pt-BR"
-sha256: "f1c8f65c1f55c6cc07024c99cadfee4c61b6cd51496a98fe793759ea7e712b88"
+language: "en"
+sha256: "b837da8076f42eb0542e492f5a24ecf3da54826b9da6d4713898d6c9a7ed331d"
 ---
-# Active Directory, Kerberos e grafo efetivo de privilégios
+# Active Directory, Kerberos and effective privilege graphs
 
-## Resumo técnico e arquitetura
+## Technical overview and architecture
 
-Um KDC emite tickets, LDAP publica atributos do diretório e ACLs governam operações. GPO depende de link, ordem e escopo. Relações de confiança mudam as origens de identidades aceitas.
+A KDC issues tickets, LDAP publishes directory attributes, and ACLs govern operations. GPO depends on link, order, and scope. Trust relationships change the origins of accepted identities.
 
-## Pré-requisitos
+## Prerequisites
 
-Obtenha exportação autorizada de grupos, delegações, GPOs, SPNs, ACEs, trusts, limites de replicação e política LDAP.
+Get authorized export of groups, delegations, GPOs, SPNs, ACEs, trusts, replication limits, and LDAP policy.
 
-## Invariantes e fronteiras de confiança
+## Invariants and trust boundaries
 
-Acesso administrativo efetivo deve considerar nesting, herança, propriedade, escopo de GPO, SID filtering e contas de serviço. Mudança de grupo precisa de revisão e trilha.
+ Effective administrative access should consider nesting, inheritance, property, GPO scope, SID filtering and service accounts. Group change needs review and track.
 
-## Classes de falhas, evidências e falsos positivos
+## Failure classes, evidence, and false positives
 
-Privilégios indiretos podem resultar de permissão de alteração. Falhas de relógio, DNS ou replicação podem parecer rejeição de identidade. Aceitação de ticket é distinta de autorização de objeto.
+Indirect privileges may result from change permission. Clock failures, DNS or replication may seem to reject identity. Ticket acceptance is distinct from object authorization.
 
-## Avaliação autorizada e interpretação das evidências
+## Authorized assessment and evidence interpretation
 
-Revise grafo estático e compare ACE exportada, herança, token esperado e logs normalizados. Use nomes e SIDs fictícios na validação de caminhos de autorização.
+Review static graph and compare exported ACE, inheritance, expected token and standard logs. Use fictitious names and SIDs in validating authorization paths.
 
-## Mitigação, impacto contextual e reteste
+## Mitigation, contextual impact, and retesting
 
-Reduza delegações e privilégios de service accounts. Proteja estações administrativas, revise trusts e use trilha de alteração. Reteste com grupos atualizados e replicação concluída. Avalie o impacto pelo ativo, pela autoridade efetiva e pela condição observável descrita na análise.
+ Reduce delegations and service accounts privileges. Protect administrative stations, review trusts and use change trail. Retest with updated groups and replication completed. Evaluate the impact by the asset, effective authority and the observable condition described in the analysis.
 
-## Limitações e questões abertas
+## Limitations and open questions
 
-Sem snapshot temporal e cobertura dos controladores, o grafo representa estimativa. Efeito de GPO exige observar política aplicada.
+ Without temporal snapshot and controller coverage, the graph represents estimate. GPO effect requires observing applied policy.
 
-## Referências primárias
+## Primary references
 
-- [Referência principal](https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/plan/security-best-practices/best-practices-for-securing-active-directory)
+- [Primary reference](https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/plan/security-best-practices/best-practices-for-securing-active-directory)
 
-## Documento relacionado
+## Related article
 
-- [AD CS, federação, MFA e governança de certificados](adcs-federacao.md)
+- [AD CS, federation, MFA and certificate governance](adcs-federacao.md)

@@ -1,6 +1,6 @@
 ---
 id: "forense-custodia"
-title: "Cadeia de custódia, integridade e derivados forenses"
+title: " Chain of custody, integrity and forensic derivatives"
 domain: "forense"
 subdomain: "custodia"
 source_id: "nist"
@@ -14,43 +14,43 @@ review_status: "editorial"
 related_ids: ["forense-timeline"]
 cwe_ids: []
 attack_ids: []
-language: "pt-BR"
-sha256: "1889e956dfb204d8123c66cf0701a723e1fa3b106bc8473f970e4fcd82a906b1"
+language: "en"
+sha256: "92377aaf23f05c831d56bd5f7105f95fd7bb04c1b229638670f82be829acbe21"
 ---
-# Cadeia de custódia, integridade e derivados forenses
+# Chain of custody, integrity and forensic derivatives
 
-## Resumo técnico e arquitetura
+## Technical overview and architecture
 
-Aquisição cria original preservado, cópias de trabalho e derivados com hashes próprios. Custódia documenta transferências e condição.
+ Acquisition creates preserved original, working copies and derivatives with own hashes. Custody documents transfers and condition.
 
-## Pré-requisitos
+## Prerequisites
 
-Defina autoridade, escopo, fonte, operador, dispositivo, janela, timezone e metodologia de aquisição.
+ Define authority, scope, source, operator, device, window, timezone and acquisition methodology.
 
-## Invariantes e fronteiras de confiança
+## Invariants and trust boundaries
 
-Hash de original permanece verificável. Alterações geram derivado com ferramenta, versão e comando registrado sob política de dados. Autoridade e relógio têm trilhas distintas.
+Original hash remains verifiable. Changes generate derivative with tool, version and command registered under data policy. Authority and clock have distinct tracks.
 
-## Classes de falhas, evidências e falsos positivos
+## Failure classes, evidence, and false positives
 
-Aquisição ao vivo altera memória e alguns metadados do sistema. Escrita acidental, compressão e streams incompletos alteram hashes.
+Live acquisition changes memory and some system metadata. Accidental writing, compression and incomplete streams alter hashes.
 
-## Avaliação autorizada e interpretação das evidências
+## Authorized assessment and evidence interpretation
 
-Use imagem e logs sintéticos, registre ingestão e compare hash em dois pontos. Valide dados truncados e processo de novo cálculo.
+Use synthetic image and logs, register intake and compare hash in two points. Validate truncated data and recalculation process.
 
-## Mitigação, impacto contextual e reteste
+## Mitigation, contextual impact, and retesting
 
-Use armazenamento controlado, registre parâmetros e restrinja acesso. Preserve original antes de transformar e reteste verificação dos derivados. Avalie o impacto pelo ativo, pela autoridade efetiva e pela condição observável descrita na análise.
+Use controlled storage, record parameters, and restrict access. Preserve original before transforming and retesting check of derivatives. Evaluate the impact by the asset, the effective authority, and the observable condition described in the analysis.
 
-## Limitações e questões abertas
+## Limitations and open questions
 
-Hash confere identidade de bytes. Autenticidade da origem depende da cadeia de custódia.
+ Hash confers byte identity. Authenticity of origin depends on the chain of custody.
 
-## Referências primárias
+## Primary references
 
-- [Referência principal](https://csrc.nist.gov/pubs/sp/800/86/final)
+- [Primary reference](https://csrc.nist.gov/pubs/sp/800/86/final)
 
-## Documento relacionado
+## Related article
 
-- [Cronologia de disco, memória e registros](timeline.md)
+- [Timelines from disk, memory, and logs](timeline.md)

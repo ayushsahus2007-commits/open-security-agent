@@ -1,6 +1,6 @@
 ---
 id: "fundamentos-protocolos"
-title: "Protocolos de comunicação e consistência entre parsers"
+title: " Communication protocols and consistency between parsers"
 domain: "fundamentos"
 subdomain: "protocolos"
 source_id: "ietf"
@@ -12,26 +12,26 @@ license: "Original project synthesis"
 content_type: "synthesis"
 review_status: "editorial"
 related_ids: ["web-http-cache"]
-cwe_ids: []
+cwe_ids: ["CWE-345"]
 attack_ids: []
-language: "pt-BR"
-sha256: "d1268ff1540d05e89ebf26dd3d6e97645e710d46190ee5a70eae9113dc918571"
+language: "en"
+sha256: "64ff7c2a92e843e92d80510dffa9899a62191b6d77a74ab16e3f99d71aa07f00"
 ---
-# Protocolos de comunicação e consistência entre parsers
+# Communication protocols and consistency between parsers
 
-## Modelo e invariantes
+## Model and invariant
 
-Semântica, framing, codificação e normalização podem viver em componentes distintos. Um intermediário pode mudar versão e interpretação observável. Decisões de cache e autorização precisam respeitar o mesmo significado da mensagem.
+Semantics, frame, encoding and normalization can live in different components. An intermediary can change observable version and interpretation. Cache and authorization decisions need to respect the same meaning of the message.
 
-## Fronteira de confiança e interpretação
+## Border of trust and interpretation
 
-Confirme method, authority, path e versão por hop. Cabeçalho semelhante pode ter efeitos diferentes na borda e origem. O trace deve localizar onde a entrada passou por canonicalização.
+ Confirm method, authority, path and version by hop. Similar header may have different effects on the edge and origin. Trace should locate where the input went through canonicalization.
 
-## Validação com evidência sintética
+## Validation with synthetic evidence
 
-Use requisições benignas a objetos públicos e privados com logs sintetizados de dois hops. Compare a chave de cache e a decisão de autorização por variante. Registre entradas, versão do ambiente, resultados esperados, observados e limitações da amostra.
+Use benign requests for public and private objects with synthesized logs of two hops. Compare the cache key and the authorization decision by variant. Register entries, environment version, expected results, observed results and sample limitations.
 
-## Referências
+## References
 
-- [Fonte primária](https://www.rfc-editor.org/rfc/rfc9110.html)
-- [Aplicação à segurança](../web/http-cache.md)
+- [Primary source](https://www.rfc-editor.org/rfc/rfc9110.html)
+- [Application to safety](../web/http-cache.md)

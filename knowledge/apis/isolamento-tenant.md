@@ -1,6 +1,6 @@
 ---
 id: "apis-isolamento-tenant"
-title: "Autorização por objeto, função e tenant em APIs"
+title: " Authorization by object, function and tenant in APIs"
 domain: "apis"
 subdomain: "isolamento-tenant"
 source_id: "owasp-api"
@@ -12,48 +12,48 @@ license: "Original project synthesis"
 content_type: "synthesis"
 review_status: "editorial"
 related_ids: ["apis-oauth-oidc"]
-cwe_ids: []
+cwe_ids: ["CWE-639", "CWE-862"]
 attack_ids: []
-language: "pt-BR"
-sha256: "04dc5d015ec247042be73a2262dc41ced7992eb85c651e488514c6a5fe4c457e"
+language: "en"
+sha256: "4ad57f05b4eb99962be2c99905364ae137c397e5437dbdbb97f2eadb0f879062"
 ---
-# Autorização por objeto, função e tenant em APIs
+# Authorization by object, function and tenant in APIs
 
-## Resumo técnico e arquitetura
+## Technical overview and architecture
 
-O gateway autentica, a aplicação decide por ação e objeto, e o armazenamento precisa manter o escopo em joins, caches, conexões e jobs. Subscriptions mantêm sessão além de uma requisição.
+The gateway authenticates, the application decides by action and object, and the storage needs to maintain the scope in joins, caches, connections, and jobs. Subscriptions keep session beyond a request.
 
-## Pré-requisitos
+## Prerequisites
 
-Colete o esquema REST, GraphQL, gRPC ou WebSocket, papéis, resolvers, filas e regras de isolamento. Identifique caminhos síncronos e assíncronos.
+ Collect the REST, GraphQL, gRPC or WebSocket scheme, roles, resolves, queues and isolation rules. Identify synchronous and asynchronous paths.
 
-## Invariantes e fronteiras de confiança
+## Invariants and trust boundaries
 
-A chave efetiva é principal × tenant × ação × objeto. O tenant deriva de contexto verificado. Idempotência precisa ser vinculada a ator, operação e escopo. Campos sensíveis têm autorização específica.
+The effective key is main × tenant × action × object. The tenant derives from verified context. Idempotence needs to be linked to actor, operation and scope. Sensitive fields have specific authorization.
 
-## Classes de falhas, evidências e falsos positivos
+## Failure classes, evidence, and false positives
 
-Resolvers, loaders, métodos alternativos, batch e reuso de conexão podem ignorar escopo. Quota apenas por IP distorce abuso atrás de NAT. Um 404 pode mascarar política desejada.
+Solving, loaders, alternative methods, batch and connection reuse can ignore scope. IP-only quota distorts abuse behind NAT. A 404 can mask desired policy.
 
-## Avaliação autorizada e interpretação das evidências
+## Authorized assessment and evidence interpretation
 
-Monte matriz offline de dois tenants e papéis com fixtures. Compare inexistência, falta de permissão, update parcial e exportação. Correlacione query, policy decision e resultado sem dados reais.
+Mount offline matrix of two tenants and papers with fixtures. Compare non-existence, lack of permission, partial update and export. Correlate query, policy decision and result without real data.
 
-## Mitigação, impacto contextual e reteste
+## Mitigation, contextual impact, and retesting
 
-Use autorização central com políticas por objeto, chave de cache com escopo, restrições de armazenamento e quota por dimensões adequadas. Invalide subscriptions após mudança de autorização. Avalie o impacto pelo ativo, pela autoridade efetiva e pela condição observável descrita na análise.
+Use central authorization with per-object policies, scope cache key, storage restrictions and quota for appropriate dimensions. Invalide subscriptions after change of authorization. Evaluate the impact by the asset, effective authority, and observable condition described in the analysis.
 
-## Limitações e questões abertas
+## Limitations and open questions
 
-A resposta HTTP isolada pouco informa sobre efeitos assíncronos. Deduplicação depende do armazenamento e da semântica do contrato.
+The isolated HTTP response little informs about asynchronous effects. Deduplication depends on the storage and semantics of the contract.
 
-## Referências primárias
+## Primary references
 
-- [Referência principal](https://owasp.org/API-Security/)
-- [Referência complementar](https://www.rfc-editor.org/rfc/rfc8725.html)
-- [Referência complementar](https://www.rfc-editor.org/rfc/rfc8705.html)
-- [Referência complementar](https://openid.net/specs/openid-connect-core-1_0.html)
+- [Primary reference](https://owasp.org/API-Security/)
+- [Additional reference](https://www.rfc-editor.org/rfc/rfc8725.html)
+- [Additional reference](https://www.rfc-editor.org/rfc/rfc8705.html)
+- [Additional reference](https://openid.net/specs/openid-connect-core-1_0.html)
 
-## Documento relacionado
+## Related article
 
-- [OAuth 2.0, OIDC, JWT e vínculo de tokens](oauth-oidc.md)
+- [OAuth 2.0, OIDC, JWT and token link](oauth-oidc.md)

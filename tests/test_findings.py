@@ -36,7 +36,10 @@ class FindingTest(unittest.TestCase):
 
     def test_incident_replay_distinguishes_alert_and_telemetry_gap(self):
         report = demo()
-        self.assertEqual(report["alerts"], [{"rule": "repeat-denial", "pointer": "/events/3"}])
+        self.assertEqual(report["alerts"], [
+            {"rule": "repeat-denial", "pointer": "/events/3"},
+            {"rule": "grant-after-revocation", "pointer": "/events/7"},
+        ])
         self.assertEqual(report["telemetry_gaps"], 1)
 
     def test_untrusted_fields(self):

@@ -1,42 +1,42 @@
-# OAuth 2.0, OIDC, JWT e vínculo de tokens
+# OAuth 2.0, OIDC, JWT and token link
 
-## Resumo técnico e arquitetura
+## Technical overview and architecture
 
-OAuth delega acesso e OIDC acrescenta identidade. Tokens podem ser opacos ou JWT. O resource server associa decisão a audiência, escopo e contexto do emissor. mTLS oferece vínculo a certificado quando adotado.
+Auth delegates access and OIDC adds identity. Tokens can be opaque or JWT. Resource server associates decision to audience, scope, and context of the issuer. mTLS offers certificate binding when adopted.
 
-## Pré-requisitos
+## Prerequisites
 
-Identifique issuer, clientes públicos e confidenciais, redirect URIs, resource servers, JWKS, fluxos e objetivos de token.
+ Identify issuer, public and confidential customers, redirect URIs, resource servers, JWKS, streams and token goals.
 
-## Invariantes e fronteiras de confiança
+## Invariants and trust boundaries
 
-A validação usa lista de algoritmos, chave ligada ao issuer, audiência, validade e tipo esperado. Redirects devem corresponder ao registro. PKCE liga o código ao cliente. Rotação de JWKS precisa de janela planejada.
+ Validation uses list of algorithms, key linked to issuer, audience, validity and expected type. Redirects must match the log. PKCE connects the code to the client. JWKS rotation needs planned window.
 
-## Classes de falhas, evidências e falsos positivos
+## Failure classes, evidence, and false positives
 
-ID token usado como access token, confusão de audiência e relógio fora de sincronia podem quebrar a autorização. Cabeçalho kid sozinho é insuficiente para escolher uma origem de chaves.
+Token ID used as access token, audience confusion and clock out of sync may break the authorization. Kid header alone is insufficient to choose a key source.
 
-## Avaliação autorizada e interpretação das evidências
+## Authorized assessment and evidence interpretation
 
-Com chaves e emissor sintéticos, teste aceitação de claims válidas, expiração, audience diferente, tipo diferente e rotação controlada. Registre apenas erro classificado e identificador fictício.
+ With synthetic keys and emitters, test acceptance of valid clays, expiration, different audience, different type and controlled rotation. Register only classified error and fictitious identifier.
 
-## Mitigação, impacto contextual e reteste
+## Mitigation, contextual impact, and retesting
 
-Use políticas separadas por tipo de token, metadata previamente confiada, proteção de refresh token e validação adequada a público ou confidencial. Reteste retry e rotação sem registrar tokens. Avalie o impacto pelo ativo, pela autoridade efetiva e pela condição observável descrita na análise.
+Use policies separated by type of token, previously trusted metadata, refresh token protection, and adequate public or confidential validation. Retest retry and rotation without registering tokens. Evaluate the impact by the asset, effective authority and observable condition described in the analysis.
 
-## Limitações e questões abertas
+## Limitations and open questions
 
-RFC 9700 é BCP, RFC 8725 trata JWT e RFC 8705 trata OAuth mTLS. Distingua expiração local de divergência de configuração.
+RFC 9700 is BCP, RFC 8725 treats JWT and RFC 8705 treats OAuth mTLS. Distinguishing local expiration of configuration divergence.
 
-## Referências primárias
+## Primary references
 
-- [Referência principal](https://www.rfc-editor.org/rfc/rfc9700.html)
-- [Referência complementar](https://www.rfc-editor.org/rfc/rfc8725.html)
-- [Referência complementar](https://www.rfc-editor.org/rfc/rfc8705.html)
-- [Referência complementar](https://openid.net/specs/openid-connect-core-1_0.html)
+- [Primary reference](https://www.rfc-editor.org/rfc/rfc9700.html)
+- [Additional reference](https://www.rfc-editor.org/rfc/rfc8725.html)
+- [Additional reference](https://www.rfc-editor.org/rfc/rfc8705.html)
+- [Additional reference](https://openid.net/specs/openid-connect-core-1_0.html)
 
-## Documento relacionado
+## Related article
 
-- [Autorização por objeto, função e tenant em APIs](apis-isolamento-tenant.md)
+- [Authorization by object, function and tenant in APIs](apis-isolamento-tenant.md)
 
-Origem no pacote CyberSec 2.0.2: `apis-oauth-oidc`. A fonte primária e versões aplicáveis constam no texto. SHA-256 do corpo de origem: `4ca1a5e4a0e49a36ee5638f87543eb4bd55d3be790bcde2991a4a9e124eefb71`.
+Origin in CyberSec 2.0.2: `apis-oauth-oidc`. The primary source and applicable versions are in the text. SHA-256 of the original body: `4ca1a5e4a0e49a36ee5638f87543eb4bd55d3be790bcde2991a4a9e124eefb71`.

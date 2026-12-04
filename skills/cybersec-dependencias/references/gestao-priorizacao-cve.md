@@ -1,41 +1,41 @@
-# Priorização com CVE, CWE, CVSS, EPSS e KEV
+# Prioritization with CVE, CWE, CVSS, EPSS and KEV
 
-## Resumo técnico e arquitetura
+## Technical overview and architecture
 
-CVE identifica registro, CWE descreve classe de causa, CVSS expressa gravidade técnica, EPSS estima probabilidade conforme modelo e janela, KEV registra exploração conhecida no critério CISA.
+CVE identifies record, CWE describes cause class, CVS expresses technical gravity, EPSS estimates probability according to model and window, KEV records exploration known in the CISA criterion.
 
-## Pré-requisitos
+## Prerequisites
 
-Obtenha SBOM ou inventário, versão instalada, exposição, serviço, fontes de CVE, CVSS, EPSS, KEV e ações do fornecedor.
+Get SBOM or inventory, installed version, exposure, service, CVE sources, CVSS, EPSS, KEV and supplier actions.
 
-## Invariantes e fronteiras de confiança
+## Invariants and trust boundaries
 
-Aplique primeiro verificação de produto e versão, depois contexto e prioridade. Registre origem e timestamp de cada sinal.
+ Apply first product and version verification, then context and priority. Register source and timestamp of each signal.
 
-## Classes de falhas, evidências e falsos positivos
+## Failure classes, evidence, and false positives
 
-Versões backportadas, CPE amplo e conflitos entre CNA e enriquecimento confundem cobertura. EPSS varia no tempo e KEV não cobre todo evento no mundo.
+Backported versions, broad EPC and conflicts between ANC and enrichment confuse coverage. EPSS varies in time and KEV does not cover every event in the world.
 
-## Avaliação autorizada e interpretação das evidências
+## Authorized assessment and evidence interpretation
 
-Cruze dados sintéticos com inventário e confirme correção via release compatível e evidência local. Discuta risco de falso positivo e triagem de dado faltante.
+Cross-reference synthetic data with inventory and confirm correction via compatible release and local evidence. Discuss false positive risk and screening of missing data.
 
-## Mitigação, impacto contextual e reteste
+## Mitigation, contextual impact, and retesting
 
-Crie fila por prazo e contexto, registre exceção com responsável e prazo, e priorize cobertura de correção e mitigação de exposição. Avalie o impacto pelo ativo, pela autoridade efetiva e pela condição observável descrita na análise.
+ Create queue by deadline and context, register exception with responsible and deadline, and prioritize correction coverage and exposure mitigation. Evaluate the impact by the asset, the effective authority, and the observable condition described in the analysis.
 
-## Limitações e questões abertas
+## Limitations and open questions
 
-CVSS v3 e v4 usam métricas diferentes. Um prazo CISA tem aplicabilidade dependente do escopo administrativo.
+ CVS v3 and v4 use different metrics. A CISA deadline has administrative scope-dependent applicability.
 
-## Referências primárias
+## Primary references
 
-- [Referência principal](https://www.first.org/cvss/v4.0/specification-document)
-- [Referência complementar](https://www.first.org/epss/how-it-works.html)
-- [Referência complementar](https://www.cisa.gov/known-exploited-vulnerabilities-catalog)
+- [Primary reference](https://www.first.org/cvss/v4.0/specification-document)
+- [Additional reference](https://www.first.org/epss/how-it-works.html)
+- [Additional reference](https://www.cisa.gov/known-exploited-vulnerabilities-catalog)
 
-## Documento relacionado
+## Related article
 
-- Relatórios de risco residual, retestes e métricas de cobertura
+- Residual risk reports, retests and coverage metrics
 
-Origem no pacote CyberSec 2.0.2: `gestao-priorizacao-cve`. A fonte primária e versões aplicáveis constam no texto. SHA-256 do corpo de origem: `2d6b65378b967bba55750bcab58a99233b5e55d973873ea4ea61a09fccb00aa1`.
+Origin in CyberSec 2.0.2: `gestao-priorizacao-cve`. The primary source and applicable versions are in the text. SHA-256 of the original body: `2d6b65378b967bba55750bcab58a99233b5e55d973873ea4ea61a09fccb00aa1`.

@@ -1,6 +1,6 @@
 ---
 id: "fundamentos-engenharia-software"
-title: "Engenharia de software e contratos de mudança"
+title: "Software Engineering and Change Contracts"
 domain: "fundamentos"
 subdomain: "engenharia-software"
 source_id: "nist"
@@ -14,24 +14,24 @@ review_status: "editorial"
 related_ids: ["pesquisa-causa-raiz"]
 cwe_ids: []
 attack_ids: []
-language: "pt-BR"
-sha256: "62ff85808198e3e477d9fda134becdb044688882319e39d17937b112f5d4d0b1"
+language: "en"
+sha256: "bca84c41e07d6e102fbc7ee78de477f3d0d629276e8c49f9e381f5bbbd6a4339"
 ---
-# Engenharia de software e contratos de mudança
+# Software Engineering and Change Contracts
 
-## Modelo e invariantes
+## Model and invariant
 
-Requirements devem descrever propriedade verificável, caveats de ambiente e critério de aceite. Supply chain preserva relação entre demanda, revisão, build verificável e workload efetivamente publicado.
+ Requirements should describe verifiable property, environment caveats and accept criterion. Supply chain preserves relationship between demand, review, verifiable build and effectively published workload.
 
-## Fronteira de confiança e interpretação
+## Border of trust and interpretation
 
-Revisão de código, análise de dependência e teste validam camadas diferentes. Uma correção parcial pode tratar apenas um chamador. A evidência precisa recuperar build, casos e data de teste.
+ Code review, dependency analysis and test validate different layers. Partial correction can treat only one caller. Evidence needs to recover build, cases and test date.
 
-## Validação com evidência sintética
+## Validation with synthetic evidence
 
-Use diff de biblioteca sintética compartilhada por HTTP e worker. Verifique que a propriedade é exercida nos dois caminhos e que a versão do runtime corresponde à release. Registre entradas, versão do ambiente, resultados esperados, observados e limitações da amostra.
+Use synthetic library diff shared by HTTP and worker. Check that the property is exercised on both paths and that the runtime version corresponds to the release. Register entries, environment version, expected results, observed results and sample limitations.
 
-## Referências
+## References
 
-- [Fonte primária](https://csrc.nist.gov/pubs/sp/800/218/final)
-- [Aplicação à segurança](../pesquisa/causa-raiz.md)
+- [Primary source](https://csrc.nist.gov/pubs/sp/800/218/final)
+- [Application to safety](../pesquisa/causa-raiz.md)

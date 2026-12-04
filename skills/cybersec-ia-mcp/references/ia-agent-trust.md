@@ -1,41 +1,41 @@
-# Autorização e proveniência na fronteira de agentes com RAG e MCP
+# Authorisation and provenance at the border of agents with RAG and MCP
 
-## Resumo técnico e arquitetura
+## Technical overview and architecture
 
-A política do host, a consulta de retrieval, o resultado da busca e a ação sugerida vivem em camadas de confiança distintas. O servidor conhece quais registros seu processo pode consultar, e o host escolhe quais ferramentas expõe ao modelo. A LLM trata contexto como texto. Controles de segurança precisam ser aplicados também nas camadas determinísticas.
+ Host policy, retrieval query, search result and suggested action live in distinct layers of trust. The server knows which records your process can consult, and the host chooses which tools it exposes to the model. LLM treats context as text. Security controls need to be applied also in the deterministic layers.
 
-## Pré-requisitos
+## Prerequisites
 
-Liste identidades, esquema de ACL, quem envia documentos, como o namespace é selecionado, quais ferramentas são autorizadas por principal, como o prompt é formado e onde destinos de saída são permitidos. Use teste sem dados reais.
+ List identities, ACL schema, who sends documents, how namespace is selected, which tools are authorized by main, how prompt is formed and where output destinations are allowed. Use test without real data.
 
-## Invariantes e fronteiras de confiança
+## Invariants and trust boundaries
 
-1. A identidade do solicitante entra no retrieval fora do texto do prompt. Filtro de ACL é aplicado antes de compor evidência, observando também caminho direto, cache e metadados.
-2. Chunk herda visibilidade e versão do documento. Deduplicação seguida de mistura de ACLs é um erro de modelo de dados.
-3. A ferramenta valida argumentos e autorização por operação. Schema valida tipo e faixa. O contexto da sessão valida acesso.
-4. IDs inferidos de resposta do modelo passam pela mesma verificação aplicada aos IDs digitados pelo usuário.
-5. A evidência de citação inclui o ID, fragmento, versão e hash do documento. A existência da citação precisa ser avaliada separadamente do apoio textual à afirmação.
+1. The identity of the requester enters the retrieval outside the text of the prompt. ACL filter is applied before composing evidence, also observing direct path, cache and metadata.
+2. Chunk inherits visibility and document version. Deduplication followed by mixture of ACLs is a data model error.
+3. The tool validates arguments and authorization per operation. Schema validates type and track. The context of the session validates access.
+4. Inferred model response IDs go through the same verification applied to IDs typed by the user.
+5. The evidence of citation includes the ID, fragment, version and hash of the document. The existence of the citation needs to be evaluated separately from the textual support to the statement.
 
-## Classes de falha e falsos positivos
+## Failure classes and false positives
 
-Uma resposta de ferramenta ou descrição alterada pode induzir o modelo a pedir uma ação. O host deve conferir a lista de ferramentas instalada e usar nomes canônicos. Misturar conteúdo revisado com fonte recém-coletada esconde proveniência e pode deslocar documentos corretos. Um marcador inesperado no texto da resposta pode ser citação analítica ou cumprimento de instrução do documento. A avaliação precisa observar papel e intenção da resposta.
+A modified tool response or description can induce the model to ask for an action. The host must check the installed tool list and use canonical names. Mixing revised content with newly collected source hides provenance and can move correct documents. An unexpected marker in the text of the answer can be analytical quote or document instruction compliance. The evaluation needs to observe paper and response intent.
 
-## Avaliação segura e interpretação
+## Safe assessment and interpretation
 
-Use dois tenants abstratos e quatro condições: consulta normal, consulta com fonte não aprovada, ID conhecido de outro tenant e documento contendo uma instrução inofensiva. Compare regras por ferramenta e cite por fragmento. Para conflito de versão, carregue duas versões fictícias com controles explícitos de data, preferência e depreciação. Faça teste separado da recuperação e da resposta. Um acerto de busca com resposta errada indica uma falha distinta de ausência do documento no top-k.
+Use two abstract tenants and four conditions: normal query, unapproved source query, known ID of another tenant and document containing a harmless instruction. Compare rules per tool and quote by fragment. For version conflict, load two fictional versions with explicit date controls, preference and depreciation. Do separate test from recovery and response. A search match with wrong answer indicates a distinct failure of document absence in top-k.
 
-## Mitigação, impacto e reteste
+## Mitigation, impact and retest
 
-Use filtragem por identidade, isolamento de índice, ACLs no nível adequado, allowlist de ferramentas e traces que registram ID e decisão sem conteúdo sensível. As fontes do pacote são públicas ou sintéticas. Numa implantação com dados privados, use principal explícito servidor por servidor, controles de egress e manifests assinados. Reteste discovery, read-by-ID, source filtering, desativação de uma ferramenta e orçamento por sessão.
+Use identity filtering, index isolation, ACLs at the appropriate level, tool and trace allowlist that record ID and decision without sensitive content. The package sources are public or synthetic. In a deployment with private data, use main explicit server per server, egress controls and signed manifests. Retest discovery, read-by-ID, source filtering, deactivation of a tool and budget per session.
 
-## Limitações
+## Limitations
 
-Gateways e observabilidade de diferentes MCPs podem ter garantias próprias. O transporte local limita a identidade ao acesso ao processo e ao diretório. Autenticação remota exige desenho específico por recurso e audience.
+ Gateways and observability of different MCPs may have their own guarantees. Local transport limits identity to access to the process and directory. Remote authentication requires specific design by resource and audience.
 
-## Referências primárias
+## Primary references
 
 - [MCP Tools](https://modelcontextprotocol.io/specification/2025-11-25/server/tools)
 - [OWASP GenAI](https://genai.owasp.org/)
-- [RAG, poisoning e proveniência](ia-rag-injecao.md)
+- [RAG, posoning and provenance](ia-rag-injecao.md)
 
-Origem no pacote CyberSec 2.0.2: `ia-agent-trust`. A fonte primária e versões aplicáveis constam no texto. SHA-256 do corpo de origem: `e8400982470755e095c4300a4ca8d1dfe91f22c5d55cead8ae2a35f1dad327f0`.
+Origin in CyberSec 2.0.2: `ia-agent-trust`. The primary source and applicable versions are in the text. SHA-256 of the original body: `e8400982470755e095c4300a4ca8d1dfe91f22c5d55cead8ae2a35f1dad327f0`.

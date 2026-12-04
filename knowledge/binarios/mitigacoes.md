@@ -1,6 +1,6 @@
 ---
 id: "binarios-mitigacoes"
-title: "ASLR, DEP, CFI e evidência de mitigação em execução"
+title: "ASLR, DEP, CFI and evidence of ongoing mitigation"
 domain: "binarios"
 subdomain: "mitigacoes"
 source_id: "microsoft"
@@ -12,45 +12,45 @@ license: "Original project synthesis"
 content_type: "synthesis"
 review_status: "editorial"
 related_ids: ["binarios-formatos-abi"]
-cwe_ids: []
+cwe_ids: ["CWE-119"]
 attack_ids: []
-language: "pt-BR"
-sha256: "d99d207df5c83efb7d9f616ca01fb850f2b1c2f788321045b2da39c658698a11"
+language: "en"
+sha256: "b46846ca0aa148cc23b92576d3dd156bf4c81af8841afd1cf5ef1cbb750d7214"
 ---
-# ASLR, DEP, CFI e evidência de mitigação em execução
+# ASLR, DEP, CFI and evidence of ongoing mitigation
 
-## Resumo técnico e arquitetura
+## Technical overview and architecture
 
-ASLR randomiza posicionamento, DEP/NX limita execução de memória, CFI verifica destinos do controle indireto e shadow stack protege a integridade de retornos conforme plataforma.
+ASLR randomizes positioning, DEP/NX limits memory execution, CFI checks indirect control destinations and shadow stack protects the integrity of returns according to platform.
 
-## Pré-requisitos
+## Prerequisites
 
-Liste sistema, CPU, loader, bibliotecas, flags de compilação e política efetiva.
+ List system, CPU, loader, libraries, compile flags and effective policy.
 
-## Invariantes e fronteiras de confiança
+## Invariants and trust boundaries
 
-O benefício depende do conjunto efetivo no processo, bibliotecas e hardware. Mitigações de build, loader e SO têm responsabilidades distintas.
+The benefit depends on the effective set in the process, libraries and hardware. Build, loader and OS mitigations have distinct responsibilities.
 
-## Classes de falhas, evidências e falsos positivos
+## Failure classes, evidence, and false positives
 
-Metadado de build pode sinalizar intenção sem enforcement. Compatibilidade com plugins pode exigir tratamento separado.
+ Build metadata can signal intention without enforcement. Compatibility with plugins can require separate treatment.
 
-## Avaliação autorizada e interpretação das evidências
+## Authorized assessment and evidence interpretation
 
-Compare análise estática de executável benigno e estado de proteção de processos de teste. Confirme configuração em versões e arquiteturas suportadas.
+Compare benign executable static analysis and test process protection status. Confirm configuration on supported versions and architectures.
 
-## Mitigação, impacto contextual e reteste
+## Mitigation, contextual impact, and retesting
 
-Habilite proteções aplicáveis, retire bibliotecas antigas e use testes de regressão de compatibilidade e cobertura. Avalie o impacto pelo ativo, pela autoridade efetiva e pela condição observável descrita na análise.
+ Enable applicable protections, remove old libraries, and use compatibility and coverage regression tests. Evaluate the impact by the asset, effective authority, and observable condition described in the analysis.
 
-## Limitações e questões abertas
+## Limitations and open questions
 
-Telemetria parcial não mede cobertura de cada módulo. Mitigações reduzem risco residual sem corrigir falhas de memória.
+Partial telemetry does not measure coverage of each module. Mitigations reduce residual risk without correcting memory failure.
 
-## Referências primárias
+## Primary references
 
-- [Referência principal](https://learn.microsoft.com/en-us/defender-endpoint/exploit-protection-reference)
+- [Primary reference](https://learn.microsoft.com/en-us/defender-endpoint/exploit-protection-reference)
 
-## Documento relacionado
+## Related article
 
-- [ELF, PE, Mach-O e fronteiras de ABI](formatos-abi.md)
+- [ELF, PE, Mach-O and ABI borders](formatos-abi.md)

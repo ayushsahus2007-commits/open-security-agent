@@ -1,39 +1,39 @@
-# Isolamento em CI/CD e ciclo de vida de segredos
+# CI/CD isolation and life cycle of secrets
 
-## Resumo técnico e arquitetura
+## Technical overview and architecture
 
-CI executa contribuições sob identidade própria. O plano de release deve separar revisão, build e promoção. Tokens federados vinculam credenciais ao contexto.
+IC executes contributions under its own identity. The release plan should separate revision, build and promotion. Tokens federated link credentials to the context.
 
-## Pré-requisitos
+## Prerequisites
 
-Mapeie runners, permissões de workflow, eventos, segredo de ambiente, dependências transitivas e publicação.
+Mapeie runners, workflow permissions, events, environment secret, transitive dependencies and publication.
 
-## Invariantes e fronteiras de confiança
+## Invariants and trust boundaries
 
-Contribuição não revisada entra em ambiente sem segredos e com permissões mínimas. Promoção exige identidade, branch ou evento e condições coerentes.
+Unrevised contribution enters an environment without secrets and with minimum permissions. Promotion requires identity, branch or event and coherent conditions.
 
-## Classes de falhas, evidências e falsos positivos
+## Failure classes, evidence, and false positives
 
-Runner persistente pode carregar estado de outro job. Dependência de workflow por tag é mutável. Masking de log cobre padrões limitados.
+Persistent Runner can load status from another job. Workflow dependence by tag is changeable. Log masking covers limited patterns.
 
-## Avaliação autorizada e interpretação das evidências
+## Authorized assessment and evidence interpretation
 
-Revise workflows exportados e tokens hipotéticos. Compare permissões de PR, branch, release e jobs de dependência com matriz de confiança.
+Review exported workflows and hypothetical tokens. Compare PR permissions, branch, release and dependency jobs with trusted matrix.
 
-## Mitigação, impacto contextual e reteste
+## Mitigation, contextual impact, and retesting
 
-Use runners efêmeros, identidades curtas, dependências fixas e promoção protegida. Reteste revogação e rotação sem segredos reais. Avalie o impacto pelo ativo, pela autoridade efetiva e pela condição observável descrita na análise.
+Use ephemeral runners, short identities, fixed dependencies and protected promotion. Retest revocation and rotation without real secrets. Evaluate the impact by the asset, the effective authority and the observable condition described in the analysis.
 
-## Limitações e questões abertas
+## Limitations and open questions
 
-Runners próprios e hospedados têm limites distintos. Provenance depende da fronteira que controla execução e identidade.
+Runners themselves and hosted have different limits. Provence depends on the border that controls execution and identity.
 
-## Referências primárias
+## Primary references
 
-- [Referência principal](https://slsa.dev/spec/v1.2/requirements)
+- [Primary reference](https://slsa.dev/spec/v1.2/requirements)
 
-## Documento relacionado
+## Related article
 
-- [SBOM, provenance e promoção de artefatos](supply-chain-provenance-sbom.md)
+- [SBOM, provenance and promotion of artifacts](supply-chain-provenance-sbom.md)
 
-Origem no pacote CyberSec 2.0.2: `supply-chain-ci-segredos`. A fonte primária e versões aplicáveis constam no texto. SHA-256 do corpo de origem: `51b5a1c5cd72eb8131277120b3a835bcae510035755638ed5620680e4928ce4c`.
+Origin in CyberSec 2.0.2: `supply-chain-ci-segredos`. The primary source and applicable versions are in the text. SHA-256 of the original body: `51b5a1c5cd72eb8131277120b3a835bcae510035755638ed5620680e4928ce4c`.

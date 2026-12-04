@@ -1,6 +1,6 @@
 ---
 id: "sistemas-windows-token"
-title: "Windows, tokens de acesso e proteção de serviços"
+title: "Windows, service access and protection tokens"
 domain: "sistemas"
 subdomain: "windows-token"
 source_id: "microsoft"
@@ -12,45 +12,45 @@ license: "Original project synthesis"
 content_type: "synthesis"
 review_status: "editorial"
 related_ids: ["sistemas-linux-confinamento"]
-cwe_ids: []
+cwe_ids: ["CWE-269", "CWE-250"]
 attack_ids: []
-language: "pt-BR"
-sha256: "9bfb22fd8834dbf2cd03a3ba82e959fab47f6db4dbfd458fdac5e754086e1c56"
+language: "en"
+sha256: "70298db140aeeb6239815a11d4bbbcaa3fe22db59855c2493109986fb3530d19"
 ---
-# Windows, tokens de acesso e proteção de serviços
+# Windows, service access and protection tokens
 
-## Resumo técnico e arquitetura
+## Technical overview and architecture
 
-Processos operam com tokens que carregam SIDs e privilégios. ACLs governam recursos. Integrity levels e isolamento baseado em virtualização adicionam fronteiras onde suportados.
+Processes operate with tokens that carry SIDs and privileges. ACLs govern resources. Integrity levels and virtualization-based isolation add borders where supported.
 
-## Pré-requisitos
+## Prerequisites
 
-Colete versão do Windows, serviços, contas, tipos de logon, ACLs, configuração de VBS e eventos.
+ Collect Windows version, services, accounts, logon types, ACLs, VBS configuration and events.
 
-## Invariantes e fronteiras de confiança
+## Invariants and trust boundaries
 
-O caminho de execução de serviço e seus ativos precisam de ACL compatível com sua identidade. Auditoria deve distinguir alteração de configuração, login e criação de processo.
+The service execution path and its assets need ACL compatible with your identity. Audit must distinguish configuration change, login and process creation.
 
-## Classes de falhas, evidências e falsos positivos
+## Failure classes, evidence, and false positives
 
-Herança de ACL, serviços legados e política não aplicada podem criar permissões efetivas inesperadas. Atualizações legítimas também alteram serviços.
+Inheritance of ACL, legacy services and unapplied policy can create unexpected effective permissions. Legitimate updates also change services.
 
-## Avaliação autorizada e interpretação das evidências
+## Authorized assessment and evidence interpretation
 
-Revise snapshot exportado de serviço, assinatura e árvore de processos fictícia. Compare configuração desejada e obtida após reboot autorizado em VM.
+Review snapshot exported service, signature and fictitious process tree. Compare desired configuration and obtained after reboot authorized on VM.
 
-## Mitigação, impacto contextual e reteste
+## Mitigation, contextual impact, and retesting
 
-Use identidade dedicada, ACL restritiva, proteção aplicável por versão e audit policy alinhada. Reteste atualização assinada e negações esperadas de usuários comuns. Avalie o impacto pelo ativo, pela autoridade efetiva e pela condição observável descrita na análise.
+Use dedicated identity, restrictive ACL, applicable version protection and audit policy aligned. Retest signed update and expected denials of common users. Evaluate the impact by the asset, effective authority and observable condition described in the analysis.
 
-## Limitações e questões abertas
+## Limitations and open questions
 
-Estado de VBS depende de hardware, build e política. Correlacione eventos por host, boot e coleta.
+VBS state depends on hardware, build and policy. Correlate events by host, boot and collection.
 
-## Referências primárias
+## Primary references
 
-- [Referência principal](https://learn.microsoft.com/en-us/windows/win32/secauthz/access-tokens)
+- [Primary reference](https://learn.microsoft.com/en-us/windows/win32/secauthz/access-tokens)
 
-## Documento relacionado
+## Related article
 
-- [Linux, serviços e composição de isolamento](linux-confinamento.md)
+- [Linux, services and isolation composition](linux-confinamento.md)

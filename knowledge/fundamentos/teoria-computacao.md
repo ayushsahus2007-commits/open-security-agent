@@ -1,6 +1,6 @@
 ---
 id: "fundamentos-teoria-computacao"
-title: "Autômatos, protocolos e limites de análise"
+title: "Automata, protocols, and limits of analysis"
 domain: "fundamentos"
 subdomain: "teoria-computacao"
 source_id: "mit-mcs"
@@ -14,24 +14,24 @@ review_status: "editorial"
 related_ids: ["web-sessoes-origem"]
 cwe_ids: []
 attack_ids: []
-language: "pt-BR"
-sha256: "c7e47bc5c20d269c736f08b107d0dbdca8f9ccf5cb39b82b8674396359bc2e57"
+language: "en"
+sha256: "97b03fd43ac6f0f7c4a34f92a313df43fd2b1aaf6b5a1ebc3660f113900d0bd8"
 ---
-# Autômatos, protocolos e limites de análise
+# Automata, protocols, and limits of analysis
 
-## Modelo e invariantes
+## Model and invariant
 
-Um autômato finito descreve estados, alfabeto e transições de um protocolo de escopo limitado. Propriedades podem ser avaliadas por reachability nesse modelo. Estado ilimitado e entrada arbitrária tornam a análise geral diferente do caso finito.
+A finite automaton describes states, alphabet and transitions of a limited scope protocol. Properties can be evaluated by reachability in this model. Unlimited state and arbitrary entry make the general analysis different from the finite case.
 
-## Fronteira de confiança e interpretação
+## Border of trust and interpretation
 
-Se o log observa só alguns estados, conclusões sobre transições não observáveis precisam de hipótese. Uma implementação compilada pode divergir da especificação por parser ou recuperação de erro.
+ If the log observes only a few states, conclusions on non-observable transitions need hypothesis. A compiled implementation may differ from the parser specification or error recovery.
 
-## Validação com evidência sintética
+## Validation with synthetic evidence
 
-Represente sessão nova, válida, revogada e expirada. Verifique operações permitidas por estado com eventos benignos. Declare como replay e versões alteram o teste. Registre entradas, versão do ambiente, resultados esperados, observados e limitações da amostra.
+Represent new, valid, revoked and expired session. Check state-allowed operations with benign events. Declare how replay and versions change the test. Register entries, environment version, expected results, observed results, and sample limitations.
 
-## Referências
+## References
 
-- [Fonte primária](https://ocw.mit.edu/courses/6-042j-mathematics-for-computer-science-spring-2015/)
-- [Aplicação à segurança](../web/sessoes-origem.md)
+- [Primary source](https://ocw.mit.edu/courses/6-042j-mathematics-for-computer-science-spring-2015/)
+- [Application to safety](../web/sessoes-origem.md)

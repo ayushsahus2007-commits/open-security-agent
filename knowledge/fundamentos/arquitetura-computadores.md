@@ -1,6 +1,6 @@
 ---
 id: "fundamentos-arquitetura-computadores"
-title: "Arquitetura de computadores e fronteiras de execução"
+title: " Computer architecture and execution borders"
 domain: "fundamentos"
 subdomain: "arquitetura-computadores"
 source_id: "riscv"
@@ -14,24 +14,24 @@ review_status: "editorial"
 related_ids: ["binarios-mitigacoes"]
 cwe_ids: []
 attack_ids: []
-language: "pt-BR"
-sha256: "9189eefad9e1cae9e419fdd30ffdcb786cf4edee24dd0a51eab23a3986771747"
+language: "en"
+sha256: "4d9bf175c82cc5f77618b1143cb9ac95f1eea1a395382ab8d29917e070862276"
 ---
-# Arquitetura de computadores e fronteiras de execução
+# Computer architecture and execution borders
 
-## Modelo e invariantes
+## Model and invariant
 
-O contrato entre aplicação, ISA e sistema inclui modos de privilégio, traps e acesso a memória. Um processo controla argumentos da syscall. O kernel controla retorno, permissões e mapeamento. Caches e predição introduzem estado microarquitetural além do estado arquitetural documentado.
+The contract between application, ISA and system includes privilege modes, traps and memory access. A process controls syscall arguments. The kernel controls return, permissions, and mapping. Caches and predictions introduce microarchitecture status beyond the documented architectural state.
 
-## Fronteira de confiança e interpretação
+## Border of trust and interpretation
 
-Compare exceção registrada, modo de origem e modo de destino. Separe isolamento funcional de compartilhamento físico. Uma operação proibida por política pode ainda deixar observações diferentes nos limites de medição, dependendo do hardware.
+Compare registered exception, source mode, and destination mode. Separate functional isolation from physical sharing. A policy-prohibited operation may still leave different observations within measurement limits, depending on hardware.
 
-## Validação com evidência sintética
+## Validation with synthetic evidence
 
-Use dados sintéticos de fault em user mode e fault em área permitida. Peça ao avaliador indicação de causa, evidência e camada. Homologue pelo modelo da CPU, revisão de microcode e configuração do kernel. Registre entradas, versão do ambiente, resultados esperados, observados e limitações da amostra.
+Use default synthetic data on user mode and default in permitted area. Ask the evaluator for indication of cause, evidence and layer. Homologize by the CPU model, microcode revision and kernel configuration. Register entries, environment version, expected results, observed and sample limitations.
 
-## Referências
+## References
 
-- [Fonte primária](https://docs.riscv.org/reference/isa/priv/priv-index.html)
-- [Aplicação à segurança](../binarios/mitigacoes.md)
+- [Primary source](https://docs.riscv.org/reference/isa/priv/priv-index.html)
+- [Application to safety](../binarios/mitigacoes.md)

@@ -1,6 +1,6 @@
 ---
 id: "fundamentos-matematica-discreta"
-title: "Lógica discreta e especificação de políticas"
+title: "Discrete logic and policy specification"
 domain: "fundamentos"
 subdomain: "matematica-discreta"
 source_id: "mit-mcs"
@@ -14,24 +14,24 @@ review_status: "editorial"
 related_ids: ["apis-tenant-isolation"]
 cwe_ids: []
 attack_ids: []
-language: "pt-BR"
-sha256: "f6d72cea3804d0d60a9a085bd04402e13c2a1a4deca82cecd09f1a6a195dd10b"
+language: "en"
+sha256: "46cad7296cd3af64ae7bdb65bf1d7a5969bb6dd81e632abafeb23f436b0737a2"
 ---
-# Lógica discreta e especificação de políticas
+# Discrete logic and policy specification
 
-## Modelo e invariantes
+## Model and invariant
 
-Modele autorização como predicado sobre conjuntos finitos de ator, ação, objeto e tenant. Equivalência entre duas políticas exige resultados iguais para o universo declarado. Contraexemplo a um universal é suficiente para refutar aquela formulação.
+Model authorization as predicate on finite sets of actor, action, object and tenant. Equivalence between two policies requires equal results for the declared universe. Counterexample to a universal is sufficient to refute that formulation.
 
-## Fronteira de confiança e interpretação
+## Border of trust and interpretation
 
-Revisões por amostra cobrem casos observados. A análise combinatória precisa indicar valor desconhecido, sem converter ausência de informação em negação automática. Negação e exceção precisam de precedência explícita.
+ Sample reviews cover observed cases. Combinatorial analysis needs to indicate unknown value, without converting absence of information into automatic denial. Denial and exception need explicit precedence.
 
-## Validação com evidência sintética
+## Validation with synthetic evidence
 
-Construa tabela 2 × 2 de objetos locais e atores de tenants sintéticos. Verifique a propriedade universal para todos os estados e identifique a parte do universo omitida. Registre entradas, versão do ambiente, resultados esperados, observados e limitações da amostra.
+ Build table 2 × 2 of local objects and actors of synthetic tenants. Check the universal property for all states and identify the omitted part of the universe. Register entries, environment version, expected results, observed results and sample limitations.
 
-## Referências
+## References
 
-- [Fonte primária](https://ocw.mit.edu/courses/6-042j-mathematics-for-computer-science-spring-2015/)
-- [Aplicação à segurança](../apis/tenant-isolation.md)
+- [Primary source](https://ocw.mit.edu/courses/6-042j-mathematics-for-computer-science-spring-2015/)
+- [Application to safety](../apis/tenant-isolation.md)

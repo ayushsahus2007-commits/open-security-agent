@@ -1,6 +1,6 @@
 ---
 id: "pesquisa-diagnosticos"
-title: "Sanitizers, avisos estáticos e triagem de regressões"
+title: "Sanitizers, static warnings and triage of regressions"
 domain: "pesquisa"
 subdomain: "diagnosticos"
 source_id: "linux"
@@ -14,43 +14,43 @@ review_status: "editorial"
 related_ids: ["pesquisa-causa-raiz"]
 cwe_ids: []
 attack_ids: []
-language: "pt-BR"
-sha256: "3cf6cd8e3b5d89faab3f8b2d0714ff5bc352c6e56868d5196215a32435092513"
+language: "en"
+sha256: "5f5e3111ea1f0a2c15acd3615c097bbd3191efdb3832d0acc253a807c53f9c37"
 ---
-# Sanitizers, avisos estáticos e triagem de regressões
+# Sanitizers, static warnings and triage of regressions
 
-## Resumo técnico e arquitetura
+## Technical overview and architecture
 
-Instrumentação observa classes específicas de comportamento. Triagem cruza stack, módulo, linha, propriedade e estado do objeto.
+ Instrumentation observes specific classes of behavior. Screening crosses stack, module, line, property and state of the object.
 
-## Pré-requisitos
+## Prerequisites
 
-Anote toolchain, revisão, configuração de instrumentação, build ID e data dos diagnósticos já disponíveis.
+ Write down toolchain, review, instrumentation configuration, build ID and date of the diagnoses already available.
 
-## Invariantes e fronteiras de confiança
+## Invariants and trust boundaries
 
-Todo diagnóstico precisa estar associado a binário e símbolos correspondentes. Deduplicação deve preservar causas distintas com sintoma semelhante.
+ Every diagnosis needs to be associated with binary and corresponding symbols. Deduplication should preserve distinct causes with a similar symptom.
 
-## Classes de falhas, evidências e falsos positivos
+## Failure classes, evidence, and false positives
 
-Stack após corrupção pode apontar para o efeito. Build instrumentado muda timing. Avisos estáticos podem explorar caminhos inalcançáveis segundo o contrato.
+ Stack after corruption can point to the effect. Instrumented build changes timing. Static warnings can explore unreachable paths according to the contract.
 
-## Avaliação autorizada e interpretação das evidências
+## Authorized assessment and evidence interpretation
 
-Compare diagnósticos fabricados e traces de testes regulares com símbolos correspondentes. Use tipos, ownership e revisão como evidência concorrente.
+Compare manufactured diagnostics and regular test traces with matching symbols. Use types, ownership and review as concurrent evidence.
 
-## Mitigação, impacto contextual e reteste
+## Mitigation, contextual impact, and retesting
 
-Corrija ownership, limites ou sincronização na origem, fortaleça interfaces e reexecute suíte de regressão com e sem instrumentação. Avalie o impacto pelo ativo, pela autoridade efetiva e pela condição observável descrita na análise.
+ Fix ownership, boundaries or synchronization at source, strengthen interfaces and reexecute regression suite with and without instrumentation. Evaluate the impact by the asset, effective authority, and observable condition described in the analysis.
 
-## Limitações e questões abertas
+## Limitations and open questions
 
-Cada sanitizer cobre classes restritas. Observações temporais variam por carga. Métricas de cobertura exigem configuração disponível.
+ Each sanitizer covers restricted classes. Temporal observations vary by load. Coverage metrics require available configuration.
 
-## Referências primárias
+## Primary references
 
-- [Referência principal](https://docs.kernel.org/dev-tools/kasan.html)
+- [Primary reference](https://docs.kernel.org/dev-tools/kasan.html)
 
-## Documento relacionado
+## Related article
 
-- [Revisão de código e análise de causa raiz para correção](causa-raiz.md)
+- [Code review and root-cause analysis for remediation](causa-raiz.md)

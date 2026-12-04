@@ -1,6 +1,6 @@
 ---
 id: "mobile-ios"
-title: "iOS, entitlements, Keychain e transporte"
+title: "iOS, Entitlements, Keychain and Transport"
 domain: "mobile"
 subdomain: "ios"
 source_id: "apple"
@@ -12,45 +12,45 @@ license: "Original project synthesis"
 content_type: "synthesis"
 review_status: "editorial"
 related_ids: ["mobile-android"]
-cwe_ids: []
+cwe_ids: ["CWE-922"]
 attack_ids: []
-language: "pt-BR"
-sha256: "a9381614a53b485333d6caff0a873258a471f4bf05ce679aa7f95f151cd8a702"
+language: "en"
+sha256: "86ea2f704a6636f1ea33b1fc47e5bdaabcf67275314c1da5d33d990e261a761e"
 ---
-# iOS, entitlements, Keychain e transporte
+# iOS, Entitlements, Keychain and Transport
 
-## Resumo técnico e arquitetura
+## Technical overview and architecture
 
-Assinatura, sandbox e entitlements delimitam capacidades. Data Protection e Keychain dependem da classe de acessibilidade e do estado do dispositivo. Extensões cruzam fronteiras de dados.
+ Signature, sandbox and entitlements delimit capabilities. Data Protection and Keychain depend on the accessibility class and device status. Extensions cross data borders.
 
-## Pré-requisitos
+## Prerequisites
 
-Obtenha entitlements do binário assinado, App Groups, Keychain access groups, ATS, extensões e política de backup.
+Get signed binary entries, App Groups, Keychain access groups, ATS, extensions, and backup policy.
 
-## Invariantes e fronteiras de confiança
+## Invariants and trust boundaries
 
-Acesso a itens precisa respeitar disponibilidade em lock/unlock, sincronização e identidade do grupo. ATS exceptions precisam de escopo explícito.
+Access to items needs to respect lock/unlock availability, synchronization and group identity. ATS exceptions need explicit scope.
 
-## Classes de falhas, evidências e falsos positivos
+## Failure classes, evidence, and false positives
 
-Entitlements de distribuição diferem do projeto. Migração, iCloud e reinscrição podem alterar disponibilidade. Ausência de erro TLS no simulador tem alcance limitado.
+ Distribution Entitlements differ from the project. Migration, iCloud and re-entry may change availability. Absence of TLS error in the simulator has limited scope.
 
-## Avaliação autorizada e interpretação das evidências
+## Authorized assessment and evidence interpretation
 
-Compare assinatura e entitlements release com os esperados. Use itens fictícios e teste acesso bloqueado/desbloqueado, restore e extensão.
+Compare signature and entries release with expected ones. Use fictitious items and locked/unlocked access test, restor and extension.
 
-## Mitigação, impacto contextual e reteste
+## Mitigation, contextual impact, and retesting
 
-Reduza grupos compartilhados, use classes adequadas, restrinja ATS exceptions e reteste atualização e troca de identidade. Avalie o impacto pelo ativo, pela autoridade efetiva e pela condição observável descrita na análise.
+ Reduce shared groups, use appropriate classes, restrict ATS exceptions and retest update and identity exchange. Evaluate the impact by the asset, effective authority and observable condition described in the analysis.
 
-## Limitações e questões abertas
+## Limitations and open questions
 
-Alguns comportamentos exigem hardware real. Disponibilidade e persistência variam com a classe selecionada.
+ Some behaviors require real hardware. Availability and persistence vary with the selected class.
 
-## Referências primárias
+## Primary references
 
-- [Referência principal](https://support.apple.com/guide/security/welcome/web)
+- [Primary reference](https://support.apple.com/guide/security/welcome/web)
 
-## Documento relacionado
+## Related article
 
-- [Android, IPC, sandbox e armazenamento](android.md)
+- [Android, IPC, sandbox and storage](android.md)

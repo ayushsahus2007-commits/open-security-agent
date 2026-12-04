@@ -1,6 +1,6 @@
 ---
 id: "cloud-iam-multicloud"
-title: "IAM efetivo em AWS, Azure e GCP"
+title: " Effective IAM in AWS, Azure, and GCP"
 domain: "cloud"
 subdomain: "iam-multicloud"
 source_id: "aws"
@@ -12,47 +12,47 @@ license: "Original project synthesis"
 content_type: "synthesis"
 review_status: "editorial"
 related_ids: ["cloud-chaves-dados"]
-cwe_ids: []
+cwe_ids: ["CWE-269", "CWE-732"]
 attack_ids: []
-language: "pt-BR"
-sha256: "a177b84c4878bde0f268ce40a0baf06986bf7f00fef5e211ed8cb2038aca93de"
+language: "en"
+sha256: "f32f8426d21ad00927206a3e981d828ac0354f47cef4db3588c18712e7d83c48"
 ---
-# IAM efetivo em AWS, Azure e GCP
+# Effective IAM in AWS, Azure, and GCP
 
-## Resumo técnico e arquitetura
+## Technical overview and architecture
 
-AWS combina políticas e limites conforme principal e sessão. Azure RBAC avalia atribuição no escopo e condições. GCP combina hierarquia, allow, deny e condições aplicáveis.
+AWS combines policies and limits according to main and session. Azure RBAC evaluates assignment in scope and conditions. GCP combines hierarchy, allow, deny and applicable conditions.
 
-## Pré-requisitos
+## Prerequisites
 
-Exporte políticas de identidade, recurso, organização, sessão, federação, escopo e logs. Separe contas, projetos, subscriptions e organizações.
+ Export identity, resource, organization, session, federation, scope and logs policies. Separate accounts, projects, subscriptions and organizations.
 
-## Invariantes e fronteiras de confiança
+## Invariants and trust boundaries
 
-A decisão tem principal, ação, recurso, condição e contexto. Caminhos de impersonation e workload identity precisam de sujeito e audiência explícitos.
+The decision has main, action, appeal, condition and context. Paths of impersonation and workload identity need explicit subject and audience.
 
-## Classes de falhas, evidências e falsos positivos
+## Failure classes, evidence, and false positives
 
-Role ampla ou associação em escopo pai expande alcance. Simulador pode divergir da execução por contexto, políticas indisponíveis ou evolução da propagação.
+Roll wide or parent scope association expands reach. Simulator may diverge from execution by context, unavailable policies, or propagation evolution.
 
-## Avaliação autorizada e interpretação das evidências
+## Authorized assessment and evidence interpretation
 
-Faça avaliação de snapshots offline e pareie com logs de decisões simuladas. Contraste principal humano, workload e recurso cross-account em fixtures.
+Do offline snapshot evaluation and stop with simulated decision logs. Human main contrast, workload and cross-account resource in fixtures.
 
-## Mitigação, impacto contextual e reteste
+## Mitigation, contextual impact, and retesting
 
-Reduza grants, use identidade federada de curta duração, separe controle e dados e monitore alterações. Reteste allow e deny em cada fronteira. Avalie o impacto pelo ativo, pela autoridade efetiva e pela condição observável descrita na análise.
+ Reduce larges, use short-lived federated identity, separate control and data and monitor changes. Retest allow and deny at each border. Evaluate the impact by the asset, effective authority and observable condition described in the analysis.
 
-## Limitações e questões abertas
+## Limitations and open questions
 
-Modelos dos provedores diferem e requerem referência vigente. Uma política de organização limita eficácia de grants conforme serviço e configuração.
+ Provider models differ and require current reference. An organization policy limits grants effectiveness according to service and configuration.
 
-## Referências primárias
+## Primary references
 
-- [Referência principal](https://docs.aws.amazon.com/IAM/latest/UserGuide/reference_policies_evaluation-logic.html)
-- [Referência complementar](https://learn.microsoft.com/en-us/azure/role-based-access-control/overview)
-- [Referência complementar](https://docs.aws.amazon.com/kms/latest/developerguide/overview.html)
+- [Primary reference](https://docs.aws.amazon.com/IAM/latest/UserGuide/reference_policies_evaluation-logic.html)
+- [Additional reference](https://learn.microsoft.com/en-us/azure/role-based-access-control/overview)
+- [Additional reference](https://docs.aws.amazon.com/kms/latest/developerguide/overview.html)
 
-## Documento relacionado
+## Related article
 
-- [Armazenamento, KMS, rede privada e tenant em nuvem](chaves-dados.md)
+- [Storage, KMS, private network and cloud tenant](chaves-dados.md)

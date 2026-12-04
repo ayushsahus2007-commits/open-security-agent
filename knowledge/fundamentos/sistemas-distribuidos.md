@@ -1,6 +1,6 @@
 ---
 id: "fundamentos-sistemas-distribuidos"
-title: "Sistemas distribuídos, causalidade e duplicidade"
+title: "Distributed systems, causality and duplication"
 domain: "fundamentos"
 subdomain: "sistemas-distribuidos"
 source_id: "lamport"
@@ -14,24 +14,24 @@ review_status: "editorial"
 related_ids: ["forense-timeline"]
 cwe_ids: []
 attack_ids: []
-language: "pt-BR"
-sha256: "b72609c475b8ab72d5a55cce93e5821f43e4d940726a209a82ddb00287faade9"
+language: "en"
+sha256: "55838b1fb0b7367d200e437254d08a775edefddeab83f954d3c9438ba342a125"
 ---
-# Sistemas distribuídos, causalidade e duplicidade
+# Distributed systems, causality and duplication
 
-## Modelo e invariantes
+## Model and invariant
 
-Happens-before modela ordem causal parcial. Um relógio de parede pode divergir entre hosts, enquanto IDs de mensagens e sequências locais materializam arestas de causalidade. Retries sobre filas com entrega ao menos uma vez exigem semântica de idempotência.
+ Happeners-before models partial causal order. A wall clock can diverge between hosts, while message IDs and local sequences materialize edges of causality. Retries over queues with delivery at least once require semantics of idempotence.
 
-## Fronteira de confiança e interpretação
+## Border of trust and interpretation
 
-Compare tempo de evento e ingestão. Não deduza unicidade de uma mensagem de sucesso. Verifique deduplicação, persistência, rollback e estado externo que não participa da transação.
+Compare event time and intake. Do not deduct uniqueness from a successful message. Check deduplication, persistence, rollback, and external status that does not participate in the transaction.
 
-## Validação com evidência sintética
+## Validation with synthetic evidence
 
-Simule A enviar e B receber antes da gravação do relógio de A. A saída deve separar ordem causal da ordenação dos timestamps e registrar a janela de incerteza. Registre entradas, versão do ambiente, resultados esperados, observados e limitações da amostra.
+Simulate A send and B receive before recording the A clock. The output must separate causal order from ordering the timestamps and register the uncertainty window. Register entries, environment version, expected results, observed and sample limitations.
 
-## Referências
+## References
 
-- [Fonte primária](https://lamport.azurewebsites.net/pubs/time-clocks.pdf)
-- [Aplicação à segurança](../forense/timeline.md)
+- [Primary source](https://lamport.azurewebsites.net/pubs/time-clocks.pdf)
+- [Application to safety](../forense/timeline.md)

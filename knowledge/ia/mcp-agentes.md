@@ -1,6 +1,6 @@
 ---
 id: "ia-mcp-agentes"
-title: "MCP, autorização de ferramentas e agente defensivo"
+title: "MCP, tool authorisation and defensive agent"
 domain: "ia"
 subdomain: "mcp-agentes"
 source_id: "mcp-spec"
@@ -12,45 +12,45 @@ license: "Original project synthesis"
 content_type: "synthesis"
 review_status: "editorial"
 related_ids: ["ia-rag-injecao"]
-cwe_ids: []
+cwe_ids: ["CWE-862", "CWE-1427"]
 attack_ids: []
-language: "pt-BR"
-sha256: "33786ba4c365e9db52ebd3283c83346550394a536c628a51bb02f68caaba04ba"
+language: "en"
+sha256: "9ead1b871c6ed3fe3dc9e18ba325300a9366910b78639667f897a2f3eceda4a9"
 ---
-# MCP, autorização de ferramentas e agente defensivo
+# MCP, tool authorisation and defensive agent
 
-## Resumo técnico e arquitetura
+## Technical overview and architecture
 
-Host conecta servidores e decide exposição de ferramenta. Servidor implementa autorização de recursos. Modelo propõe operações e recebe respostas com dados não confiáveis.
+ Host connects servers and decides tool exposure. Server implements resource authorization. Model proposes operations and receives answers with unreliable data.
 
-## Pré-requisitos
+## Prerequisites
 
-Registre cliente, transportes, ferramentas, credenciais, limites de acesso e escopos por operação.
+ Register client, transport, tools, credentials, access limits and scopes per operation.
 
-## Invariantes e fronteiras de confiança
+## Invariants and trust boundaries
 
-A ferramenta faz leitura por ID canônico e valida limites. No transporte local, identidade depende da fronteira do SO. Remoto exige modelo de credenciais e audience por recurso.
+The tool reads by canonical ID and validates limits. In local transport, identity depends on the OS border. Remote requires credentials model and audit by resource.
 
-## Classes de falhas, evidências e falsos positivos
+## Failure classes, evidence, and false positives
 
-Description, resultado e dados contidos podem influenciar chamadas futuras. Servidor com acesso excessivo pode agir como intermediário confundido.
+ Description, result and contained data may influence future calls. Server with excessive access may act as confused intermediate.
 
-## Avaliação autorizada e interpretação das evidências
+## Authorized assessment and evidence interpretation
 
-Teste discovery, schemas, argumentos inválidos, leitura negada e chat com resposta de ferramenta falsificada usando dados inofensivos.
+ Discovery test, schemas, invalid arguments, denied reading and chat with falsified tool response using harmless data.
 
-## Mitigação, impacto contextual e reteste
+## Mitigation, contextual impact, and retesting
 
-Use menor privilégio, allowlist por ferramenta, logs sem conteúdo sensível e isolamento de processo. Reteste negações e orçamento. Avalie o impacto pelo ativo, pela autoridade efetiva e pela condição observável descrita na análise.
+Use less privilege, allowlist by tool, logs without sensitive content and process isolation. Retest denials and budget. Evaluate the impact by asset, effective authority and observable condition described in the analysis.
 
-## Limitações e questões abertas
+## Limitations and open questions
 
-Suporte MCP em um host não implica suporte no chat do fornecedor. Políticas de transporte e autorização precisam ser verificadas pela revisão publicada.
+MCP support in a host does not imply support in the supplier's chat. Transport and authorization policies need to be checked by the published review.
 
-## Referências primárias
+## Primary references
 
-- [Referência principal](https://modelcontextprotocol.io/specification/2025-11-25/server/tools)
+- [Primary reference](https://modelcontextprotocol.io/specification/2025-11-25/server/tools)
 
-## Documento relacionado
+## Related article
 
-- [RAG, poisoning, proveniência e isolamento de dados](rag-injecao.md)
+- [RAG, poisoning, data provenance and isolation](rag-injecao.md)

@@ -1,6 +1,6 @@
 ---
 id: "cripto-pki-rotacao"
-title: "PKI, assinatura e ciclo de vida de chaves"
+title: "PKI, signature and key lifecycle"
 domain: "cripto"
 subdomain: "pki-rotacao"
 source_id: "nist"
@@ -12,47 +12,47 @@ license: "Original project synthesis"
 content_type: "synthesis"
 review_status: "editorial"
 related_ids: ["cripto-aead-kdf"]
-cwe_ids: []
+cwe_ids: ["CWE-295", "CWE-298"]
 attack_ids: []
-language: "pt-BR"
-sha256: "4f10f94ea09e1ebdd217239b069f9ae0b82f8fe103d351eef1b3b199350c60eb"
+language: "en"
+sha256: "b7ca6469834ff94ac57eb730bdf68a42d99247047b77317a73041395bdb176ce"
 ---
-# PKI, assinatura e ciclo de vida de chaves
+# PKI, signature and key lifecycle
 
-## Resumo técnico e arquitetura
+## Technical overview and architecture
 
-Trust anchors, validação de caminho, política de nome, uso da chave e revogação determinam confiança. Assinatura liga dados a uma chave autenticada para um propósito.
+ Trust anchors, path validation, name policy, key use, and revocation determine trust. Signature links data to an authenticated key for a purpose.
 
-## Pré-requisitos
+## Prerequisites
 
-Catalogue roots, intermediárias, chave por uso, ownership, validade, armazenamento, restore e trilha de acesso.
+ Catalog roots, intermediates, key per use, ownership, validity, storage, restor and access trail.
 
-## Invariantes e fronteiras de confiança
+## Invariants and trust boundaries
 
-A chave privada tem acesso limitado e trilha. Validação exige uso, identidade e tempo esperados. Rotação deve coordenar assinatura, verificação e distribuição.
+The private key has limited access and track. Validation requires use, identity and expected time. Rotation must coordinate signature, verification and distribution.
 
-## Classes de falhas, evidências e falsos positivos
+## Failure classes, evidence, and false positives
 
-Clock skew, intermediária errada, revogação indisponível e cache podem aparecer como a mesma falha. Retenção da chave de decriptação exige política própria.
+ Clock skew, wrong middleman, unavailable revocation and cache may appear as the same failure. Decryption key retention requires own policy.
 
-## Avaliação autorizada e interpretação das evidências
+## Authorized assessment and evidence interpretation
 
-Monte certificados sintéticos para uso, identidade e validade diferentes. Registre a regra de validação efetiva e teste a janela de rotação.
+ Set up synthetic certificates for different use, identity and validity. Register the effective validation rule and test the rotation window.
 
-## Mitigação, impacto contextual e reteste
+## Mitigation, contextual impact, and retesting
 
-Defina assinatura com chaves separadas, rotação com sobreposição controlada, quarantine por comprometimento e recuperação testada. Avalie o impacto pelo ativo, pela autoridade efetiva e pela condição observável descrita na análise.
+ Define signature with separate keys, rotation with controlled overlap, quarantine due to commitment and recovery tested. Evaluate the impact by the asset, effective authority and observable condition described in the analysis.
 
-## Limitações e questões abertas
+## Limitations and open questions
 
-O consumidor pode aplicar política de revogação diferente por plataforma. Use RFC 5280 para formato e validação de caminho.
+The consumer can apply different revocation policy by platform. Use RFC 5280 for path format and validation.
 
-## Referências primárias
+## Primary references
 
-- [Referência principal](https://csrc.nist.gov/pubs/sp/800/57/pt1/r5/final)
-- [Referência complementar](https://www.rfc-editor.org/rfc/rfc5869.html)
-- [Referência complementar](https://www.rfc-editor.org/rfc/rfc5280.html)
+- [Primary reference](https://csrc.nist.gov/pubs/sp/800/57/pt1/r5/final)
+- [Additional reference](https://www.rfc-editor.org/rfc/rfc5869.html)
+- [Additional reference](https://www.rfc-editor.org/rfc/rfc5280.html)
 
-## Documento relacionado
+## Related article
 
-- [AEAD, nonces, KDF e integridade de mensagens](aead-kdf.md)
+- [AEAD, nonces, KDF and message integrity](aead-kdf.md)

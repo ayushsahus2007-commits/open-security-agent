@@ -1,6 +1,6 @@
 ---
 id: "forense-timeline"
-title: "Cronologia de disco, memória e registros"
+title: "Timelines from disk, memory, and logs"
 domain: "forense"
 subdomain: "timeline"
 source_id: "nist"
@@ -14,43 +14,43 @@ review_status: "editorial"
 related_ids: ["forense-custodia"]
 cwe_ids: []
 attack_ids: []
-language: "pt-BR"
-sha256: "e4133b25cdc04647390fed15a29d70f82d705b1028e6ac5fa0ff1ab665a9cdf0"
+language: "en"
+sha256: "b839fe2fb19dda31eeb27efa5958acb20303e54c2dc658c338a18a1ee75be6e3"
 ---
-# Cronologia de disco, memória e registros
+# Timelines from disk, memory, and logs
 
-## Resumo técnico e arquitetura
+## Technical overview and architecture
 
-A linha do tempo integra tempos de criação, escrita, evento e ingestão, amarrados a contexto. Memória revela estado no instante de aquisição.
+The timeline integrates times of creation, writing, event and ingestion, tied to context. Memory reveals state at the moment of acquisition.
 
-## Pré-requisitos
+## Prerequisites
 
-Identifique fontes, formatos, unidade, clock offset, boot IDs e coleta de memória ou disco de prova.
+ Identify fonts, formats, drive, clock offset, boot IDs, and memory collection or proof disk.
 
-## Invariantes e fronteiras de confiança
+## Invariants and trust boundaries
 
-Registre timestamp bruto e normalizado, offset e confiança. Relações de ordem só são fortes com consistência temporal ou causalidade explícita.
+ Register raw and normalized timestamp, offset and trust. Order relationships are only strong with temporal consistency or explicit causality.
 
-## Classes de falhas, evidências e falsos positivos
+## Failure classes, evidence, and false positives
 
-TZ local, skew, replay e latência de ingestão podem produzir ordens equivocadas. PID pode ser reutilizado após encerramento.
+Local TZ, skew, replay and ingestive latency can produce wrong orders. PID can be reused after closure.
 
-## Avaliação autorizada e interpretação das evidências
+## Authorized assessment and evidence interpretation
 
-Compare eventos fictícios por host, boot, PID, sequência e timeout. Use intervalos de incerteza quando relógios não forem comparáveis.
+Compare fictitious events by host, boot, PID, sequence and timeout. Use uncertainty intervals when clocks are not comparable.
 
-## Mitigação, impacto contextual e reteste
+## Mitigation, contextual impact, and retesting
 
-Sincronize relógios, preserve séries e enriqueça com IDs estáveis. Reteste observabilidade com atraso conhecido e origem controlada. Avalie o impacto pelo ativo, pela autoridade efetiva e pela condição observável descrita na análise.
+Synchronize clocks, preserve series and enrich with stable IDs. Retest observability with known delay and controlled origin. Evaluate the impact by the asset, effective authority and observable condition described in the analysis.
 
-## Limitações e questões abertas
+## Limitations and open questions
 
-A ausência de artefato pode resultar de coleta parcial. Trate conclusões negativas como condicionais à cobertura.
+The absence of artifact may result from partial collection. Treat negative conclusions as conditional to coverage.
 
-## Referências primárias
+## Primary references
 
-- [Referência principal](https://csrc.nist.gov/pubs/sp/800/86/final)
+- [Primary reference](https://csrc.nist.gov/pubs/sp/800/86/final)
 
-## Documento relacionado
+## Related article
 
-- [Cadeia de custódia, integridade e derivados forenses](custodia.md)
+- [Chain of custody, integrity and forensic derivatives](custodia.md)

@@ -1,39 +1,39 @@
-# Reconstrução de uma decisão de IAM em nuvem
+# Reconstructing a cloud IAM decision
 
-## Resumo técnico e arquitetura
+## Technical overview and architecture
 
-Modele uma decisão como `principal, sessão, verbo, recurso, condições, instante`. O mesmo ARN ou e-mail exibido num log pode ser uma identidade estável, uma sessão temporária ou uma identidade interposta. O plano de controle e o plano de dados podem consultar autoridades diferentes. Uma decisão explicável preserva a cadeia até o recurso, o KMS e a fronteira de rede quando pertinentes.
+Model a decision like `principal, session, action, resource, conditions, time`. The same ARN or email displayed on a log can be a stable identity, a temporary session or an interposed identity. The control plane and data plane can consult different authorities. An explicit decision preserves the chain until the resource, KMS and network border when relevant.
 
-## Pré-requisitos
+## Prerequisites
 
-Reúna configuração desejada, configuração efetiva no horário do evento, políticas de organização e recurso, logs, escopo de serviço e identidades delegadas. Capture origem e timestamp de cada exportação. Aplique redaction sobre identificadores reais antes de passar material para um LLM.
+ Gather desired configuration, effective configuration at event time, organization and resource policies, logs, service scope and delegated identities. Capture origin and timestamp of each export. Apply redaction on real identifiers before passing material to an LLM.
 
-## Invariantes e fronteiras
+## Invariants and borders
 
-1. Determine o principal efetivo e o caminho de delegação que resulta nele.
-2. Avalie restrições organizacionais, identidade, sessão, recurso e condições conforme o provedor e serviço.
-3. Agrupe documentos por conta, organização e classificação de recurso. Avalie KMS e recursos associados como decisões adicionais.
-4. Registre qual conjunto de políticas está faltando e o impacto que isso tem na conclusão.
+1. Determine the main effective and delegation path that results in it.
+2. Evaluate organizational restrictions, identity, session, resource and conditions according to provider and service.
+3. Group documents on behalf, organization and resource classification. Evaluate KMS and associated resources as additional decisions.
+4. Register which set of policies is missing and the impact that this has on the conclusion.
 
-Em AWS, um explicit deny aplicável prevalece. A semântica de políticas de recurso depende de qual principal a declaração concede, inclusive se concede a uma sessão. AWS policy simulator e decisão real não têm cobertura idêntica. No Azure, verifique escopo, herança, deny assignments e a distinção entre actions e dataActions. No GCP, separe allow, deny, condicionais e políticas de acesso relevantes para o tipo de recurso.
+In AWS, an explicit deny applicable prevails. The semantics of resource policies depends on which main statement grants, even if granted to a session. AWS policy simulator and real decision do not have identical coverage. In Azure, check scope, inheritance, deny claims and distinction between actions and dataActions. In GCP, separate allow, deny, conditional and access policies relevant to the type of resource.
 
-## Evidência, avaliação segura e falsos positivos
+## Evidence, safe assessment and false positives
 
-Use uma tabela sintética com grant de leitura, limite por sessão, policy de recurso, key policy e evento do plano de dados. Registre os quatro cenários: autorizado com trilha; bloqueado explicitamente; bloqueado por condição; indeterminado por regra ausente. Compare o resultado com logs sintéticos e um snapshot exportado pelo dono. Um erro 403 pode resultar de policy, token expirado, contexto inadequado ou camada de rede do serviço. Um acesso bem-sucedido em console pode usar outra identidade ou endpoint. Nenhum desses sinais, isolado, fecha a causa raiz.
+Use a synthetic table with read grant, session limit, resource policy, key policy and data plan event. Register the four scenarios: authorized with track; explicitly blocked; blocked by condition; undetermined by missing rule. Compare the result with synthetic logs and a snapshot exported by the owner. A 403 error may result from expired policy, token, inadequate context or network layer of the service. A successful console access can use another identity or endpoint. None of these signals, isolated, closes the root cause.
 
-## Mitigação e reteste
+## Mitigation and retest
 
-Remova concessões desnecessárias de âmbito amplo e mantenha identidades dedicadas. Restrinja delegação por claims verificáveis e escopo do recurso. Registre e faça rollback controlado de mudanças de política, com evidência coletada antes e após propagação. Reteste a operação válida, outro recurso, principal revogado, fronteira de rede e acesso após rotação. Para cada linha, registre o serviço, versão de configuração, instante, decisão e referência ao log.
+ Remove unnecessary concessions of broad scope and maintain dedicated identities. Restrict delegation by verifiable claims and resource scope. Register and rollback controlled policy changes, with evidence collected before and after propagation. Retest valid operation, other feature, main revoked, network border and access after rotation. For each line, register service, configuration version, moment, decision and log reference.
 
-## Limitações
+## Limitations
 
-Políticas e ferramentas de análise cobrem serviços específicos. Logs incompletos podem apoiar constatação de ausência de telemetria, com autorização efetiva ainda indeterminada.
+ Policy and analysis tools cover specific services. Incomplete logs can support verification of absence of telemetry, with effective authorization still undetermined.
 
-## Referências primárias
+## Primary references
 
 - [AWS IAM Policy Evaluation](https://docs.aws.amazon.com/IAM/latest/UserGuide/reference_policies_evaluation-logic.html)
 - [Azure RBAC](https://learn.microsoft.com/en-us/azure/role-based-access-control/overview)
 - [Google IAM overview](https://cloud.google.com/iam/docs/overview)
-- Visão de IAM multicloud
+- Multicloud AMI View
 
-Origem no pacote CyberSec 2.0.2: `cloud-identity-decision`. A fonte primária e versões aplicáveis constam no texto. SHA-256 do corpo de origem: `80ff0ed66af72ecfb30811907e13889d88cb048927f3c8b0a63b1cfe43eb351c`.
+Origin in CyberSec 2.0.2: `cloud-identity-decision`. The primary source and applicable versions are in the text. SHA-256 of the original body: `80ff0ed66af72ecfb30811907e13889d88cb048927f3c8b0a63b1cfe43eb351c`.

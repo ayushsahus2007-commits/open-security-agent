@@ -1,6 +1,6 @@
 ---
 id: "fundamentos-cripto-aplicada"
-title: "Construções criptográficas, domínios e gestão de estado"
+title: " cryptographic constructions, domains and state management"
 domain: "fundamentos"
 subdomain: "cripto-aplicada"
 source_id: "ietf"
@@ -12,26 +12,26 @@ license: "Original project synthesis"
 content_type: "synthesis"
 review_status: "editorial"
 related_ids: ["cripto-crypto-state"]
-cwe_ids: []
+cwe_ids: ["CWE-327"]
 attack_ids: []
-language: "pt-BR"
-sha256: "583c52ef155e7f39e0de66b969ee4616119cee43900a7b05848ca8664f264fdb"
+language: "en"
+sha256: "87b68e92656e49069786fde5aab46d7f2e30958ca1d44127d487a5d2cc57e5ee"
 ---
-# Construções criptográficas, domínios e gestão de estado
+# cryptographic constructions, domains and state management
 
-## Modelo e invariantes
+## Model and invariant
 
-AEAD liga autenticidade da mensagem ao contexto autenticado. Separação de domínio distingue finalidades e evita reuso entre protocolos. Entropia, unicidade de nonce e acesso à chave têm requisitos independentes.
+AEAD links message authenticity to authenticated context. Domain separation distinguishes purposes and prevents reuse between protocols. Entropy, nonce uniqueness and key access have independent requirements.
 
-## Fronteira de confiança e interpretação
+## Border of trust and interpretation
 
-Um teste com cipher de referência valida compatibilidade em vetores conhecidos. A propriedade de nonce sob concorrência e restauração depende de aplicação e topologia. Registre algoritmo, versão e alocador.
+A test with reference cipher validates compatibility in known vectors. Nonce property under concurrency and restoration depends on application and topology. Register algorithm, version and allocator.
 
-## Validação com evidência sintética
+## Validation with synthetic evidence
 
-Dê fixtures com alteração de AAD, chave anterior em leitura e counters após restart. Avalie retorno de plaintext, rejeição controlada e estado de compatibilidade sem chaves reais. Registre entradas, versão do ambiente, resultados esperados, observados e limitações da amostra.
+ Give fixtures with AAD change, previous read key and counters after restore. Evaluate return of plaintext, controlled rejection and compatibility status without real keys. Register entries, environment version, expected results, observed and sample limitations.
 
-## Referências
+## References
 
-- [Fonte primária](https://www.rfc-editor.org/rfc/rfc5116.html)
-- [Aplicação à segurança](../cripto/crypto-state.md)
+- [Primary source](https://www.rfc-editor.org/rfc/rfc5116.html)
+- [Application to safety](../cripto/crypto-state.md)

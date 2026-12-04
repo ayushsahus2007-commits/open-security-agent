@@ -1,6 +1,6 @@
 ---
 id: "cripto-aead-kdf"
-title: "AEAD, nonces, KDF e integridade de mensagens"
+title: "AEAD, nonces, KDF and message integrity"
 domain: "cripto"
 subdomain: "aead-kdf"
 source_id: "ietf"
@@ -12,47 +12,47 @@ license: "Original project synthesis"
 content_type: "synthesis"
 review_status: "editorial"
 related_ids: ["cripto-pki-rotacao"]
-cwe_ids: []
+cwe_ids: ["CWE-323", "CWE-916"]
 attack_ids: []
-language: "pt-BR"
-sha256: "3ea157ba5261e67e2ea2e05722e6e9832a792ce987b1d14511f5cc7c1be39703"
+language: "en"
+sha256: "ccbcf18bb47ac9ef29a279b13d0b6b0958ddcb003615446f0677adaac56f847a"
 ---
-# AEAD, nonces, KDF e integridade de mensagens
+# AEAD, nonces, KDF and message integrity
 
-## Resumo técnico e arquitetura
+## Technical overview and architecture
 
-AEAD autentica ciphertext e AAD. Hash sem segredo oferece propriedade distinta de MAC e assinatura. HKDF separa extração e expansão. KDF de senha exige custo compatível.
+AEAD authentica ciphertext and AAD. Unsecreted hash provides distinct MAC property and signature. HKDF separates extraction and expansion. Password KDF requires compatible cost.
 
-## Pré-requisitos
+## Prerequisites
 
-Identifique algoritmo, envelope, serialização, origem da entropia, alocador de nonce, AAD, KDF e limites de volume.
+ Identify algorithm, envelope, serialization, origin of entropy, nonce allocator, AAD, KDF and volume limits.
 
-## Invariantes e fronteiras de confiança
+## Invariants and trust boundaries
 
-Unicidade de nonce por chave quando exigida deve sobreviver a restart e concorrência. AAD liga versão e contexto da mensagem. Verifique autenticação antes de disponibilizar plaintext.
+Nonce uniqueness per key when required must survive restoration and competition. AAD connects version and context of the message. Check authentication before making plaintext available.
 
-## Classes de falhas, evidências e falsos positivos
+## Failure classes, evidence, and false positives
 
-Retries, snapshots e counters reiniciados podem repetir nonce. Serialização ambígua quebra interoperabilidade. Erro de tag pode indicar chave, AAD ou corrupção.
+Retries, snapshots and counters restarted can repeat nonce. Miscellaneous serialization interoperability breakdown. Tag error can indicate key, AAD or corruption.
 
-## Avaliação autorizada e interpretação das evidências
+## Authorized assessment and evidence interpretation
 
-Valide integridade com vetores de referência e fixtures independentes de restart e rotação. Teste rejeição de modificações e erro interno tipado sem expor conteúdo.
+ Validate integrity with reference vectors and rest and rotation independent fixtures. Test modification rejection and typed internal error without exposing content.
 
-## Mitigação, impacto contextual e reteste
+## Mitigation, contextual impact, and retesting
 
-Use primitivas revisadas e formatos versionados, separe chaves por finalidade e contabilize volume. Reteste concorrência, falha e recuperação. Avalie o impacto pelo ativo, pela autoridade efetiva e pela condição observável descrita na análise.
+Use revised primitives and versioned formats, separate keys by purpose and account for volume. Retest competition, failure and recovery. Evaluate the impact by asset, effective authority and observable condition described in the analysis.
 
-## Limitações e questões abertas
+## Limitations and open questions
 
-A política de nonce varia por algoritmo. Hashes e chaves têm ciclos de vida próprios. Consulte RFC 5869 para HKDF.
+Nonce policy varies by algorithm. Hashes and keys have life cycles of their own. See RFC 5869 for HKDF.
 
-## Referências primárias
+## Primary references
 
-- [Referência principal](https://www.rfc-editor.org/rfc/rfc5116.html)
-- [Referência complementar](https://www.rfc-editor.org/rfc/rfc5869.html)
-- [Referência complementar](https://www.rfc-editor.org/rfc/rfc5280.html)
+- [Primary reference](https://www.rfc-editor.org/rfc/rfc5116.html)
+- [Additional reference](https://www.rfc-editor.org/rfc/rfc5869.html)
+- [Additional reference](https://www.rfc-editor.org/rfc/rfc5280.html)
 
-## Documento relacionado
+## Related article
 
-- [PKI, assinatura e ciclo de vida de chaves](pki-rotacao.md)
+- [PKI, signature and key lifecycle](pki-rotacao.md)

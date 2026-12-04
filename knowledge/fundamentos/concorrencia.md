@@ -1,6 +1,6 @@
 ---
 id: "fundamentos-concorrencia"
-title: "Concorrência, linearização e retestes de atomicidade"
+title: " Concurrency, linearizability, and atomicity testing"
 domain: "fundamentos"
 subdomain: "concorrencia"
 source_id: "herlihy"
@@ -12,26 +12,26 @@ license: "Original project synthesis"
 content_type: "synthesis"
 review_status: "editorial"
 related_ids: ["web-sessoes-origem"]
-cwe_ids: []
+cwe_ids: ["CWE-362"]
 attack_ids: []
-language: "pt-BR"
-sha256: "2c55e6ecd31d8829fb7e4bd2303de8d721aa2e8ec64ad613353aabaf3e39e361"
+language: "en"
+sha256: "c3958013a1317b2ff65a4eaa3d9bbfb285b93dfbd34333564f453641c9a6dca1"
 ---
-# Concorrência, linearização e retestes de atomicidade
+# Concurrency, linearizability, and atomicity testing
 
-## Modelo e invariantes
+## Model and invariant
 
-Linearizabilidade compara operações concorrentes a uma ordem sequencial que respeita a ordem real de operações não sobrepostas. Isolamento transacional, idempotência e atomicidade de escrita podem ter alcances distintos.
+Linearizability compares competing operations to a sequential order that respects the actual order of non-overlapping operations. Transactional isolation, idempotence and writing atomicity may have different scopes.
 
-## Fronteira de confiança e interpretação
+## Border of trust and interpretation
 
-Uma checagem seguida de escrita em processos distintos não forma operação atômica por si só. O teste exige feeds com timestamps, resultado, restrições e efeitos duráveis. Corrida rara requer desenho de reprodutibilidade pelo contrato.
+A check followed by writing in different processes does not form atomic operation by itself. The test requires feeds with timestamps, result, restrictions and durable effects. Rare race requires design of reproducibility by contract.
 
-## Validação com evidência sintética
+## Validation with synthetic evidence
 
-Use saldo sintético e duas solicitações legítimas concorrentes. O resultado precisa preservar o invariante em commit, rollback e retry. Registre entradas, versão do ambiente, resultados esperados, observados e limitações da amostra.
+Use synthetic balance and two legitimate competing requests. The result needs to preserve the invariant in commit, rollback and retry. Register entries, environment version, expected results, observed and sample limitations.
 
-## Referências
+## References
 
-- [Fonte primária](https://doi.org/10.1145/78969.78972)
-- [Aplicação à segurança](../web/sessoes-origem.md)
+- [Primary source](https://doi.org/10.1145/78969.78972)
+- [Application to safety](../web/sessoes-origem.md)

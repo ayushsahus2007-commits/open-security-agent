@@ -1,6 +1,6 @@
 ---
 id: "iot-ot-arquitetura-industrial"
-title: "OT, Modbus, OPC UA e segmentação com segurança operacional"
+title: "OT, Modbus, OPC AU and segmentation for operational safety"
 domain: "iot-ot"
 subdomain: "arquitetura-industrial"
 source_id: "nist"
@@ -14,44 +14,44 @@ review_status: "editorial"
 related_ids: ["iot-ot-wireless-firmware"]
 cwe_ids: []
 attack_ids: []
-language: "pt-BR"
-sha256: "4d2964fa375d6a53df059e38d116046f7dd89239e505c507b8f9d28dfed3d266"
+language: "en"
+sha256: "e3186afd6db6ea32ad38fc80ad19488d2ef62e336f59531baeb06c1263b059bb"
 ---
-# OT, Modbus, OPC UA e segmentação com segurança operacional
+# OT, Modbus, OPC AU and segmentation for operational safety
 
-## Resumo técnico e arquitetura
+## Technical overview and architecture
 
-A rede industrial conecta controle físico com supervisão e manutenção. Modbus legado pode depender da segmentação. OPC UA pode usar identidades de aplicação e canal seguro.
+The industrial network connects physical control with supervision and maintenance. Legacy Modbus can depend on segmentation. OPC AU can use application identities and secure channel.
 
-## Pré-requisitos
+## Prerequisites
 
-Mapeie zonas, conduítes, PLCs, HMIs, engenharia, gateways, segurança funcional e responsáveis por processo.
+Map zones, conduits, PLCs, HMIs, engineering, gateways, functional safety and process responsible.
 
-## Invariantes e fronteiras de confiança
+## Invariants and trust boundaries
 
-Mudanças têm requisitos de disponibilidade, segurança física e fallback. Caminho administrativo precisa ser identificável e separado de fluxos cíclicos. Confiança OPC UA depende de certificados e modos configurados.
+ Changes have availability requirements, physical security and fallback. Administrative path needs to be identifiable and separate from cyclical flows. OPC AU trust depends on certificates and configured modes.
 
-## Classes de falhas, evidências e falsos positivos
+## Failure classes, evidence, and false positives
 
-Picos por manutenção, queda de sensores e restauração de redundância podem parecer incidente. Conectividade silenciosa de equipamentos legados limita inferência.
+ Maintenance spikes, sensor drop and redundancy restoration may seem incidental. Silent connectivity of legacy equipment limits inference.
 
-## Avaliação autorizada e interpretação das evidências
+## Authorized assessment and evidence interpretation
 
-Revise diagrama e captures offline saneadas. Use simulador próprio de processo com fluxo somente sintético e compare zonas, eventos e falha segura.
+Review diagram and offline cleaned captures. Use your own process simulator with synthetic only flow and compare zones, events and safe failure.
 
-## Mitigação, impacto contextual e reteste
+## Mitigation, contextual impact, and retesting
 
-Imponha conduítes mínimos, gestão de acesso remoto e chave/certificado de aplicação quando aplicável. Reteste operação e fallback com engenharia responsável. Avalie o impacto pelo ativo, pela autoridade efetiva e pela condição observável descrita na análise.
+Impose minimal conduits, remote access management and application key/certificate when applicable. Retest operation and fallback with responsible engineering. Evaluate the impact by the asset, effective authority and observable condition described in the analysis.
 
-## Limitações e questões abertas
+## Limitations and open questions
 
-Equipamentos legados variam por versão. NIST SP 800-82r3 é versão final consultada, revisão seguinte apareceu como draft na fonte.
+Legacy equipment varies by version. NIST SP 800-82r3 is final version consulted, next revision appeared as draft at source.
 
-## Referências primárias
+## Primary references
 
-- [Referência principal](https://csrc.nist.gov/pubs/sp/800/82/r3/final)
-- [Referência complementar](https://reference.opcfoundation.org/Core/Part2/v105/docs/)
+- [Primary reference](https://csrc.nist.gov/pubs/sp/800/82/r3/final)
+- [Additional reference](https://reference.opcfoundation.org/Core/Part2/v105/docs/)
 
-## Documento relacionado
+## Related article
 
-- [WPA3, 802.1X, Bluetooth, NFC e confiança no firmware](wireless-firmware.md)
+- [WPA3, 802.1X, Bluetooth, NFC and firmware confidence](wireless-firmware.md)

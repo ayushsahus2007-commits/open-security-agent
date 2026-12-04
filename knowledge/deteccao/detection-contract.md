@@ -1,6 +1,6 @@
 ---
 id: "deteccao-detection-contract"
-title: "Contrato de detecção para regras SIEM portáveis"
+title: " Detection contract for portable SIEM rules"
 domain: "deteccao"
 subdomain: "detection-contract"
 source_id: "sigma"
@@ -12,43 +12,43 @@ license: "Original project synthesis"
 content_type: "synthesis"
 review_status: "editorial"
 related_ids: ["deteccao-sigma-qualidade"]
-cwe_ids: []
+cwe_ids: ["CWE-778"]
 attack_ids: []
-language: "pt-BR"
-sha256: "dc790bde8b4879911705da13ab71db81b0ab3f3a9271df5b7e1bb009fda53900"
+language: "en"
+sha256: "51683c14b8a728fb74336511ab5b7fb9ce9049390772e5e1e6a34bfcff3ace0d"
 ---
-# Contrato de detecção para regras SIEM portáveis
+# Detection contract for portable SIEM rules
 
-## Resumo técnico e arquitetura
+## Technical overview and architecture
 
-Trate uma regra como função sobre eventos normalizados e janela de tempo. Para reproduzir o resultado, registre o mapeamento de campos, versões do parser e backend, clock e deduplicação. O SOC precisa de métricas para aquisição, processamento, decisão e triagem, porque uma regra correta não compensa perda de eventos anterior ao mecanismo.
+ Treat a rule as a function of normalized events and time window. To play the result, register field mapping, parser and backend versions, clock and deduplication. SOC needs metrics for acquisition, processing, decision and sorting, because a correct rule does not compensate for loss of events prior to the mechanism.
 
-## Pré-requisitos
+## Prerequisites
 
-Obtenha um lote sintético com IDs de host, boot e evento, fonte, sequência, instante de ocorrência e ingestão. Declare precisão temporal, timezone, origem de cada relógio e duração da janela em UTC.
+Get a synthetic batch with host IDs, boot and event, font, sequence, moment of occurrence and ingestion. Declare time accuracy, timezone, origin of each clock and duration of the UTC window.
 
-## Invariantes, fronteiras e hipóteses
+## Invariants, borders and hypotheses
 
-- A conversão de Sigma precisa preservar os predicados aplicáveis incluindo ausência de campo e tipo de valor.
-- Eventos atrasados entram conforme política de tempo de evento e watermark. Atraso após retenção gera cobertura parcial e precisa de contagem.
-- O backend pode ter case sensitivity e semantics de escaping diferentes. Compare resultados por evento com a implementação de referência.
-- Um evento duplicado pode ser coletado duas vezes ou ter ID reaproveitado por boot. Vincule dedup ao domínio de unicidade.
-- Separe alerta entregue, alerta triado e causa confirmada. Cada estágio tem denominador próprio.
+- The conversion of Sigma needs to preserve the applicable predicates including absence of field and type of value.
+- Late events enter according to event time policy and watermark. Delay after retention generates partial coverage and precise counting.
+- The backend may have different case sensitivity and scaping semantics. Compare results per event with the reference implementation.
+- A duplicate event can be collected twice or have ID reused by boot. Link dedup to the uniqueness domain.
+- Separate alert delivered, alert screened and cause confirmed.
 
-## Avaliação autorizada
+## Authorised evaluation
 
-Monte uma referência independente com pelo menos cinco categorias: evento positivo completo, negativo de atividade legítima, campos ausentes, evento atrasado e duplicado. Registre quais seriam elegíveis antes de enviar ao coletor. Compare o rótulo de referência, a avaliação offline do predicado, o resultado do backend e a saída de triagem. Se o rótulo positivo esperado ficou sem alerta, investigue primeiro perda do input, parser ou schema, depois janela, regra e entrega.
+ Set up an independent reference with at least five categories: full positive event, negative legitimate activity, missing fields, delayed and duplicated event. Register which would be eligible before sending to the collector. Compare the reference label, offline predicate evaluation, backend result and screening output. If the expected positive label was left unwarned, investigate first loss of input, parser or schema, then window, rule and delivery.
 
-## Falsos positivos, impacto, mitigação e reteste
+## False positives, impact, mitigation and retest
 
-Um alerta verdadeiro segundo a regra pode ser falso segundo o uso operacional. Defina o alvo semântico antes de medir. Com classe positiva rara, a taxa de falsos positivos observada precisa ser lida junto com a prevalência e a carga de triagem. Mantenha detecção onde a observabilidade tem cobertura e explicite lacunas de sensor. Reteste com corpus independente e ameça controlada representada por eventos sintéticos. Delimite a validade pelo período, versão e população.
+A true alert according to the rule may be false according to operational use. Set the semantic target before measuring. With rare positive class, the observed false positive rate needs to be dealt with along with the prevalence and the screening load. Keep detection where observability has coverage and explain sensor gaps. Retest with independent corpus and threaten controlled represented by synthetic events. Limit the validity for the period, version and population.
 
-## Limitações
+## Limitations
 
-A fórmula recall = TP / (TP + FN) depende de rótulos, cobertura e elegibilidade. Se não houver positivos, indique métrica indefinida. Uma amostra pequena não sustenta inferência de desempenho em produção.
+The formula recall = TP / (TP + FN) depends on labels, coverage and eligibility. If there are no positives, enter undefined metric. A small sample does not support inference of production performance.
 
-## Referências primárias
+## Primary references
 
 - [Sigma Specification](https://github.com/SigmaHQ/sigma-specification)
 - [NIST SP 800-61 Rev. 3](https://csrc.nist.gov/pubs/sp/800/61/r3/final)
-- [Qualidade de telemetria](sigma-qualidade.md)
+- [Telemetry quality](sigma-qualidade.md)

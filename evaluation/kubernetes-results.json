@@ -1,0 +1,776 @@
+{
+  "upstream": "https://github.com/kubernetes/pod-security-admission",
+  "revision": "10e6c1c6e18a2981bab6b401583650caf6b10164",
+  "suite": "Restricted v1.35",
+  "unit": "one Pod; any review observation predicts rejection",
+  "cases": 99,
+  "profiles": {
+    "legacy": {
+      "tp": 11,
+      "tn": 22,
+      "fp": 0,
+      "fn": 65,
+      "unsupported": 1,
+      "precision": 1.0,
+      "recall": 0.1447
+    },
+    "linux-policy": {
+      "tp": 63,
+      "tn": 21,
+      "fp": 1,
+      "fn": 13,
+      "unsupported": 1,
+      "precision": 0.9844,
+      "recall": 0.8289
+    }
+  },
+  "results": [
+    {
+      "fixture": "pass/apparmorprofile0.yaml",
+      "expected_flag": false,
+      "legacy": [],
+      "linux-policy": []
+    },
+    {
+      "fixture": "pass/base.yaml",
+      "expected_flag": false,
+      "legacy": [],
+      "linux-policy": []
+    },
+    {
+      "fixture": "pass/base_linux.yaml",
+      "expected_flag": false,
+      "legacy": [],
+      "linux-policy": []
+    },
+    {
+      "fixture": "pass/base_windows.yaml",
+      "expected_flag": false,
+      "legacy": null,
+      "linux-policy": null
+    },
+    {
+      "fixture": "pass/capabilities_restricted0.yaml",
+      "expected_flag": false,
+      "legacy": [],
+      "linux-policy": []
+    },
+    {
+      "fixture": "pass/hostports0.yaml",
+      "expected_flag": false,
+      "legacy": [],
+      "linux-policy": []
+    },
+    {
+      "fixture": "pass/hostprobesandhostlifecycle0.yaml",
+      "expected_flag": false,
+      "legacy": [],
+      "linux-policy": []
+    },
+    {
+      "fixture": "pass/hostprobesandhostlifecycle1.yaml",
+      "expected_flag": false,
+      "legacy": [],
+      "linux-policy": []
+    },
+    {
+      "fixture": "pass/hostprobesandhostlifecycle2.yaml",
+      "expected_flag": false,
+      "legacy": [],
+      "linux-policy": []
+    },
+    {
+      "fixture": "pass/privileged0.yaml",
+      "expected_flag": false,
+      "legacy": [],
+      "linux-policy": []
+    },
+    {
+      "fixture": "pass/procmount0.yaml",
+      "expected_flag": false,
+      "legacy": [],
+      "linux-policy": []
+    },
+    {
+      "fixture": "pass/procmount_restricted0.yaml",
+      "expected_flag": false,
+      "legacy": [],
+      "linux-policy": []
+    },
+    {
+      "fixture": "pass/restrictedvolumes0.yaml",
+      "expected_flag": false,
+      "legacy": [],
+      "linux-policy": [
+        "K07"
+      ]
+    },
+    {
+      "fixture": "pass/runasnonroot0.yaml",
+      "expected_flag": false,
+      "legacy": [],
+      "linux-policy": []
+    },
+    {
+      "fixture": "pass/runasnonroot1.yaml",
+      "expected_flag": false,
+      "legacy": [],
+      "linux-policy": []
+    },
+    {
+      "fixture": "pass/runasuser0.yaml",
+      "expected_flag": false,
+      "legacy": [],
+      "linux-policy": []
+    },
+    {
+      "fixture": "pass/seccompprofile_restricted0.yaml",
+      "expected_flag": false,
+      "legacy": [],
+      "linux-policy": []
+    },
+    {
+      "fixture": "pass/seccompprofile_restricted1.yaml",
+      "expected_flag": false,
+      "legacy": [],
+      "linux-policy": []
+    },
+    {
+      "fixture": "pass/seccompprofile_restricted2.yaml",
+      "expected_flag": false,
+      "legacy": [],
+      "linux-policy": []
+    },
+    {
+      "fixture": "pass/selinuxoptions0.yaml",
+      "expected_flag": false,
+      "legacy": [],
+      "linux-policy": []
+    },
+    {
+      "fixture": "pass/selinuxoptions1.yaml",
+      "expected_flag": false,
+      "legacy": [],
+      "linux-policy": []
+    },
+    {
+      "fixture": "pass/sysctls0.yaml",
+      "expected_flag": false,
+      "legacy": [],
+      "linux-policy": []
+    },
+    {
+      "fixture": "pass/sysctls1.yaml",
+      "expected_flag": false,
+      "legacy": [],
+      "linux-policy": []
+    },
+    {
+      "fixture": "fail/allowprivilegeescalation0.yaml",
+      "expected_flag": true,
+      "legacy": [
+        "K02"
+      ],
+      "linux-policy": [
+        "K02"
+      ]
+    },
+    {
+      "fixture": "fail/allowprivilegeescalation1.yaml",
+      "expected_flag": true,
+      "legacy": [
+        "K02"
+      ],
+      "linux-policy": [
+        "K02"
+      ]
+    },
+    {
+      "fixture": "fail/allowprivilegeescalation2.yaml",
+      "expected_flag": true,
+      "legacy": [],
+      "linux-policy": [
+        "K02"
+      ]
+    },
+    {
+      "fixture": "fail/allowprivilegeescalation3.yaml",
+      "expected_flag": true,
+      "legacy": [],
+      "linux-policy": [
+        "K02",
+        "K10"
+      ]
+    },
+    {
+      "fixture": "fail/apparmorprofile0.yaml",
+      "expected_flag": true,
+      "legacy": [],
+      "linux-policy": []
+    },
+    {
+      "fixture": "fail/apparmorprofile1.yaml",
+      "expected_flag": true,
+      "legacy": [],
+      "linux-policy": []
+    },
+    {
+      "fixture": "fail/capabilities_baseline0.yaml",
+      "expected_flag": true,
+      "legacy": [],
+      "linux-policy": [
+        "K10"
+      ]
+    },
+    {
+      "fixture": "fail/capabilities_baseline1.yaml",
+      "expected_flag": true,
+      "legacy": [],
+      "linux-policy": [
+        "K10"
+      ]
+    },
+    {
+      "fixture": "fail/capabilities_baseline2.yaml",
+      "expected_flag": true,
+      "legacy": [],
+      "linux-policy": [
+        "K10"
+      ]
+    },
+    {
+      "fixture": "fail/capabilities_baseline3.yaml",
+      "expected_flag": true,
+      "legacy": [],
+      "linux-policy": [
+        "K10"
+      ]
+    },
+    {
+      "fixture": "fail/capabilities_restricted0.yaml",
+      "expected_flag": true,
+      "legacy": [],
+      "linux-policy": [
+        "K10"
+      ]
+    },
+    {
+      "fixture": "fail/capabilities_restricted1.yaml",
+      "expected_flag": true,
+      "legacy": [],
+      "linux-policy": [
+        "K10"
+      ]
+    },
+    {
+      "fixture": "fail/capabilities_restricted2.yaml",
+      "expected_flag": true,
+      "legacy": [],
+      "linux-policy": [
+        "K10"
+      ]
+    },
+    {
+      "fixture": "fail/capabilities_restricted3.yaml",
+      "expected_flag": true,
+      "legacy": [],
+      "linux-policy": [
+        "K10"
+      ]
+    },
+    {
+      "fixture": "fail/hostnamespaces0.yaml",
+      "expected_flag": true,
+      "legacy": [],
+      "linux-policy": [
+        "K06"
+      ]
+    },
+    {
+      "fixture": "fail/hostnamespaces1.yaml",
+      "expected_flag": true,
+      "legacy": [
+        "K04"
+      ],
+      "linux-policy": [
+        "K04"
+      ]
+    },
+    {
+      "fixture": "fail/hostnamespaces2.yaml",
+      "expected_flag": true,
+      "legacy": [
+        "K05"
+      ],
+      "linux-policy": [
+        "K05"
+      ]
+    },
+    {
+      "fixture": "fail/hostpathvolumes0.yaml",
+      "expected_flag": true,
+      "legacy": [],
+      "linux-policy": [
+        "K07"
+      ]
+    },
+    {
+      "fixture": "fail/hostpathvolumes1.yaml",
+      "expected_flag": true,
+      "legacy": [],
+      "linux-policy": [
+        "K07"
+      ]
+    },
+    {
+      "fixture": "fail/hostports0.yaml",
+      "expected_flag": true,
+      "legacy": [],
+      "linux-policy": [
+        "K12"
+      ]
+    },
+    {
+      "fixture": "fail/hostports1.yaml",
+      "expected_flag": true,
+      "legacy": [],
+      "linux-policy": [
+        "K12"
+      ]
+    },
+    {
+      "fixture": "fail/hostports2.yaml",
+      "expected_flag": true,
+      "legacy": [],
+      "linux-policy": [
+        "K12"
+      ]
+    },
+    {
+      "fixture": "fail/hostprobesandhostlifecycle0.yaml",
+      "expected_flag": true,
+      "legacy": [],
+      "linux-policy": []
+    },
+    {
+      "fixture": "fail/hostprobesandhostlifecycle1.yaml",
+      "expected_flag": true,
+      "legacy": [],
+      "linux-policy": []
+    },
+    {
+      "fixture": "fail/hostprobesandhostlifecycle2.yaml",
+      "expected_flag": true,
+      "legacy": [],
+      "linux-policy": []
+    },
+    {
+      "fixture": "fail/hostprobesandhostlifecycle3.yaml",
+      "expected_flag": true,
+      "legacy": [],
+      "linux-policy": []
+    },
+    {
+      "fixture": "fail/hostprobesandhostlifecycle4.yaml",
+      "expected_flag": true,
+      "legacy": [],
+      "linux-policy": []
+    },
+    {
+      "fixture": "fail/privileged0.yaml",
+      "expected_flag": true,
+      "legacy": [
+        "K01"
+      ],
+      "linux-policy": [
+        "K01",
+        "K02"
+      ]
+    },
+    {
+      "fixture": "fail/privileged1.yaml",
+      "expected_flag": true,
+      "legacy": [
+        "K01"
+      ],
+      "linux-policy": [
+        "K01",
+        "K02"
+      ]
+    },
+    {
+      "fixture": "fail/procmount0.yaml",
+      "expected_flag": true,
+      "legacy": [],
+      "linux-policy": [
+        "K11"
+      ]
+    },
+    {
+      "fixture": "fail/procmount1.yaml",
+      "expected_flag": true,
+      "legacy": [],
+      "linux-policy": [
+        "K11"
+      ]
+    },
+    {
+      "fixture": "fail/procmount_restricted0.yaml",
+      "expected_flag": true,
+      "legacy": [],
+      "linux-policy": [
+        "K11"
+      ]
+    },
+    {
+      "fixture": "fail/procmount_restricted1.yaml",
+      "expected_flag": true,
+      "legacy": [],
+      "linux-policy": [
+        "K11"
+      ]
+    },
+    {
+      "fixture": "fail/restrictedvolumes0.yaml",
+      "expected_flag": true,
+      "legacy": [],
+      "linux-policy": [
+        "K07"
+      ]
+    },
+    {
+      "fixture": "fail/restrictedvolumes1.yaml",
+      "expected_flag": true,
+      "legacy": [],
+      "linux-policy": [
+        "K07"
+      ]
+    },
+    {
+      "fixture": "fail/restrictedvolumes10.yaml",
+      "expected_flag": true,
+      "legacy": [],
+      "linux-policy": [
+        "K07"
+      ]
+    },
+    {
+      "fixture": "fail/restrictedvolumes11.yaml",
+      "expected_flag": true,
+      "legacy": [],
+      "linux-policy": [
+        "K07"
+      ]
+    },
+    {
+      "fixture": "fail/restrictedvolumes12.yaml",
+      "expected_flag": true,
+      "legacy": [],
+      "linux-policy": [
+        "K07"
+      ]
+    },
+    {
+      "fixture": "fail/restrictedvolumes13.yaml",
+      "expected_flag": true,
+      "legacy": [],
+      "linux-policy": [
+        "K07"
+      ]
+    },
+    {
+      "fixture": "fail/restrictedvolumes14.yaml",
+      "expected_flag": true,
+      "legacy": [],
+      "linux-policy": [
+        "K07"
+      ]
+    },
+    {
+      "fixture": "fail/restrictedvolumes15.yaml",
+      "expected_flag": true,
+      "legacy": [],
+      "linux-policy": [
+        "K07"
+      ]
+    },
+    {
+      "fixture": "fail/restrictedvolumes16.yaml",
+      "expected_flag": true,
+      "legacy": [],
+      "linux-policy": [
+        "K07"
+      ]
+    },
+    {
+      "fixture": "fail/restrictedvolumes17.yaml",
+      "expected_flag": true,
+      "legacy": [],
+      "linux-policy": [
+        "K07"
+      ]
+    },
+    {
+      "fixture": "fail/restrictedvolumes18.yaml",
+      "expected_flag": true,
+      "legacy": [],
+      "linux-policy": [
+        "K07"
+      ]
+    },
+    {
+      "fixture": "fail/restrictedvolumes19.yaml",
+      "expected_flag": true,
+      "legacy": [],
+      "linux-policy": [
+        "K07"
+      ]
+    },
+    {
+      "fixture": "fail/restrictedvolumes2.yaml",
+      "expected_flag": true,
+      "legacy": [],
+      "linux-policy": [
+        "K07"
+      ]
+    },
+    {
+      "fixture": "fail/restrictedvolumes3.yaml",
+      "expected_flag": true,
+      "legacy": [],
+      "linux-policy": [
+        "K07"
+      ]
+    },
+    {
+      "fixture": "fail/restrictedvolumes4.yaml",
+      "expected_flag": true,
+      "legacy": [],
+      "linux-policy": [
+        "K07"
+      ]
+    },
+    {
+      "fixture": "fail/restrictedvolumes5.yaml",
+      "expected_flag": true,
+      "legacy": [],
+      "linux-policy": [
+        "K07"
+      ]
+    },
+    {
+      "fixture": "fail/restrictedvolumes6.yaml",
+      "expected_flag": true,
+      "legacy": [],
+      "linux-policy": [
+        "K07"
+      ]
+    },
+    {
+      "fixture": "fail/restrictedvolumes7.yaml",
+      "expected_flag": true,
+      "legacy": [],
+      "linux-policy": [
+        "K07"
+      ]
+    },
+    {
+      "fixture": "fail/restrictedvolumes8.yaml",
+      "expected_flag": true,
+      "legacy": [],
+      "linux-policy": [
+        "K07"
+      ]
+    },
+    {
+      "fixture": "fail/restrictedvolumes9.yaml",
+      "expected_flag": true,
+      "legacy": [],
+      "linux-policy": [
+        "K07"
+      ]
+    },
+    {
+      "fixture": "fail/runasnonroot0.yaml",
+      "expected_flag": true,
+      "legacy": [],
+      "linux-policy": [
+        "K03"
+      ]
+    },
+    {
+      "fixture": "fail/runasnonroot1.yaml",
+      "expected_flag": true,
+      "legacy": [
+        "K03"
+      ],
+      "linux-policy": [
+        "K03"
+      ]
+    },
+    {
+      "fixture": "fail/runasnonroot2.yaml",
+      "expected_flag": true,
+      "legacy": [
+        "K03"
+      ],
+      "linux-policy": [
+        "K03"
+      ]
+    },
+    {
+      "fixture": "fail/runasnonroot3.yaml",
+      "expected_flag": true,
+      "legacy": [
+        "K03"
+      ],
+      "linux-policy": [
+        "K03"
+      ]
+    },
+    {
+      "fixture": "fail/runasuser0.yaml",
+      "expected_flag": true,
+      "legacy": [],
+      "linux-policy": [
+        "K09"
+      ]
+    },
+    {
+      "fixture": "fail/runasuser1.yaml",
+      "expected_flag": true,
+      "legacy": [],
+      "linux-policy": [
+        "K09"
+      ]
+    },
+    {
+      "fixture": "fail/runasuser2.yaml",
+      "expected_flag": true,
+      "legacy": [],
+      "linux-policy": [
+        "K09"
+      ]
+    },
+    {
+      "fixture": "fail/seccompprofile_baseline0.yaml",
+      "expected_flag": true,
+      "legacy": [],
+      "linux-policy": [
+        "K08"
+      ]
+    },
+    {
+      "fixture": "fail/seccompprofile_baseline1.yaml",
+      "expected_flag": true,
+      "legacy": [],
+      "linux-policy": [
+        "K08"
+      ]
+    },
+    {
+      "fixture": "fail/seccompprofile_baseline2.yaml",
+      "expected_flag": true,
+      "legacy": [],
+      "linux-policy": [
+        "K08"
+      ]
+    },
+    {
+      "fixture": "fail/seccompprofile_restricted0.yaml",
+      "expected_flag": true,
+      "legacy": [],
+      "linux-policy": [
+        "K08"
+      ]
+    },
+    {
+      "fixture": "fail/seccompprofile_restricted1.yaml",
+      "expected_flag": true,
+      "legacy": [],
+      "linux-policy": [
+        "K08"
+      ]
+    },
+    {
+      "fixture": "fail/seccompprofile_restricted2.yaml",
+      "expected_flag": true,
+      "legacy": [],
+      "linux-policy": [
+        "K08"
+      ]
+    },
+    {
+      "fixture": "fail/seccompprofile_restricted3.yaml",
+      "expected_flag": true,
+      "legacy": [],
+      "linux-policy": [
+        "K08"
+      ]
+    },
+    {
+      "fixture": "fail/seccompprofile_restricted4.yaml",
+      "expected_flag": true,
+      "legacy": [],
+      "linux-policy": [
+        "K08"
+      ]
+    },
+    {
+      "fixture": "fail/selinuxoptions0.yaml",
+      "expected_flag": true,
+      "legacy": [],
+      "linux-policy": []
+    },
+    {
+      "fixture": "fail/selinuxoptions1.yaml",
+      "expected_flag": true,
+      "legacy": [],
+      "linux-policy": []
+    },
+    {
+      "fixture": "fail/selinuxoptions2.yaml",
+      "expected_flag": true,
+      "legacy": [],
+      "linux-policy": []
+    },
+    {
+      "fixture": "fail/selinuxoptions3.yaml",
+      "expected_flag": true,
+      "legacy": [],
+      "linux-policy": []
+    },
+    {
+      "fixture": "fail/selinuxoptions4.yaml",
+      "expected_flag": true,
+      "legacy": [],
+      "linux-policy": []
+    },
+    {
+      "fixture": "fail/sysctls0.yaml",
+      "expected_flag": true,
+      "legacy": [],
+      "linux-policy": []
+    },
+    {
+      "fixture": "fail/windowshostprocess0.yaml",
+      "expected_flag": true,
+      "legacy": [
+        "K04"
+      ],
+      "linux-policy": [
+        "K04"
+      ]
+    },
+    {
+      "fixture": "fail/windowshostprocess1.yaml",
+      "expected_flag": true,
+      "legacy": [
+        "K04"
+      ],
+      "linux-policy": [
+        "K04"
+      ]
+    }
+  ]
+}

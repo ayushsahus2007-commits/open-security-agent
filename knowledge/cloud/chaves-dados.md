@@ -1,6 +1,6 @@
 ---
 id: "cloud-chaves-dados"
-title: "Armazenamento, KMS, rede privada e tenant em nuvem"
+title: " Storage, KMS, private network and cloud tenant"
 domain: "cloud"
 subdomain: "chaves-dados"
 source_id: "gcp"
@@ -12,47 +12,47 @@ license: "Original project synthesis"
 content_type: "synthesis"
 review_status: "editorial"
 related_ids: ["cloud-iam-multicloud"]
-cwe_ids: []
+cwe_ids: ["CWE-321", "CWE-922"]
 attack_ids: []
-language: "pt-BR"
-sha256: "3fa73f94cc7188faedd422f0609618552cf13a6acc123eb86fb4c1318b6561eb"
+language: "en"
+sha256: "f304f06916897b4ba3995229ae6fb3d6c7a1004720b18393ffa8ba98fccd4866"
 ---
-# Armazenamento, KMS, rede privada e tenant em nuvem
+# Storage, KMS, private network and cloud tenant
 
-## Resumo técnico e arquitetura
+## Technical overview and architecture
 
-Endpoints privados controlam caminho. Identidades de workload, recurso e KMS controlam operação e uso da chave. Criptografia por envelope separa data key e wrapping key.
+ Private endpoints control path. Workload, feature, and KMS identities control key operation and use. Envelope encryption separates data key and wrapping key.
 
-## Pré-requisitos
+## Prerequisites
 
-Mapeie buckets, endpoints privados, chaves, CMKs, service accounts, backups e audit logs por plano.
+Mapeie buckets, private endpoints, keys, CMBs, service accounts, backups and audit logs per plan.
 
-## Invariantes e fronteiras de confiança
+## Invariants and trust boundaries
 
-A leitura precisa de autorização de dados e de chave conforme integração. Backup e restore preservam tenant. Políticas de logging cobrem data plane e control plane relevantes.
+ Reading needs data and key authorization as integration. Backup and restore preserve tenant. Logging policies cover relevant data plan and control plan.
 
-## Classes de falhas, evidências e falsos positivos
+## Failure classes, evidence, and false positives
 
-Objeto protegido no endpoint principal pode ter outro caminho de acesso. Restore pode perder metadados de tenant. Ausência de log pode indicar categoria desabilitada.
+ Protected object in the main endpoint may have another access path. Restore may lose tenant metadata. Absence of log may indicate disabled category.
 
-## Avaliação autorizada e interpretação das evidências
+## Authorized assessment and evidence interpretation
 
-Compare fixtures de policy e acesso do mesmo objeto pelo caminho normal e de recuperação. Revise uso KMS por versão, principal e request ID fictício.
+Compare policy fixtures and access of the same object along the normal path and recovery. Review KMS usage per version, main and fictitious ID request.
 
-## Mitigação, impacto contextual e reteste
+## Mitigation, contextual impact, and retesting
 
-Separe chaves por fronteira relevante, restrinja IAM, force caminhos de rede definidos e habilite data access logs adequados. Reteste recuperação e revogação. Avalie o impacto pelo ativo, pela autoridade efetiva e pela condição observável descrita na análise.
+ Separate keys by relevant border, restrict IAM, force defined network paths and enable appropriate data access logs. Retest recovery and revocation. Evaluate the impact by the asset, effective authority and observable condition described in the analysis.
 
-## Limitações e questões abertas
+## Limitations and open questions
 
-Endpoint privado não define autorização do objeto. Latência de logs ou replicação afeta conclusões.
+ Private endpoint does not define object authorization. Log latency or replication affects conclusions.
 
-## Referências primárias
+## Primary references
 
-- [Referência principal](https://cloud.google.com/iam/docs/workload-identity-federation)
-- [Referência complementar](https://learn.microsoft.com/en-us/azure/role-based-access-control/overview)
-- [Referência complementar](https://docs.aws.amazon.com/kms/latest/developerguide/overview.html)
+- [Primary reference](https://cloud.google.com/iam/docs/workload-identity-federation)
+- [Additional reference](https://learn.microsoft.com/en-us/azure/role-based-access-control/overview)
+- [Additional reference](https://docs.aws.amazon.com/kms/latest/developerguide/overview.html)
 
-## Documento relacionado
+## Related article
 
-- [IAM efetivo em AWS, Azure e GCP](iam-multicloud.md)
+- [Effective IAM in AWS, Azure, and GCP](iam-multicloud.md)

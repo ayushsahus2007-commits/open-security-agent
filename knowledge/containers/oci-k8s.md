@@ -1,6 +1,6 @@
 ---
 id: "containers-oci-k8s"
-title: "OCI, confinamento de Pods e políticas de admissão"
+title: "OCI, Pod confinement and admission policies"
 domain: "containers"
 subdomain: "oci-k8s"
 source_id: "kubernetes"
@@ -12,45 +12,45 @@ license: "Original project synthesis"
 content_type: "synthesis"
 review_status: "editorial"
 related_ids: ["containers-network-rbac"]
-cwe_ids: []
+cwe_ids: ["CWE-250", "CWE-732"]
 attack_ids: []
-language: "pt-BR"
-sha256: "533f79fd10c60073a41a03240233c34ddd6efbb968327c2bbf0059dc1633c98a"
+language: "en"
+sha256: "a09d035e20c26aeb268f9c213066eccde415b06d01d04575a0482aa2ea59a5b5"
 ---
-# OCI, confinamento de Pods e políticas de admissão
+# OCI, Pod confinement and admission policies
 
-## Resumo técnico e arquitetura
+## Technical overview and architecture
 
-Namespaces e cgroups isolam recursos, capabilities e seccomp reduzem autoridade, admission valida spec e o kubelet concretiza a execução.
+ Namespaces and cgroups isolate resources, capabilities and secump reduce authority, admission valida spec and kubet implements execution.
 
-## Pré-requisitos
+## Prerequisites
 
-Identifique runtime OCI, versão Kubernetes, CNI, admission, registries, imagens e runtimeClasses.
+ Identify runtime OCI, Kubernetes version, CNI, admission, registrations, images and runtimeClasses.
 
-## Invariantes e fronteiras de confiança
+## Invariants and trust boundaries
 
-Pod deve operar com UID adequado, privilégios mínimos, perfil definido e mounts limitados. Aplicar política exige considerar workload final e exceções por namespace.
+ Pod should operate with appropriate UID, minimum privileges, defined profile and limited mounts. Applying policy requires considering final workload and exceptions by namespace.
 
-## Classes de falhas, evidências e falsos positivos
+## Failure classes, evidence, and false positives
 
-Dry-run ou warn pode sinalizar sem bloquear. Admission mutante pode mudar a configuração final. Digest fixo confirma identidade do artefato.
+ Dry-run or warn can signal without blocking. Mutant Admission can change the final configuration. Fixed Digest confirms the identity of the artifact.
 
-## Avaliação autorizada e interpretação das evidências
+## Authorized assessment and evidence interpretation
 
-Revise manifests renderizados e PodSpec admitido offline. Use fixtures com contexto restrito e com violação explícita de configuração para comparar decisão.
+Review rendered manifests and PodSpec admitted offline. Use fixtures with restricted context and explicit configuration violation to compare decision.
 
-## Mitigação, impacto contextual e reteste
+## Mitigation, contextual impact, and retesting
 
-Aplique perfil apropriado com transição audit→enforce planejada, assine imagens, fixe digest e reteste atualização, init containers e ephemeral containers. Avalie o impacto pelo ativo, pela autoridade efetiva e pela condição observável descrita na análise.
+ Apply appropriate profile with planned audit→enforce transition, sign images, fix digest and retest update, init containers and ephemeral containers. Evaluate the impact by the asset, effective authority and observable condition described in the analysis.
 
-## Limitações e questões abertas
+## Limitations and open questions
 
-Um controle de spec não prova isolamento em execução. Camadas do host e runtime precisam de verificação independente.
+A spec control does not prove insulation running. Host and runtime layers need independent verification.
 
-## Referências primárias
+## Primary references
 
-- [Referência principal](https://kubernetes.io/docs/concepts/security/pod-security-standards/)
+- [Primary reference](https://kubernetes.io/docs/concepts/security/pod-security-standards/)
 
-## Documento relacionado
+## Related article
 
-- [Kubernetes NetworkPolicy, RBAC e identidade de serviço](network-rbac.md)
+- [Kubernetes NetworkPolicy, RBAC and service identity](network-rbac.md)

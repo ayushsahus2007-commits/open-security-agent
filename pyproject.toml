@@ -4,14 +4,14 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "open-security-agent"
-version = "0.2.0"
+version = "0.3.0"
 description = "Local, read-only security evidence review for coding agents"
 readme = "README.md"
 requires-python = ">=3.11"
 license = "Apache-2.0"
 
 [project.optional-dependencies]
-mcp = ["mcp==1.29.0"]
+mcp = ["mcp>=1.29,<3"]
 
 [project.scripts]
 open-security-agent = "open_security_agent.__main__:entrypoint"

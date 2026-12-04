@@ -1,6 +1,6 @@
 ---
 id: "fundamentos-reliability"
-title: "Confiabilidade, SLO, orçamento de erro e recuperação"
+title: "Reliability, SLO, error budget and recovery"
 domain: "fundamentos"
 subdomain: "reliability"
 source_id: "sre"
@@ -14,24 +14,24 @@ review_status: "editorial"
 related_ids: ["purple-roe-metricas"]
 cwe_ids: []
 attack_ids: []
-language: "pt-BR"
-sha256: "6d5eb129917413485ac1e274000992e678ff00ba875e6b2db9dce38b6644c784"
+language: "en"
+sha256: "c0614a6ef28aa42e4856438059c5b0fa5ef1e1b601874daf3a1ec4b9fb014b5e"
 ---
-# Confiabilidade, SLO, orçamento de erro e recuperação
+# Reliability, SLO, error budget and recovery
 
-## Modelo e invariantes
+## Model and invariant
 
-SLI mede um resultado observável, SLO define a meta no intervalo e orçamento de erro delimita tolerância. Em segurança, cobertura de sensores e integridade de logs condicionam conclusões sobre silêncio operacional.
+SLI measures an observable result, SLO defines the target in the interval and error budget delimits tolerance. In security, sensor coverage and log integrity condition conclusions about operational silence.
 
-## Fronteira de confiança e interpretação
+## Border of trust and interpretation
 
-Um SLI calculado apenas em solicitações recebidas omite perda antes da coleta. Modele SLOs no ponto de vista do usuário ou do efeito relevante. Recuperação distingue RTO e RPO e exige reteste do serviço.
+A SLI calculated only in requests received omits loss before collection. Model SLOs from the user's point of view or the relevant effect. Recovery distinguishes RTO and RPO and requires retest of the service.
 
-## Validação com evidência sintética
+## Validation with synthetic evidence
 
-Compare perda no coletor e taxa de detecção sobre os dados presentes. A conclusão deve reportar dois denominadores e o efeito sobre monitoramento e mitigação. Registre entradas, versão do ambiente, resultados esperados, observados e limitações da amostra.
+Compare loss in the collector and detection rate on the present data. The conclusion should report two denominators and the effect on monitoring and mitigation. Register entries, environment version, expected results, observed results and sample limitations.
 
-## Referências
+## References
 
-- [Fonte primária](https://sre.google/sre-book/table-of-contents/)
-- [Aplicação à segurança](../purple/roe-metricas.md)
+- [Primary source](https://sre.google/sre-book/table-of-contents/)
+- [Application to safety](../purple/roe-metricas.md)

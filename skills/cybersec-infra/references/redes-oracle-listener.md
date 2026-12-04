@@ -1,36 +1,20 @@
-# Oracle Net e TNS Listener: inventário, correção e evidências
+# Oracle Net and TNS Listener: inventory, remediation, and evidence
 
-## Aplicabilidade do alerta histórico
+## Applicability of the historical advisory
 
-O alerta Oracle para CVE-2012-1675, também conhecido como TNS Listener Poison
-ou TNS poisoning, enumera versões específicas de Oracle Database. Use a versão
-efetiva do produto, os patches instalados e o advisory compatível para decidir
-se o alerta histórico se aplica. Um banner que identifica Oracle Net ou uma
-porta de listener acessível indica superfície exposta. O estado da correção
-depende da revisão e da configuração efetivas.
+Oracle advisory CVE-2012-1675 documents the issue often called TNS Listener Poisoning and the affected Oracle Database versions. Establish the installed edition, version, and patch level and compare them with the advisory. A listener banner or accessible port identifies a service exposure. Patch status and effective configuration require separate evidence.
 
-## Evidências para revisão defensiva
+## Evidence for defensive review
 
-Peça ao administrador uma exportação da versão e dos patches, a política de
-origem de registros de serviço e o inventário de listeners por ambiente.
-Compare registros aceitos com o conjunto de nós esperados e correlacione
-alterações inesperadas com mudanças autorizadas de topologia ou manutenção.
-Em Oracle RAC, identifique se a configuração examinada pertence a um listener
-SCAN gerenciado pelo agente de cluster. A documentação do produto descreve
-casos em que o agente determina os valores efetivos.
+Ask the administrator for the patch inventory, service-registration policy, and listener inventory for each environment. Compare accepted registrations with expected cluster members and correlate changes with authorized maintenance. For Oracle RAC, identify whether the cluster agent manages the SCAN listener. The product documentation identifies the settings controlled by that agent.
 
-## Correção e reteste
+## Remediation and retest
 
-Use a solução do fabricante aplicável à edição e à topologia. Revise restrições
-de registro de serviço conforme a documentação da versão instalada e a
-segmentação prevista para a administração do serviço. Valide por inventário
-de patches, configuração efetiva, logs existentes e comparação com a linha de
-base em ambiente próprio. Preserve a evidência de que serviços legítimos
-continuam disponíveis após a correção.
+Apply Oracle's guidance for the installed edition and topology. Review listener registration restrictions and separate the administrative network where appropriate. Verify the patch inventory, active configuration, relevant logs, and normal service availability after the change.
 
-## Fontes primárias
+## Primary sources
 
-- [Alerta Oracle CVE-2012-1675](https://www.oracle.com/security-alerts/alert-cve-2012-1675.html)
-- [Parâmetros do Oracle Net Listener, documentação 19c](https://docs.oracle.com/en/database/oracle/oracle-database/19/netrf/oracle-net-listener-parameters-in-listener-ora.html)
+- [Oracle advisory CVE-2012-1675](https://www.oracle.com/security-alerts/alert-cve-2012-1675.html)
+- [Oracle Net Listener parameters, 19c](https://docs.oracle.com/en/database/oracle/oracle-database/19/netrf/oracle-net-listener-parameters-in-listener-ora.html)
 
-Origem no pacote CyberSec 2.0.2: `redes-oracle-listener`. A fonte primária e versões aplicáveis constam no texto. SHA-256 do corpo de origem: `96b6e6b85e37be9604fc9790ce7efccf341bbe2ed36ece3a8732e679033abbce`.
+Origin in CyberSec 2.0.2: `redes-oracle-listener`. SHA-256 of the original body: `96b6e6b85e37be9604fc9790ce7efccf341bbe2ed36ece3a8732e679033abbce`.

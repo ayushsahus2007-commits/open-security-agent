@@ -41,7 +41,28 @@ python3 -m open_security_agent scan checkov checkov.json --scope examples/scanne
 python3 -m open_security_agent replay-demo
 ```
 
-The incident demo replays fictional authorization events, producing a detection alert and an explicit telemetry gap. See the [defensive coverage map](docs/defensive-coverage.md). The [evidence contract](docs/finding-schema.md) explains JSON, SARIF, scoped input and the review handoff.
+The incident demo replays fictional authorization events and reports repeated denials, a grant after revocation, and a telemetry gap. See the [defensive coverage map](docs/defensive-coverage.md). The [evidence contract](docs/finding-schema.md) explains JSON, SARIF, scoped input and the review handoff.
+
+## Install and try
+
+Run directly from GitHub with [uv](https://docs.astral.sh/uv/):
+
+```bash
+uvx --from git+https://github.com/iannini25/open-security-agent.git open-security-agent search "SQL injection"
+```
+
+The package bundles its English catalog. See the [PyPI publishing guide](docs/publish-pypi.md) for the registry setup.
+
+## Automated policy retest
+
+Run the before and after declarations through the same rules. The report includes input hashes, pointers, and the observed transition for each declaration.
+
+```bash
+python3 -m open_security_agent review examples/before/pod.json --profile linux-policy
+python3 -m open_security_agent retest-manifests before/pod.json after/pod.json --scope examples
+```
+
+The Linux policy profile has 12 rule IDs and checks supported Kubernetes workload manifests as data. The pinned [Kubernetes benchmark](docs/validation.md#kubernetes-policy-benchmark) measures precision and recall at Pod level. A local Gitleaks scan is available for an explicitly selected file. See [scanner setup and output](docs/finding-schema.md#run-gitleaks-locally).
 
 ## Try it in a minute
 
@@ -92,7 +113,7 @@ uvx --from git+https://github.com/iannini25/open-security-agent@main open-securi
 
 | Layer | What ships | What you get |
 | --- | --- | --- |
-| [Knowledge](knowledge/) | 64 technical notes across identity, APIs, cloud, containers, cryptography, detection and other domains | A searchable section, file hash and primary source |
+| [Knowledge](knowledge/) | 68 technical notes in English across identity, APIs, cloud, containers, cryptography, detection and other domains | A searchable section, file hash and primary source |
 | [Architecture](architecture/) | Six original guides and decisions | Worked cases for tenant jobs, policy adapters, approval independence, tool permissions and monitoring |
 | [Skills](skills/) | Seven portable specialties plus a project entry point | Load the review method relevant to the change |
 | [Agents](agents/) | Red, Blue, Yellow, Purple, Orange, Green, Security Review and Security Builder | Scoped handoffs from evidence to change ownership |

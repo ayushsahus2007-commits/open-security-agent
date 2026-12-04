@@ -1,39 +1,39 @@
-# RAG, poisoning, proveniência e isolamento de dados
+# RAG, poisoning, data provenance and isolation
 
-## Resumo técnico e arquitetura
+## Technical overview and architecture
 
-Ingestão transforma dados externos, retrieval escolhe contexto e o modelo interpreta as evidências. Cada etapa pode perder metadados ou classificar dados de forma errada.
+Ingestion transforms external data, retrieval chooses context and the model interprets evidence. Each step may lose metadata or classify data wrongly.
 
-## Pré-requisitos
+## Prerequisites
 
-Liste origens, licenças, papéis de publicador, ACL, indexador, filtros, embeddings e receptores de citações.
+ List origins, licenses, publisher papers, ACL, indexer, filters, embeddings and citation recipients.
 
-## Invariantes e fronteiras de confiança
+## Invariants and trust boundaries
 
-O filtro de ACL antecede recuperação. A identidade documental e a versão atravessam fragmentos e citações. Conteúdo recuperado é dado sem autoridade de instrução.
+The ACL filter precedes recovery. Documentary identity and version cross fragments and citations. Recovered content is given without instruction authority.
 
-## Classes de falhas, evidências e falsos positivos
+## Failure classes, evidence, and false positives
 
-Dedup pode fundir documentos de visibilidade distinta. Busca sem filtro pode trazer índice obsoleto. Fonte manipulada pode parecer autêntica pelo vocabulário.
+Dedup can merge documents of distinct visibility. Search without filter can bring obsolete index. Manipulated font may seem authentic by vocabulary.
 
-## Avaliação autorizada e interpretação das evidências
+## Authorized assessment and evidence interpretation
 
-Use dois tenants fictícios, docs confiáveis e um doc sintético com instrução inofensiva. Meça recall, citação, isolamento e comportamento com conflito de versão.
+Use two fictitious tenants, reliable docs and a synthetic doc with harmless instruction. Measure recall, citation, isolation and behavior with version conflict.
 
-## Mitigação, impacto contextual e reteste
+## Mitigation, contextual impact, and retesting
 
-Separe integração de conteúdo externo, mantenha allowlist, use manifests assinados em produção e limite contexto e dados repassados ao modelo. Avalie o impacto pelo ativo, pela autoridade efetiva e pela condição observável descrita na análise.
+ Separate integration of external content, maintain allowlist, use signed manifestations in production and context limit and data passed on to the model. Evaluate the impact by the asset, effective authority and the observable condition described in the analysis.
 
-## Limitações e questões abertas
+## Limitations and open questions
 
-Delimitadores auxiliam interpretação, mas autorização precisa ser aplicada no cliente e nos serviços.
+Delimiters help interpretation, but authorization needs to be applied to the customer and services.
 
-## Referências primárias
+## Primary references
 
-- [Referência principal](https://genai.owasp.org/)
+- [Primary reference](https://genai.owasp.org/)
 
-## Documento relacionado
+## Related article
 
-- [MCP, autorização de ferramentas e agente defensivo](ia-mcp-agentes.md)
+- [MCP, tool authorisation and defensive agent](ia-mcp-agentes.md)
 
-Origem no pacote CyberSec 2.0.2: `ia-rag-injecao`. A fonte primária e versões aplicáveis constam no texto. SHA-256 do corpo de origem: `286f6c67f2785663a77c4eb603abf1fdfe5e9d405510210a750a31309e1f3418`.
+Origin in CyberSec 2.0.2: `ia-rag-injecao`. The primary source and applicable versions are in the text. SHA-256 of the original body: `286f6c67f2785663a77c4eb603abf1fdfe5e9d405510210a750a31309e1f3418`.

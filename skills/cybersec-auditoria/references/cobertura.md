@@ -1,34 +1,22 @@
-# Registro de cobertura e achados
+# Coverage record and findings
 
-Registre a revisão do código e enumere as superfícies antes de revisar
-candidatos. Cada superfície recebe um estado: `revisada`, `pendente`
-ou `fora-do-escopo`. Anote a motivação. Use a contagem de
-revisadas sobre elegíveis. Uma área pendente continua no denominador.
-Evidências de outra revisão ficam históricas até nova conferência.
+Record the revision and list the surfaces before review. Mark each surface as `reviewed`, `pending`, or `out-of-scope` and give a reason. Pending surfaces stay in the denominator. Treat earlier evidence as historical until the current revision is checked.
 
-Para cada candidato, registre localização, propriedade, premissas, risco
-contextual e correção proposta. Classifique como `confirmado`,
-`precisa-validacao` ou `descartado`. Confirmação exige evidência revisada
-e superfície revisada. Uma análise estática pode provar uma propriedade
-do código. Efeitos em produção exigem evidência do ambiente correspondente.
-Releia a evidência com a hipótese alternativa e confirme se os testes
-executados cobrem a conclusão.
+Record each finding's location, security property, assumptions, contextual risk, and proposed fix. Use `confirmed`, `needs-validation`, or `dismissed`. Confirmation needs inspectable evidence on a reviewed surface. Production effects require evidence from the corresponding environment.
 
-## Formato local
+## Local format
 
 ```json
 {
   "revision": "fixture-local",
   "surfaces": [
-    {"id":"login","status":"revisada","reason":"Revisado o serviço de sessão e seus testes."},
-    {"id":"fila","status":"pendente","reason":"O manifesto do consumidor ainda precisa ser revisado."}
+    {"id": "login", "status": "reviewed", "reason": "Reviewed the session service and its tests."},
+    {"id": "consumer", "status": "pending", "reason": "The consumer manifest still needs review."}
   ],
   "findings": [
-    {"id":"A-01","surface":"fila","status":"precisa-validacao","reason":"Falta a versão efetiva da policy."}
+    {"id": "A-01", "surface": "consumer", "status": "needs-validation", "reason": "The effective policy revision is unavailable."}
   ]
 }
 ```
 
-Execute `python3 scripts/validar_registro.py /caminho/registro.json` a partir
-da pasta desta skill. O validador confere vínculos e estados e imprime a
-cobertura. Dados do projeto ficam fora do pacote da skill.
+From the skill directory, run `python3 scripts/validar_registro.py /path/to/record.json`. The validator checks references and statuses, then prints coverage counts.

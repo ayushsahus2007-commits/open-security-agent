@@ -1,6 +1,6 @@
 ---
 id: "fundamentos-memoria"
-title: "Memória virtual, ownership, voltas de alocação e evidência"
+title: "Virtual memory, ownership, allocation lifetimes, and evidence"
 domain: "fundamentos"
 subdomain: "memoria"
 source_id: "ostep"
@@ -12,26 +12,26 @@ license: "Original project synthesis"
 content_type: "synthesis"
 review_status: "editorial"
 related_ids: ["pesquisa-diagnosticos"]
-cwe_ids: []
+cwe_ids: ["CWE-119", "CWE-416", "CWE-787"]
 attack_ids: []
-language: "pt-BR"
-sha256: "47e98126af330d3844600c01fc949b0be477e3ce3d05f8a8741a407745e4c161"
+language: "en"
+sha256: "ded5669aedf81be57c9e6cf1dab2092dc81caf2c7566e17a565c52e66c1dcbdd"
 ---
-# Memória virtual, ownership, voltas de alocação e evidência
+# Virtual memory, ownership, allocation lifetimes, and evidence
 
-## Modelo e invariantes
+## Model and invariant
 
-Endereço virtual tem significado em um espaço, instante e mapa. Alocador governa o ciclo das regiões; tipos e ownership governam tempo de vida de objetos. Memória liberada pode ser reutilizada com aparência binária semelhante.
+Virtual address has meaning in a space, instant and map. Allocator governs the cycle of the regions; types and ownership govern lifetime of objects. Released memory can be reused with similar binary appearance.
 
-## Fronteira de confiança e interpretação
+## Border of trust and interpretation
 
-Mapeie endereço, instância da alocação, uso e local de liberação. Separe falha de autorização de página, uso após fim de vida e símbolo incorreto. Relatório do sanitizer depende do binário instrumentado.
+Map address, allocation instance, use and release location. Separate page authorization failure, end-of-life use and incorrect symbol. Sanitizer report depends on instrumented binary.
 
-## Validação com evidência sintética
+## Validation with synthetic evidence
 
-Compare dois diagnósticos sintéticos com o mesmo endereço, IDs de alocação diferentes e builds distintos. Exija associação correta ao build e formule correção de ownership e critério de regressão. Registre entradas, versão do ambiente, resultados esperados, observados e limitações da amostra.
+Compare two synthetic diagnoses with the same address, different allocation IDs and different builds. Requires correct association to build and form ownership correction and regression criteria. Register entries, environment version, expected results, observed and sample limitations.
 
-## Referências
+## References
 
-- [Fonte primária](https://pages.cs.wisc.edu/~remzi/OSTEP/)
-- [Aplicação à segurança](../pesquisa/diagnosticos.md)
+- [Primary source](https://pages.cs.wisc.edu/~remzi/OSTEP/)
+- [Application to safety](../pesquisa/diagnosticos.md)

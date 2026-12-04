@@ -1,6 +1,6 @@
 ---
 id: "gestao-evidencia-relatorio"
-title: "Relatórios de risco residual, retestes e métricas de cobertura"
+title: " Residual risk reports, retests and coverage metrics"
 domain: "gestao"
 subdomain: "evidencia-relatorio"
 source_id: "nist"
@@ -14,45 +14,45 @@ review_status: "editorial"
 related_ids: ["gestao-priorizacao-cve"]
 cwe_ids: []
 attack_ids: []
-language: "pt-BR"
-sha256: "0a32481108661a31f56e8ea381636896f3fb5b3fc79e96c63effbfe158678ab6"
+language: "en"
+sha256: "e2539f900c631a1d9eff656d126d72ec3cf4ef70191b2a3447cd2ea418d30e76"
 ---
-# Relatórios de risco residual, retestes e métricas de cobertura
+# Residual risk reports, retests and coverage metrics
 
-## Resumo técnico e arquitetura
+## Technical overview and architecture
 
-Um achado associa propriedade violada, evidência, impacto contextual, correção e teste de aceitação. Exceção registra decisão e validade.
+A finding associates violated property, evidence, contextual impact, correction and acceptance test. Exception records decision and validity.
 
-## Pré-requisitos
+## Prerequisites
 
-Liste escopo, versões, donos, evidências, critérios de conclusão e janela de validação.
+ List scope, versions, owners, evidence, completion criteria and validation window.
 
-## Invariantes e fronteiras de confiança
+## Invariants and trust boundaries
 
-A métrica precisa de denominador, classe de elegibilidade, janela e regra para casos inconclusivos. Cada reteste liga build, configuração e resultado.
+The metric needs denominator, eligibility class, window and rule for inconclusive cases. Each retest connects build, configuration and result.
 
-## Classes de falhas, evidências e falsos positivos
+## Failure classes, evidence, and false positives
 
-Contagem de tickets fechados pode esconder regressões. Evidência de configuração indica intenção enquanto evidência de teste mede comportamento observado.
+ Counting closed tickets can hide regressions. Evidence of configuration indicates intent while test evidence measures observed behavior.
 
-## Avaliação autorizada e interpretação das evidências
+## Authorized assessment and evidence interpretation
 
-Use relatório sintético de dois ambientes, IDs de evidência e reteste positivo, negativo e incompleto. Diferencie estado observado e de manutenção.
+Use synthetic report from two environments, evidence IDs and positive, negative and incomplete retest. Differentiate observed and maintenance status.
 
-## Mitigação, impacto contextual e reteste
+## Mitigation, contextual impact, and retesting
 
-Defina SLA, responsável, teste e critério de reabertura por achado. Versione decisão de risco e data de revisão. Avalie o impacto pelo ativo, pela autoridade efetiva e pela condição observável descrita na análise.
+ Set SLA, responsible, test and criterion of reopening by finding. Versify risk decision and review date. Evaluate the impact by the asset, the effective authority and the observable condition described in the analysis.
 
-## Limitações e questões abertas
+## Limitations and open questions
 
-Concluir risco reduzido exige evidência coerente com fronteiras e ameaças. Populações desconhecidas exigem cobertura indeterminada.
+Concluding reduced risk requires evidence consistent with borders and threats. Unknown populations require undetermined coverage.
 
-## Referências primárias
+## Primary references
 
-- [Referência principal](https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final)
-- [Referência complementar](https://www.first.org/epss/how-it-works.html)
-- [Referência complementar](https://www.cisa.gov/known-exploited-vulnerabilities-catalog)
+- [Primary reference](https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final)
+- [Additional reference](https://www.first.org/epss/how-it-works.html)
+- [Additional reference](https://www.cisa.gov/known-exploited-vulnerabilities-catalog)
 
-## Documento relacionado
+## Related article
 
-- [Priorização com CVE, CWE, CVSS, EPSS e KEV](priorizacao-cve.md)
+- [Prioritization with CVE, CWE, CVSS, EPSS and KEV](priorizacao-cve.md)

@@ -15,7 +15,9 @@ Open the Open Security Agent checkout as a workspace. Give the client access to 
 
 The project includes eight native role declarations for each of Codex and Claude. The other entries use role briefs on demand. Host versions and permissions determine tool and model access. The profile for Harness emphasizes skills and the catalog. The terminal CLI can perform the manifest or browser check separately. [Validation by client](validation.md)
 
-## Optional MCP for the local catalog
+## MCP for the local catalog and evidence tools
+
+The stdio server supports SDK 1.29 and 2.3. The installation extra permits both major versions. The protocol checks exercise resource listing, resource reads, and tool calls on both.
 
 From the checkout, create a virtual environment using Python 3.11 or later:
 
@@ -24,7 +26,7 @@ python3 -m venv .venv
 .venv/bin/python -m pip install -r requirements-mcp.txt
 ```
 
-In a client's MCP settings, add a **stdio** server named `open_security_agent`. Choose the absolute path to `.venv/bin/python` for the executable and the absolute path to `integrations/mcp_server.py` as its single argument. On Windows use `.venv\Scripts\python.exe`. The server locates the index relative to its own file. It publishes `open-security-agent://notes/<id>` resources, `find_notes` and `list_domains`. Some clients show tools but omit resource browsing in the UI. The same list is available through the CLI.
+In a client's MCP settings, add a **stdio** server named `open_security_agent`. Choose the absolute path to `.venv/bin/python` for the executable and the absolute path to `integrations/mcp_server.py` as its single argument. On Windows use `.venv\Scripts\python.exe`. The server locates the index relative to its own file. It publishes `open-security-agent://notes/<id>` resources, `find_notes` and `list_domains`. Some clients show tools but omit resource browsing in the UI. The same list is available through the CLI. The server also supports `retest_manifests` for built-in static policy checks over two supplied JSON manifests.
 
 ## Harness web profile on Kali
 

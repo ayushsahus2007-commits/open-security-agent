@@ -16,6 +16,16 @@ Each finding contains an ID, scanner and rule, optional relative location, optio
 
 Normalized output intentionally omits raw matches, token values, messages, snippets, and source contents. Identifier fields can still disclose internal paths or package names. Keep original reports and any sensitive normalized output private.
 
+## Run Gitleaks locally
+
+Install [Gitleaks 8.30.0](https://github.com/gitleaks/gitleaks/releases/tag/v8.30.0) and supply its absolute executable path. Select one POSIX-scoped text file up to 256 KiB.
+
+```bash
+open-security-agent scan-secrets config/settings.env --scope "$PWD" --gitleaks /usr/local/bin/gitleaks
+```
+
+Gitleaks receives the bounded input on stdin. The wrapper uses a fresh working directory, a cleared environment, and a deadline. It keeps only rule ID, relative file path, and line. The result carries the input hash and a projected JSON export whose hash is referenced by the normalized report. Use `--format sarif` to emit only SARIF. Findings remain `unresolved` until reviewed. Checkov and OSV-Scanner use report import.
+
 ## Verify and retest
 
 1. Use `verify` with the normalized report and the original JSON. It regenerates the normalized report and checks exact equality. A successful hash check validates provenance and reproducibility from the supplied bytes.

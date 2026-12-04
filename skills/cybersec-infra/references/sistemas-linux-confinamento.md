@@ -1,39 +1,39 @@
-# Linux, serviços e composição de isolamento
+# Linux, services and isolation composition
 
-## Resumo técnico e arquitetura
+## Technical overview and architecture
 
-DAC controla proprietário e modo, capabilities dividem autoridade, namespaces delimitam visão, cgroups regulam recursos e seccomp restringe syscalls. LSM aplica política adicional.
+DAC controls owner and mode, capabilities divide authority, namespaces delimit vision, cgroups regulate resources and secimp restricts syscalls. LSM applies additional policy.
 
-## Pré-requisitos
+## Prerequisites
 
-Colete kernel, distro, supervisor, UID/GID, capabilities, namespaces, seccomp, LSM, mounts e logs.
+ Collect kernel, distro, supervisor, UID/GID, capabilities, namesspaces, secump, LSM, mounts and logs.
 
-## Invariantes e fronteiras de confiança
+## Invariants and trust boundaries
 
-Defaults devem cair no privilégio mínimo efetivo. A proteção depende de montagem, descritores abertos, capabilities efetivas e contexto LSM. Logs de negação precisam de origem e timestamp.
+ Defaults should fall into the minimum effective privilege. Protection depends on assembly, open descriptors, effective capabilities and LSM context. Denial logs need origin and timestamp.
 
-## Classes de falhas, evidências e falsos positivos
+## Failure classes, evidence, and false positives
 
-Serviço configurado com restrições pode herdar contexto mais amplo. Timeout, LSM e erro de permissão DAC podem produzir sintomas semelhantes.
+Service configured with restrictions can inherit broader context. Timeout, LSM and DAC permission error can produce similar symptoms.
 
-## Avaliação autorizada e interpretação das evidências
+## Authorized assessment and evidence interpretation
 
-Estude unidade systemd e fixtures de eventos. Confirme UIDs efetivos, conjuntos de capabilities, mounts esperados, syscall de aplicação benigna e limites de cgroup.
+ Study systemd unit and fixtures of events. Confirm effective UIDs, sets of capabilities, expected mounts, syscall of benign application and cgroup limits.
 
-## Mitigação, impacto contextual e reteste
+## Mitigation, contextual impact, and retesting
 
-Combine isolamento de filesystem, identidades dedicadas, seccomp, LSM e atualizações. Reteste boot limpo, recarga, rotação e caminhos de persistência de dados legítimos. Avalie o impacto pelo ativo, pela autoridade efetiva e pela condição observável descrita na análise.
+Combine filesystem isolation, dedicated identities, secconmp, LSM and updates. Clean boot retest, recharge, rotation and legitimate data persistence paths. Evaluate the impact by the asset, effective authority, and the observable condition described in the analysis.
 
-## Limitações e questões abertas
+## Limitations and open questions
 
-A presença de seccomp confirma filtragem. A segurança depende do filtro efetivo e da fronteira do host.
+Seccomp's presence confirms filtering. Security depends on effective filter and host border.
 
-## Referências primárias
+## Primary references
 
-- [Referência principal](https://docs.kernel.org/userspace-api/seccomp_filter.html)
+- [Primary reference](https://docs.kernel.org/userspace-api/seccomp_filter.html)
 
-## Documento relacionado
+## Related article
 
-- Windows, tokens de acesso e proteção de serviços
+- Windows, service access and protection tokens
 
-Origem no pacote CyberSec 2.0.2: `sistemas-linux-confinamento`. A fonte primária e versões aplicáveis constam no texto. SHA-256 do corpo de origem: `28498a63d2442d3d3cbbd81d647b863496910d9dc9b774b51021baadd732f588`.
+Origin in CyberSec 2.0.2: `sistemas-linux-confinamento`. The primary source and applicable versions are in the text. SHA-256 of the original body: `28498a63d2442d3d3cbbd81d647b863496910d9dc9b774b51021baadd732f588`.

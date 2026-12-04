@@ -2,15 +2,15 @@
   "profile": "warm FTS only, one process, top 3, 20 repetitions",
   "python": "3.12.16",
   "sqlite": "3.53.1",
-  "index_bytes": 380928,
-  "queries_timed": 300,
-  "positive": 12,
-  "top1": 12,
-  "top3": 12,
+  "index_bytes": 397312,
+  "queries_timed": 380,
+  "positive": 16,
+  "top1": 16,
+  "top3": 16,
   "negative": 3,
   "empty_as_expected": 3,
   "median_ms": 0.019,
-  "p95_ms": 0.033,
+  "p95_ms": 0.03,
   "results": {
     "TNS listener": [
       "redes-oracle-listener"
@@ -29,7 +29,7 @@
       "cripto-crypto-state",
       "fundamentos-cripto-aplicada"
     ],
-    "custódia": [
+    "evidence custody": [
       "forense-custodia"
     ],
     "SBOM provenance": [
@@ -52,8 +52,20 @@
       "deteccao-sigma-qualidade",
       "deteccao-detection-contract"
     ],
-    "guloseima sideral": [],
+    "astral dessert": [],
     "qzvxlmnop": [],
-    "saturnian patisserie": []
+    "saturnian patisserie": [],
+    "SQL injection": [
+      "web-sql-injection"
+    ],
+    "XSS": [
+      "web-xss"
+    ],
+    "SSRF": [
+      "web-ssrf"
+    ],
+    "prompt injection": [
+      "ia-prompt-injection"
+    ]
   }
 }

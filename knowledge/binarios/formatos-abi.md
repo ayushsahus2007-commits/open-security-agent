@@ -1,6 +1,6 @@
 ---
 id: "binarios-formatos-abi"
-title: "ELF, PE, Mach-O e fronteiras de ABI"
+title: " ELF, PE, Mach-O and ABI borders"
 domain: "binarios"
 subdomain: "formatos-abi"
 source_id: "linux"
@@ -14,43 +14,43 @@ review_status: "editorial"
 related_ids: ["binarios-mitigacoes"]
 cwe_ids: []
 attack_ids: []
-language: "pt-BR"
-sha256: "2065e2481996b2cc4a9b2803bac079fe4721845e79d8bb57dde05378eb176f8e"
+language: "en"
+sha256: "7bba76fe9c021555d78f185e17aba8a42a7675146acb6eacf890150beccbecf8"
 ---
-# ELF, PE, Mach-O e fronteiras de ABI
+# ELF, PE, Mach-O and ABI borders
 
-## Resumo técnico e arquitetura
+## Technical overview and architecture
 
-ELF usa segments e sections, PE usa seu layout e diretórios, Mach-O usa load commands. ABI fixa chamada, registradores, alinhamento e representação de dados.
+ ELF uses segments and sections, PE uses its layout and directories, Mach-O uses load commands. ABI fixed call, registers, alignment and data representation.
 
-## Pré-requisitos
+## Prerequisites
 
-Registre arquitetura (x86-64/ARM64), toolchain, build ID, símbolos e configuração do loader de binários benignos.
+ Register architecture (x86-64/ARM64), toolchain, build ID, symbols and loader configuration of benign binaries.
 
-## Invariantes e fronteiras de confiança
+## Invariants and trust boundaries
 
-O parser deve aplicar limites de arquivo, alinhamento, overflow de offsets e distinção entre bytes em disco e em memória. Símbolos precisam corresponder ao mesmo build.
+The parser must apply file limits, alignment, offset overflow, and distinction between bytes on disk and memory. Symbols must match the same build.
 
-## Classes de falhas, evidências e falsos positivos
+## Failure classes, evidence, and false positives
 
-Arquivo truncado e parsing com endianness errado produzem estrutura aparente. Símbolos de versão diferente distorcem stack traces.
+Truncated file and parsing with wrong endianness produce apparent structure. Different version symbols distort stack tracks.
 
-## Avaliação autorizada e interpretação das evidências
+## Authorized assessment and evidence interpretation
 
-Compare metadados estáticos a mapeamentos de processo de um executável benigno. Trabalhe com offsets relativos, build IDs e funções pequenas de referência.
+Compare static metadata to process mappings of a benign executable. Work with relative offsets, build IDs and small reference functions.
 
-## Mitigação, impacto contextual e reteste
+## Mitigation, contextual impact, and retesting
 
-Valide limites de truncamento e ranges, use bibliotecas maduras e reteste arquivos íntegros e fixtures sem estrutura completa. Avalie o impacto pelo ativo, pela autoridade efetiva e pela condição observável descrita na análise.
+ Validate truncation limits and ranges, use mature libraries and retest intact files and fixtures without complete structure. Evaluate the impact by asset, effective authority and observable condition described in the analysis.
 
-## Limitações e questões abertas
+## Limitations and open questions
 
-A análise em uma arquitetura não comprova cobertura das demais. Verifique a ABI de cada plataforma.
+ Analysis in one architecture does not confirm coverage of the others. Check the ABI of each platform.
 
-## Referências primárias
+## Primary references
 
-- [Referência principal](https://docs.kernel.org/arch/x86/shstk.html)
+- [Primary reference](https://docs.kernel.org/arch/x86/shstk.html)
 
-## Documento relacionado
+## Related article
 
-- [ASLR, DEP, CFI e evidência de mitigação em execução](mitigacoes.md)
+- [ASLR, DEP, CFI and evidence of ongoing mitigation](mitigacoes.md)

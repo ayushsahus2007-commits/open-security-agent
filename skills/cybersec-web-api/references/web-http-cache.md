@@ -1,41 +1,41 @@
-# Consistência de HTTP, parsers e cache compartilhado
+# HTTP Consistency, parsers and shared cache
 
-## Resumo técnico e arquitetura
+## Technical overview and architecture
 
-A cadeia converte método, URI, autoridade, cabeçalhos e framing. O cache tem chave, variantes, política de armazenamento, freshness e revalidação.
+The chain converts method, URI, authority, headers and frame. The cache has key, variants, storage policy, freshness and revalidation.
 
-## Pré-requisitos
+## Prerequisites
 
-Liste CDN, reverse proxies, origens, versões HTTP, redirects e regras de chave de cache. Separe configurado, publicado e observado.
+ List CDN, reverse proxies, backgrounds, HTTP versions, redirects and cache key rules. Separate configured, published and observed.
 
-## Invariantes e fronteiras de confiança
+## Invariants and trust boundaries
 
-Decisão de acesso e roteamento devem usar interpretação canônica consistente. Uma resposta personalizada exige política explícita sobre compartilhamento e variação. Identidade verificada no edge precisa de ligação à identidade da origem.
+Access decision and routing should use consistent canonical interpretation. A personalized response requires explicit policy on sharing and variation. Identity verified in the edge needs to link to the identity of the origin.
 
-## Classes de falhas, evidências e falsos positivos
+## Failure classes, evidence, and false positives
 
-Headers influentes omitidos da chave, divergência de normalização e regras de cache em conflito podem causar exposição ou inconsistência. Stale e revalidation explicam divergência legítima.
+Influenced key heads, divergence of normalization and conflicted cache rules may cause exposure or inconsistency. Stale and revalidation explain legitimate divergence.
 
-## Avaliação autorizada e interpretação das evidências
+## Authorized assessment and evidence interpretation
 
-Use fixtures locais com dois perfis fictícios e represente cada decisão como chave, origem, versão e resultado. Compare traces de objetos públicos e privados sem payloads ofensivos.
+Use local fixtures with two fictional profiles and represent each decision as key, source, version and result. Compare traces of public and private objects without offensive payloads.
 
-## Mitigação, impacto contextual e reteste
+## Mitigation, contextual impact, and retesting
 
-Defina política explícita para respostas privadas, alinhe normalização e rejeite entradas ambíguas por padrão no parser. Reteste variantes, revalidação, cache miss e mudança de sessão. Avalie o impacto pelo ativo, pela autoridade efetiva e pela condição observável descrita na análise.
+ Define explicit policy for private responses, align normalization and reject ambiguous entries by default in parser. Retest variants, revalidation, miss cache and session change. Evaluate the impact by the asset, effective authority and the observable condition described in the analysis.
 
-## Limitações e questões abertas
+## Limitations and open questions
 
-Headers Age e Vary precisam de análise conjunta com o CDN. Prova de exposição exige evidência do conteúdo e do contexto. Consulte RFC 9110 e 9112.
+ Heads Age and Vary need joint analysis with the CDN. Exposure proof requires evidence of content and context. See RFC 9110 and 9112.
 
-## Referências primárias
+## Primary references
 
-- [Referência principal](https://www.rfc-editor.org/rfc/rfc9111.html)
-- [Referência complementar](https://www.rfc-editor.org/rfc/rfc9110.html)
-- [Referência complementar](https://www.rfc-editor.org/rfc/rfc6265.html)
+- [Primary reference](https://www.rfc-editor.org/rfc/rfc9111.html)
+- [Additional reference](https://www.rfc-editor.org/rfc/rfc9110.html)
+- [Additional reference](https://www.rfc-editor.org/rfc/rfc6265.html)
 
-## Documento relacionado
+## Related article
 
-- [Sessões, origem e fronteiras navegador-servidor](web-sessoes-origem.md)
+- [Sessions, origin and browser-server trust boundaries](web-sessoes-origem.md)
 
-Origem no pacote CyberSec 2.0.2: `web-http-cache`. A fonte primária e versões aplicáveis constam no texto. SHA-256 do corpo de origem: `dc918560f33b9943546c564e235ce64a9c21da86c5690f65248630cc4d7d82ae`.
+Origin in CyberSec 2.0.2: `web-http-cache`. The primary source and applicable versions are in the text. SHA-256 of the original body: `dc918560f33b9943546c564e235ce64a9c21da86c5690f65248630cc4d7d82ae`.

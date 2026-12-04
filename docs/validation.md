@@ -1,43 +1,36 @@
-# Release validation · 0.1.0 · 2026-12-04
+# Validation
 
-## Executed locally
+## What is measured
 
-| Surface | Check and result |
+| Surface | Reproduction |
 | --- | --- |
-| Python CLI | The demo found K01 and K02 before correction and marked both corrected in the after-manifest. The three other declarations stayed passing. |
-| Independent role walkthrough | A separate review agent followed the project skill, opened both manifests and reported the same two declarations and their lines. The guide now states that compare accepts two generated reports. |
-| Static checks | Pod and six template kinds, inherited and overridden properties, unsupported inputs, reorder, resource identity, redaction and renames were exercised. |
-| Architecture example | SQLite tests verified tenant-bound object selection, rejection after revocation and a single delivery after retry. This is a model of the queue boundary. |
-| SARIF | Tests cover relative and indirect locations, rule indices, suppression metadata and omission of external paths. |
-| Catalog and MCP | All 70 article paths and digests matched. A real stdio client initialized the server, listed the catalog resources, read the Oracle note and received a ranked result through a tool call. |
-| Browser input layer | A real loopback HTTP fixture tested successful reading, redirect rejection, content type rejection and size limits. Scope checks reject external addresses, query strings and credentials. |
-| Chromium | Three Playwright DOM tests are supplied. Local execution could not launch Chromium because the executable was absent and the binary download returned HTTP 403. The configured CI job installs Chromium and runs the tests. CI has not run in the new repository. The separate visual panel was not verified interactively. |
-| Client adapters | Verified the project instruction files, eight TOML role definitions and eight Claude role definitions against the canonical briefs. Tested portable installation and reinstallation, including a collision with a locally edited skill. |
-| DeepSeek Harness | Version 0.2.2-rc.5 composed the profile with default open_security_agent and the MCP entry. Booted the web service on loopback in an isolated temporary home. An unauthenticated HTTP request to its root returned 401. No provider login or model turn was used. |
-| Codex, Claude Code, Cursor, Grok Build and Antigravity | Project formats and files were checked. Interactive model sessions in these five products were not exercised. |
-| Package | Fresh extraction, compiled Python, packaged index, CLI, relative links and test suite checked before release. |
+| English knowledge | `python tools/verify_release.py` verifies links, 74 document hashes, and 19 labeled queries. Tests check first results and CWE mappings for SQL injection, XSS, SSRF, and prompt injection. |
+| MCP stdio | CI runs the same resource and tool round-trip against SDK 1.29.0 and SDK 2.3.0. |
+| Manifest retest | `python -m open_security_agent retest-manifests before/pod.json after/pod.json --scope examples` applies the 12-rule Linux policy profile to both inputs. The tests verify before/after hashes, matched observations, namespace or identity mismatches, scoped file reads, and data minimization. |
+| Gitleaks | CI runs the actual 8.30.0 binary on an inert fixture with a synthetic secret and on its clean counterpart. The test checks the redacted, normalized output and the evidence hash. |
+| Report normalization | `python evaluation/evidence_benchmark.py` covers duplicate handling and source traceability on synthetic scanner outputs. |
+| Retrieval latency | `python evaluation/benchmark.py` repeats the labeled queries against warm local SQLite. [Results](../evaluation/results.json) |
+| Packaging | The [release workflow](../.github/workflows/publish-pypi.yml) checks the wheel and source distribution and runs the installed CLI outside the checkout. |
 
-**Suite result:** 27 tests discovered, 24 passed, 3 optional Chromium tests skipped locally. The test suite targets Python 3.11+ with FTS5. The published measurement used Python 3.12.16 and SQLite 3.53.1.
+## Kubernetes policy benchmark
 
-## Reproduce
+The [upstream Pod Security Admission suite](https://github.com/kubernetes/pod-security-admission/tree/10e6c1c6e18a2981bab6b401583650caf6b10164/test/testdata/restricted/v1.35) supplies pass/fail labels. A Pod is flagged when at least one rule returns `review`. The runner reads the pinned Git objects, normalizes fixture names, and skips the Windows-only case. It reads manifests without applying them to a cluster. The evaluation uses 98 supported fixtures and one unsupported fixture.
+
+| Profile | True positives | False positives | True negatives | False negatives | Precision | Recall |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Legacy | 11 | 0 | 22 | 65 | 100% | 14.47% |
+| Linux policy | 63 | 1 | 21 | 13 | 98.44% | 82.89% |
+
+The extra alert is a volume with no explicit source in the manifest. Misses include AppArmor, SELinux, sysctls, and probe and lifecycle hosts. The corpus measures policy labels on Kubernetes upstream test fixtures. Results do not measure production vulnerability detection, exploitability, or performance against other products. See the [per-fixture results](../evaluation/kubernetes-results.json).
 
 ```bash
-python3 -m open_security_agent demo
-python3 tools/verify_release.py
-python3 -m unittest discover -s tests -v
-python3 evaluation/benchmark.py
+git clone --depth 1 --branch v0.35.0 https://github.com/kubernetes/pod-security-admission.git /tmp/osa-kubernetes-fixtures
+python -m pip install PyYAML==6.0.3
+python evaluation/kubernetes_benchmark.py /tmp/osa-kubernetes-fixtures --check evaluation/kubernetes-results.json
 ```
 
-For the optional runs, install requirements-mcp.txt and requirements-browser.txt in a venv, then run `python -m playwright install chromium` and `OPEN_SECURITY_AGENT_TEST_BROWSER=1 python -m unittest discover -s tests -v`. When optional packages are absent, their tests report a skip.
+## Evidence limits
 
-## Retrieval and coverage boundaries
+A `corrected-declaration` transition means the same built-in rule observed a policy issue before and a passing declaration after. Workload behavior, effective deployment policy, reachability, and third-party scanner findings require their own evidence. Run authorized functional regressions in the owning application's test environment and attach results through the evidence workflow.
 
-The benchmark is single-process, warm local SQLite, with 15 labeled queries repeated 20 times. It excludes startup, model inference, user interaction and end-to-end engagement time. The labels are maintained by the project. Search quality for free-form questions, new domains or independent users remains unmeasured. [Cases](../evaluation/queries.json) · [Measured latency and individual rankings](../evaluation/results.json)
-
-The 64 security notes and six architecture notes support manual reasoning across many domains. The deterministic manifest rules cover five Kubernetes declarations. Their pass count cannot be generalized to all Kubernetes controls. Browser evidence covers declared forms. SARIF evidence records an upstream tool's candidate. Account-level client access, deployment behavior, incident response time and comparative efficiency against other projects have not been benchmarked.
-
-## Branding update
-
-Open Security Agent was previously named Cutline Security. The CLI now uses `python3 -m open_security_agent`, and the MCP and agent identifiers use the open_security_agent prefix. The prior Harness startup test used the former name. The renamed profile was checked with configuration composition.
-
-AWS adapter tests cover pagination, active and historical records, unknown public status, omission of raw fields and invalid or duplicate data. The AWS demo is synthetic.
+The existing Portuguese corpus was translated with a local translation model and a terminology pass. Its source links, document identities, and digests are verified. Individual translations can still benefit from expert editorial review.

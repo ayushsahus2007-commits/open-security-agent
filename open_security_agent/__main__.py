@@ -7,10 +7,10 @@ import sys
 import tempfile
 from pathlib import Path
 
-from . import catalog, coverage, finding
+from . import catalog, coverage, finding, secret_scan
 from .inputs import read_scoped
 from .aws import triage_aws
-from .review import audit, compare
+from .review import PROFILES, audit, compare, retest_manifests
 from .replay import demo as replay_demo
 from .sarif import triage
 
@@ -53,6 +53,11 @@ def main():
     find.add_argument("--limit", type=int, choices=range(1,11), default=3, metavar="1..10")
     check = commands.add_parser("review", help="review a Kubernetes JSON manifest")
     check.add_argument("manifest", type=Path)
+    check.add_argument("--profile", choices=PROFILES, default="legacy")
+    policy = commands.add_parser("retest-manifests", help="evaluate two Linux workload declarations")
+    policy.add_argument("before")
+    policy.add_argument("after")
+    policy.add_argument("--scope", type=Path, required=True)
     sarif = commands.add_parser("sarif", help="triage an existing SARIF 2.1.0 report")
     sarif.add_argument("report", type=Path)
     aws = commands.add_parser("aws-findings", help="triage an existing IAM Access Analyzer JSON report")
@@ -65,6 +70,11 @@ def main():
     scan.add_argument("report")
     scan.add_argument("--scope", type=Path, required=True)
     scan.add_argument("--format", choices=("json", "sarif"), default="json")
+    secrets = commands.add_parser("scan-secrets", help="run local Gitleaks on a scoped text file")
+    secrets.add_argument("source")
+    secrets.add_argument("--scope", type=Path, required=True)
+    secrets.add_argument("--gitleaks", type=Path, required=True)
+    secrets.add_argument("--format", choices=("json", "sarif"), default="json")
     verify = commands.add_parser("verify", help="verify normalized evidence against its source export")
     verify.add_argument("report")
     verify.add_argument("original")
@@ -99,6 +109,10 @@ def main():
         data = finding.scan(args.tool, read_scoped(args.scope, args.report))
         if args.format == "sarif":
             data = finding.sarif(data)
+    elif args.command == "scan-secrets":
+        data = secret_scan.scan(args.gitleaks, args.scope, args.source)
+        if args.format == "sarif":
+            data = finding.sarif(data["report"])
     elif args.command == "verify":
         data = finding.verify(finding.parse(read_scoped(args.scope, args.report)),
                               read_scoped(args.scope, args.original))
@@ -119,7 +133,9 @@ def main():
     elif args.command == "replay-demo":
         data = replay_demo()
     elif args.command == "review":
-        data = audit(args.manifest.read_bytes())
+        data = audit(args.manifest.read_bytes(), args.profile)
+    elif args.command == "retest-manifests":
+        data = retest_manifests(*(read_scoped(args.scope, name) for name in (args.before, args.after)))
     elif args.command == "sarif":
         data = triage(args.report.read_bytes())
     elif args.command == "aws-findings":

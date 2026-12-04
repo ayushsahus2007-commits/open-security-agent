@@ -1,14 +1,19 @@
 """Expose the packaged catalog over MCP stdio. Start with the environment that has mcp installed."""
+import hashlib
 from contextlib import closing
+from importlib.metadata import version
 from typing import Any, Literal
 
-from mcp.server.fastmcp import FastMCP
-from mcp.server.fastmcp.resources import TextResource
-from open_security_agent import coverage as review_coverage, finding
+if version("mcp").split(".")[0] == "1":
+    from mcp.server.fastmcp import FastMCP as MCPServer
+else:
+    from mcp.server import MCPServer
+
+from open_security_agent import coverage as review_coverage, finding, review
 from open_security_agent.__main__ import database
 from open_security_agent.catalog import ROOT, catalog, search
 
-app = FastMCP("open-security-agent-knowledge")
+app = MCPServer("open-security-agent-knowledge")
 
 
 @app.tool()
@@ -58,6 +63,12 @@ def retest(before_json: str, after_json: str, finding_id: str,
 
 
 @app.tool(structured_output=True)
+def retest_manifests(before_json: str, after_json: str) -> dict[str, Any]:
+    """Execute built-in static policy checks over two Linux workload JSON declarations."""
+    return review.retest_manifests(before_json.encode("utf-8"), after_json.encode("utf-8"))
+
+
+@app.tool(structured_output=True)
 def coverage(ledger_json: str | None = None) -> dict[str, Any]:
     """Describe supported review methods or summarize a supplied coverage ledger."""
     if ledger_json is None:
@@ -65,19 +76,27 @@ def coverage(ledger_json: str | None = None) -> dict[str, Any]:
     return review_coverage.assess(finding.parse(ledger_json.encode("utf-8")))
 
 
+def resource_reader(text: str):
+    def read_note() -> str:
+        return text
+
+    return read_note
+
+
 def register_resources():
-    import hashlib
     with closing(database()) as db:
         notes = catalog(db)
     for note in notes:
         path = (ROOT / note["path"]).resolve()
-        if not any(path.is_relative_to(ROOT / d) for d in ("knowledge","architecture")):
+        if not any(path.is_relative_to(ROOT / d) for d in ("knowledge", "architecture")):
             raise ValueError("Invalid article path")
         raw = path.read_bytes()
         if hashlib.sha256(raw).hexdigest() != note["sha256"]:
             raise ValueError(f"Index differs from {note['path']}. Run python -m open_security_agent index.")
-        app.add_resource(TextResource(uri="open-security-agent://notes/"+note["id"], name=note["title"],
-                                      description=note["path"], mime_type="text/markdown", text=raw.decode("utf-8")))
+        app.resource("open-security-agent://notes/" + note["id"], name=note["id"],
+                     title=note["title"], description=note["path"], mime_type="text/markdown")(
+                         resource_reader(raw.decode("utf-8"))
+                     )
 
 
 def main():

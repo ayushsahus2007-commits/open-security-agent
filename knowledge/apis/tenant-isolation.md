@@ -1,6 +1,6 @@
 ---
 id: "apis-tenant-isolation"
-title: "Isolamento multi-tenant sob concorrência, filas e pooling"
+title: "Multi-tenant isolation under concurrency, queues and pooling"
 domain: "apis"
 subdomain: "tenant-isolation"
 source_id: "owasp-api"
@@ -12,47 +12,47 @@ license: "Original project synthesis"
 content_type: "synthesis"
 review_status: "editorial"
 related_ids: ["apis-isolamento-tenant"]
-cwe_ids: []
+cwe_ids: ["CWE-639", "CWE-862"]
 attack_ids: []
-language: "pt-BR"
-sha256: "95f708da9b0774db0fb17e2e5922bc14d8cee1037b7a5af0b9202b48224493d0"
+language: "en"
+sha256: "f7195108030196f9e882ddc50c906f28ce8f7628c33d7b76ab43215a2f963740"
 ---
-# Isolamento multi-tenant sob concorrência, filas e pooling
+# Multi-tenant isolation under concurrency, queues and pooling
 
-## Resumo técnico e arquitetura
+## Technical overview and architecture
 
-Gateway, API, workers e banco observam identidades em momentos diferentes. Uma requisição autorizada às 10h não prova que um job seja autorizado às 11h. Modele as arestas como tuplas (ator, autoridade, tenant, objeto, ação, instante). Distinguir execução delegada pelo usuário de uma tarefa institucional muda a regra de reautorização. A segunda precisa de um principal de serviço e política explícita.
+ Gateway, API, workers and database observe identities at different times. An authorized request at 10am does not prove that a job is authorized at 11am. Model the edges as tuples (actor, authority, tenant, object, action, instant). Distinguishing execution delegated by the user of an institutional task changes the reauthorization rule. The second needs a major service and explicit policy.
 
-## Pré-requisitos e fronteiras
+## Prerequisites and borders
 
-Reúna rotas, resolvers, jobs, nomes de cache e ciclo da conexão. Para cada aresta, identifique quem cria, quem valida e quem consome o identificador de tenant. O tenant do corpo pode selecionar contexto previamente autorizado. O armazenamento deve continuar aplicando escopo na consulta e nas relações. RLS pode oferecer proteção adicional quando sua implantação não permite bypass acidental.
+ Gather routes, resolves, jobs, cache names and connection cycle. For each edge, identify who creates, who validates and who consumes the tenant identifier. The body tenant can select previously authorized context. Storage must continue applying scope in query and relationships. RLS may offer additional protection when its deployment does not allow accidental bypass.
 
-## Invariantes e falhas de projeto
+## Invariants and project failures
 
-| Fronteira | Invariante | Evidência útil |
+| Border | Invariant | Useful evidence |
 |---|---|---|
-| API → SQL | Cada objeto e relação pertencem ao escopo autorizado | Consulta, role ativa e predicate efetivo |
-| Transação → pool | Contexto vinculado à transação é descartado ao encerrá-la | Trace de acquisição/retorno da conexão e resultado em dois escopos |
-| API → fila | Mensagem vincula tipo, autoridade e referências | DTO, versão, produção e decisão no consumo |
-| Worker → storage | Artefato e link têm tenant, identidade e expiração definidos | Tipo de URL, política e metadata do artefato |
-| API → cache | Identidade de visibilidade integra a chave e invalidação | Chave sem dados pessoais, TTL e motivo do cache hit |
+| API → SQL | Each object and relation belongs to the authorized scope | Query, active role and effective predicate |
+| Transaction → pool | Context linked to the transaction is discarded when closing it | Connection acquisition/return trace and result in two scopes |
+| API → queue | Message links type, authority and references | DTO, version, production and decision on consumption |
+| Worker → storage | Artifact and link have defined tenant, identity and expiration | Artefact URL type, policy and metadata |
+| API → cache | Visibility identity integrates key and invalidation | Key without personal data, TTL and cache motive hit |
 
-A presença de tenant no campo JWT não comprova vinculação a objetos. Um worker que aceita a afirmação feita pela aplicação deve distingui-la de dados editáveis no payload. Um cache de autorização baseado só no ID do objeto assume um ID global e política estável, duas propriedades que precisam de comprovação.
+The presence of a tenant in the JWT field does not prove binding to objects. A worker who accepts the assertion made by the application must distinguish it from editable data in the payload. An authorization cache based only on the object ID assumes a stable global ID and policy, two properties that need proof.
 
-## Evidência, avaliação segura e falsos positivos
+## Evidence, safe assessment and false positives
 
-Crie dois tenants próprios com recurso de mesmo identificador local e um usuário em cada. A matriz varia tenant, papel, ação, versão e estado do objeto. Inclua uma autorização revogada entre enfileiramento e execução. Compare a decisão esperada, trace local, contagem de linhas e presença do artefato. Com um pool de uma conexão, rode fixtures sequenciais separadas por commit e rollback. Teste primeiro o principal autorizado, depois o outro tenant e depois uma execução sem contexto. Uma resposta 404 pode representar ocultação legítima, recurso inexistente ou falha de escopo. Compare com os registros da decisão e com o estado do artefato.
+ Create two own tenants with the same local identifier feature and one user in each. The matrix varies tenant, role, action, version and object status. Include a revoked authorization between queue and execution. Compare the expected decision, local trace, line count and artifact presence. With a pool of a connection, run sequential fixtures separated by commit and rollback. First test the main authorized, then the other tenant and then a non-context execution. A 404 response may represent legitimate concealment, non-existent resource or scope failure. Compare the decision records and the artifact status.
 
-## Mitigação, impacto contextual e reteste
+## Mitigation, contextual impact, and retesting
 
-A política de autorização deve ser acionada em cada consumidor protegido. Propague contexto autenticado ou referenciado pelo servidor, limite a duração, particione chaves e prefira constraints incorporando tenant nas relações. Em PostgreSQL, confirme a política RLS vigente e o papel efetivo. Avalie owner, `BYPASSRLS`, uso de `FORCE ROW LEVEL SECURITY` e ciclo transacional antes de atribuir cobertura. Para transações assíncronas, defina se o executor revalida acesso do usuário ou opera sob uma política de serviço independente. Reteste leitura, alteração, exportação, revogação e inexistência. O critério de aceitação exige nenhuma leitura, alteração ou artefato entre fronteiras e o caso autorizado ainda funcional.
+ Authorization policy must be triggered in each protected consumer. Propose authenticated or referenced context by the server, limit duration, partition keys and prefer constraints by incorporating tenants into relationships. In PostgreSQL, confirm the current RLS policy and the effective role. `BYPASSRLS`, use of `FORCE ROW LEVEL SECURITY` and transactional cycle before assigning coverage. For asynchronous transactions, define whether the executor revalidated user access or operates under an independent service policy. Retest reading, alteration, export, revocation and non-existence. The acceptance criterion requires no reading, alteration or artifact between borders and the authorized case still functional.
 
-## Limitações
+## Limitations
 
-Fixtures confirmam contratos observados. Replicação, reprocessamento e restauração de backup têm caminhos próprios. Sem observação do consumo de fila, a cobertura termina no pedido.
+ Fixtures confirm observed contracts. Replication, reprocessing and backup restoration have their own paths. Without observing queue consumption, the coverage ends on request.
 
-## Referências primárias
+## Primary references
 
 - [OWASP API Security](https://owasp.org/API-Security/)
 - [PostgreSQL Row Security Policies](https://www.postgresql.org/docs/current/ddl-rowsecurity.html)
-- [Autorização por objeto](isolamento-tenant.md)
+- [Object-level authorization](isolamento-tenant.md)

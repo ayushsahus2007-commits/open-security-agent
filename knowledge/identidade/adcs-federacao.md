@@ -1,6 +1,6 @@
 ---
 id: "identidade-adcs-federacao"
-title: "AD CS, federação, MFA e governança de certificados"
+title: "AD CS, federation, MFA and certificate governance"
 domain: "identidade"
 subdomain: "adcs-federacao"
 source_id: "microsoft"
@@ -12,45 +12,45 @@ license: "Original project synthesis"
 content_type: "synthesis"
 review_status: "editorial"
 related_ids: ["identidade-ad-grafo"]
-cwe_ids: []
+cwe_ids: ["CWE-295", "CWE-732"]
 attack_ids: []
-language: "pt-BR"
-sha256: "7a54f63c2271573aa96ff05ff6e7ca0a5da90154d1c30796c91fe05a65694cae"
+language: "en"
+sha256: "31951cd9fa870d433b2625cdad13de20934b34ebcd007f511b46ecd04cdab25c"
 ---
-# AD CS, federação, MFA e governança de certificados
+# AD CS, federation, MFA and certificate governance
 
-## Resumo técnico e arquitetura
+## Technical overview and architecture
 
-A CA valida inscrição, emite certificado e mantém estado de revogação. A federação transforma claims e propaga confiança entre emissores. MFA protege a etapa de autenticação.
+CA validates registration, issues certificate and maintains a state of revocation. The federation transforms clays and propagates trust between emitters. MFA protects the authentication step.
 
-## Pré-requisitos
+## Prerequisites
 
-Catalogue CAs, templates, EKUs, ACL de emissão, identidade federada, recovery, MFA e ciclo de revogação.
+Catalogue CAs, templates, EKUs, emission ACL, federated identity, recovery, MFA and revocation cycle.
 
-## Invariantes e fronteiras de confiança
+## Invariants and trust boundaries
 
-Uso de certificado para identidade requer associação inequívoca, escopo de emissão mínimo e validação de EKU e status. Alteração de MFA e recuperação exigem identidade forte.
+Use of certificate for identity requires unambiguous association, minimum emission scope and validation of EKU and status. Change of MFA and recovery require strong identity.
 
-## Classes de falhas, evidências e falsos positivos
+## Failure classes, evidence, and false positives
 
-Template amplo, claim mapeada incorretamente ou revogação indisponível ampliam confiança. Renovação planejada e inscrição de máquina podem parecer emissão suspeita.
+ Wide template, mismapped clay or unavailable revocation increase confidence. Planned renewal and machine enrollment may seem suspicious emission.
 
-## Avaliação autorizada e interpretação das evidências
+## Authorized assessment and evidence interpretation
 
-Compare versão do template, sujeito esperado, approval e usuário que solicitou em registros sintéticos. Exercite rotação e revogação com certificados de uma CA de teste.
+Compare version of the template, expected subject, approval and user you requested in synthetic records. Exercise rotation and revocation with certificates of a test CA.
 
-## Mitigação, impacto contextual e reteste
+## Mitigation, contextual impact, and retesting
 
-Separe administração de template, CA e aplicações. Restrinja enrollment, aplique MFA resistente a phishing onde couber e reteste o fluxo de recuperação. Avalie o impacto pelo ativo, pela autoridade efetiva e pela condição observável descrita na análise.
+ Separate template administration, AC and applications. Restrict enrollment, apply phishing resistant MFA where fit and retest the recovery flow. Evaluate the impact by the asset, effective authority and the observable condition described in the analysis.
 
-## Limitações e questões abertas
+## Limitations and open questions
 
-Revogação depende de cache e comportamento do consumidor. Uma autenticação forte anterior não garante classificação correta do principal federado.
+Repeal depends on caching and consumer behavior. An earlier strong authentication does not guarantee correct ranking of the main federated.
 
-## Referências primárias
+## Primary references
 
-- [Referência principal](https://learn.microsoft.com/en-us/windows-server/identity/ad-cs/active-directory-certificate-services-overview)
+- [Primary reference](https://learn.microsoft.com/en-us/windows-server/identity/ad-cs/active-directory-certificate-services-overview)
 
-## Documento relacionado
+## Related article
 
-- [Active Directory, Kerberos e grafo efetivo de privilégios](ad-grafo.md)
+- [Active Directory, Kerberos and effective privilege graphs](ad-grafo.md)

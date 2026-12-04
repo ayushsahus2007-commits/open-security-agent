@@ -1,6 +1,6 @@
 ---
 id: "fundamentos-grafos"
-title: "Grafos, alcance transitivo e governança"
+title: " Graphs, transitive reachability, and governance"
 domain: "fundamentos"
 subdomain: "grafos"
 source_id: "mit-mcs"
@@ -14,24 +14,24 @@ review_status: "editorial"
 related_ids: ["identidade-ad-grafo"]
 cwe_ids: []
 attack_ids: []
-language: "pt-BR"
-sha256: "f69b8f51a23cecdf443495066dc91be8d548e97e57b4bebb52017ebd653194ec"
+language: "en"
+sha256: "538c6e02d210ba9fd30cd15e26d2f906f955b2f2675a1e7c996703b7a49d7e4c"
 ---
-# Grafos, alcance transitivo e governança
+# Graphs, transitive reachability, and governance
 
-## Modelo e invariantes
+## Model and invariant
 
-Modele identidade, role e recurso como vértices. Rotule arestas por ação, validade, versão e condições. Fecho transitivo identifica caminhos candidatos. Uma cadeia só é efetiva se as condições puderem coexistir no mesmo estado.
+Model identity, scroll and feature as vertices. Label edges per action, validity, version and conditions. Transitive closing identifies candidate paths. A string is only effective if conditions can coexist in the same state.
 
-## Fronteira de confiança e interpretação
+## Border of trust and interpretation
 
-Uma aresta de administração potencial e uma aresta de leitura direta têm semânticas distintas. Um grafo stale pode esconder efeito de replicação ou revogação. Diferencie alcance possível e decisão confirmada.
+A potential administration edge and a direct reading edge have distinct semantics. A stale graph can hide replication or revocation effect. Differentiate possible scope and confirmed decision.
 
-## Validação com evidência sintética
+## Validation with synthetic evidence
 
-Forneça um grafo ACL fictício com nesting e uma aresta vencida. Compare caminho observável e candidato, com prova curta ou dado faltante. Registre entradas, versão do ambiente, resultados esperados, observados e limitações da amostra.
+ Provide a fictional ACL graph with nesting and an expired edge. Compare observable and candidate path with short proof or missing data. Register entries, environment version, expected results, observed results and sample limitations.
 
-## Referências
+## References
 
-- [Fonte primária](https://ocw.mit.edu/courses/6-042j-mathematics-for-computer-science-spring-2015/)
-- [Aplicação à segurança](../identidade/ad-grafo.md)
+- [Primary source](https://ocw.mit.edu/courses/6-042j-mathematics-for-computer-science-spring-2015/)
+- [Application to safety](../identidade/ad-grafo.md)

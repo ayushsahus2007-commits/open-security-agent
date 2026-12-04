@@ -1,41 +1,41 @@
-# Sessões, origem e fronteiras navegador-servidor
+# Sessions, origin and browser-server trust boundaries
 
-## Resumo técnico e arquitetura
+## Technical overview and architecture
 
-O navegador aplica política de origem, transporte, cookies e CSP. O backend aplica autorização, valida parâmetros e controla o egress. Parsers inserem dados em contextos SQL, HTML, URL e template distintos.
+The browser applies policy of origin, transport, cookies and CSP. The backend applies authorization, validates parameters and controls egress. Parsers inserts data into different SQL, HTML, URL and template contexts.
 
-## Pré-requisitos
+## Prerequisites
 
-Inventarie identidade, cookies, CSP, CORS, renderização e funções que buscam URLs. Registre configuração por ambiente.
+Invent identity, cookies, CSP, CORS, rendering and functions that seek URLs. Register configuration by environment.
 
-## Invariantes e fronteiras de confiança
+## Invariants and trust boundaries
 
-Sessões precisam de renovação após alteração de privilégio. Cada sink exige parâmetro tipado ou encoding contextual. Fetches do backend exigem política de destinos aplicada também após resolução e redirect.
+ Sessions need renewal after privilege change. Each sink requires typed parameter or contextual encoding. Backend fetches require destination policy applied also after resolution and redirect.
 
-## Classes de falhas, evidências e falsos positivos
+## Failure classes, evidence, and false positives
 
-Cookie compartilhado entre subdomínios expande a fronteira. CSP Report-Only gera evidência de política observada. Transições check-then-write sem atomicidade enfraquecem regras de negócio.
+ Cookie shared between subdomains expands the border. CSP Report-Only generates evidence of observed policy. Check-then-write transitions without atomicity weaken business rules.
 
-## Avaliação autorizada e interpretação das evidências
+## Authorized assessment and evidence interpretation
 
-Revise rotas e sinks em código próprio. Use entradas benignas, testes de matriz por perfil e transações concorrentes de fixtures para verificar limites de saldo ou quota.
+Review routes and sinks in your own code. Use benign entries, profile matrix tests, and concurrent fixture transactions to check balance or quota limits.
 
-## Mitigação, impacto contextual e reteste
+## Mitigation, contextual impact, and retesting
 
-Use APIs parametrizadas, cookies com escopo mínimo, validação de origem quando aplicável, egress controlado e restrições transacionais. Reteste mudança de sessão, timeout, concorrência e estados negados. Avalie o impacto pelo ativo, pela autoridade efetiva e pela condição observável descrita na análise.
+Use parameterized APIs, cookies with minimal scope, origin validation when applicable, controlled egress and transactional restrictions. Retest session change, timeout, competition and denied states. Evaluate the impact by the asset, effective authority and observable condition described in the analysis.
 
-## Limitações e questões abertas
+## Limitations and open questions
 
-CORS condiciona leitura entre origens e autorização permanece no servidor. CSP limita impacto de certas falhas. Verifique perfil real do navegador e efeitos de extensões.
+CORS conditions reading between sources and authorization remains on the server. CSP limits the impact of certain failures. Check actual browser profile and extensions effects.
 
-## Referências primárias
+## Primary references
 
-- [Referência principal](https://owasp.org/www-project-application-security-verification-standard/)
-- [Referência complementar](https://www.rfc-editor.org/rfc/rfc9110.html)
-- [Referência complementar](https://www.rfc-editor.org/rfc/rfc6265.html)
+- [Primary reference](https://owasp.org/www-project-application-security-verification-standard/)
+- [Additional reference](https://www.rfc-editor.org/rfc/rfc9110.html)
+- [Additional reference](https://www.rfc-editor.org/rfc/rfc6265.html)
 
-## Documento relacionado
+## Related article
 
-- [Consistência de HTTP, parsers e cache compartilhado](web-http-cache.md)
+- [HTTP Consistency, parsers and shared cache](web-http-cache.md)
 
-Origem no pacote CyberSec 2.0.2: `web-sessoes-origem`. A fonte primária e versões aplicáveis constam no texto. SHA-256 do corpo de origem: `22f816063b591e21a4d79c6e7d77e6e154524d3a59c466542b0e974c57e7b7bf`.
+Origin in CyberSec 2.0.2: `web-sessoes-origem`. The primary source and applicable versions are in the text. SHA-256 of the original body: `22f816063b591e21a4d79c6e7d77e6e154524d3a59c466542b0e974c57e7b7bf`.

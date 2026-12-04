@@ -1,6 +1,6 @@
 ---
 id: "fundamentos-hardware"
-title: "Hardware, TLB, proteção de memória e isolamento"
+title: " Hardware, TLB, memory protection and insulation"
 domain: "fundamentos"
 subdomain: "hardware"
 source_id: "riscv"
@@ -14,24 +14,24 @@ review_status: "editorial"
 related_ids: ["binarios-mitigacoes"]
 cwe_ids: []
 attack_ids: []
-language: "pt-BR"
-sha256: "484910c444f42daa7bfadbd8ad0b7edfc4fb330e9ee3f7bca48aeb2480c022f9"
+language: "en"
+sha256: "dc6691690ffd552791143463c3dd87f2d9aff3a37c848a4807fcf8436c3bd60a"
 ---
-# Hardware, TLB, proteção de memória e isolamento
+# Hardware, TLB, memory protection and insulation
 
-## Modelo e invariantes
+## Model and invariant
 
-Tradução de endereços e direitos de página dependem de arquitetura, implementação, virtualização e gerenciamento do SO. TLB guarda traduções; mudanças de mapeamento exigem coerência conforme mecanismo documentado.
+ Translation of addresses and page rights depend on architecture, implementation, virtualization and management of the OS. TLB stores translations; mapping changes require coherence as documented mechanism.
 
-## Fronteira de confiança e interpretação
+## Border of trust and interpretation
 
-Compare arquitetura exposta ao guest com capacidades do host e estado efetivo. Registre por processador e build se NX e proteções de fluxo aplicam-se a módulos relevantes.
+Compare architecture exposed to guest with host capabilities and effective status. Register by processor and build if NX and flow protections apply to relevant modules.
 
-## Validação com evidência sintética
+## Validation with synthetic evidence
 
-Uma VM de teste anuncia mitigação de memória no kernel, e um artefato falta no inventário. Distinguir CPUID, configuração e enforcement observado. Registre entradas, versão do ambiente, resultados esperados, observados e limitações da amostra.
+A test VM announces memory mitigation in the kernel, and a missing artifact in the inventory. Distinguishing CPUID, configuration and enforcement observed. Register entries, environment version, expected results, observed results, and sample limitations.
 
-## Referências
+## References
 
-- [Fonte primária](https://docs.riscv.org/reference/isa/priv/priv-index.html)
-- [Aplicação à segurança](../binarios/mitigacoes.md)
+- [Primary source](https://docs.riscv.org/reference/isa/priv/priv-index.html)
+- [Application to safety](../binarios/mitigacoes.md)

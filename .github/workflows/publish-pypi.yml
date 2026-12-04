@@ -1,0 +1,63 @@
+name: Publish to PyPI
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: Version in pyproject.toml on main
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    if: github.repository == 'iannini25/open-security-agent' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    env:
+      REQUESTED_VERSION: ${{ inputs.version }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Validate release version
+        run: |
+          python - <<'PY'
+          import os, pathlib, tomllib
+          from open_security_agent import __version__
+          version = tomllib.loads(pathlib.Path("pyproject.toml").read_text())["project"]["version"]
+          if not version == __version__ == os.environ["REQUESTED_VERSION"]:
+              raise SystemExit("Version does not match this release")
+          PY
+      - name: Build and check distributions
+        run: |
+          python -m pip install build twine
+          python tools/verify_release.py
+          python -m unittest discover -s tests
+          python -m build
+          python -m twine check --strict dist/*
+          python -m venv "$RUNNER_TEMP/osa-smoke"
+          "$RUNNER_TEMP/osa-smoke/bin/python" -m pip install --no-index dist/*.whl
+          cd "$RUNNER_TEMP"
+          osa-smoke/bin/open-security-agent search "SQL injection"
+          osa-smoke/bin/open-security-agent demo
+      - uses: actions/upload-artifact@v4
+        with:
+          name: python-distributions
+          path: dist/
+          if-no-files-found: error
+
+  publish:
+    needs: build
+    runs-on: ubuntu-latest
+    environment: pypi
+    permissions:
+      id-token: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: python-distributions
+          path: dist/
+      - uses: pypa/gh-action-pypi-publish@release/v1
