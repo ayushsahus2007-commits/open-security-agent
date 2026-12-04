@@ -14,11 +14,13 @@ UPSTREAM_COMMIT = "10e6c1c6e18a2981bab6b401583650caf6b10164"
 UPSTREAM = "https://github.com/kubernetes/pod-security-admission"
 
 
-def evaluate(directory):
+def evaluate(directory, suite_version="v1.35"):
     revision = subprocess.check_output(["git", "-C", str(directory), "rev-parse", "HEAD"], text=True).strip()
     if revision != UPSTREAM_COMMIT:
         raise ValueError(f"Expected {UPSTREAM_COMMIT}, got {revision}")
-    suite = directory / "test/testdata/restricted/v1.35"
+    if not suite_version.startswith("v1.") or not suite_version[3:].isdigit():
+        raise ValueError("Use a suite version such as v1.35")
+    suite = directory / "test/testdata/restricted" / suite_version
     cases = []
     for label in ("pass", "fail"):
         files = sorted((suite / label).glob("*.yaml"))
@@ -50,7 +52,7 @@ def evaluate(directory):
         tp = counts["tp"]
         counts["precision"] = round(tp / (tp + counts["fp"]), 4) if tp + counts["fp"] else None
         counts["recall"] = round(tp / (tp + counts["fn"]), 4) if tp + counts["fn"] else None
-    return {"upstream": UPSTREAM, "revision": revision, "suite": "Restricted v1.35",
+    return {"upstream": UPSTREAM, "revision": revision, "suite": f"Restricted {suite_version}",
             "unit": "one Pod; any review observation predicts rejection", "cases": len(rows),
             "profiles": profiles, "results": rows}
 
@@ -58,9 +60,10 @@ def evaluate(directory):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("checkout", type=Path)
+    parser.add_argument("--suite", default="v1.35", help="upstream Restricted suite version (default v1.35)")
     parser.add_argument("--check", type=Path, help="fail if the measured result differs from the published baseline")
     args = parser.parse_args()
-    data = evaluate(args.checkout)
+    data = evaluate(args.checkout, args.suite)
     if args.check and json.loads(args.check.read_text()) != data:
         parser.exit(1, "Benchmark differs from the published baseline. Inspect and update intentional changes.\n")
     print(json.dumps(data, indent=2))

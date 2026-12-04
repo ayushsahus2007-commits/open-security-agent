@@ -84,6 +84,92 @@ def additional_container_checks(rows, prefix, locator, security, pod_pointer, po
     host_ports = [mapping(port).get("hostPort", 0) for port in array(container.get("ports", []))]
     policy_result(rows, prefix, "K12", container_path + "/ports",
                   all(type(port) is int and port == 0 for port in host_ports), "Avoid binding a host port.")
+    policy_result(rows, prefix, "K13", locator + "/appArmorProfile",
+                  apparmor_type_allowed(security.get("appArmorProfile")), APPARMOR_GUIDANCE)
+    policy_result(rows, prefix, "K14", locator + "/seLinuxOptions",
+                  selinux_allowed(security.get("seLinuxOptions")), SELINUX_GUIDANCE)
+    hosts = []
+    for field in ("livenessProbe", "readinessProbe", "startupProbe"):
+        hosts += handler_hosts(container.get(field), f"{container_path}/{field}")
+    lifecycle = mapping(container.get("lifecycle") or {})
+    for field in ("postStart", "preStop"):
+        hosts += handler_hosts(lifecycle.get(field), f"{container_path}/lifecycle/{field}")
+    policy_result(rows, prefix, "K15", hosts[0] if hosts else container_path,
+                  not hosts, "Remove the host override from probes and lifecycle handlers.")
+
+
+SELINUX_TYPES = frozenset({"", "container_t", "container_init_t", "container_kvm_t", "container_engine_t"})
+SAFE_SYSCTLS = frozenset({
+    "kernel.shm_rmid_forced", "net.ipv4.ip_local_port_range", "net.ipv4.tcp_syncookies",
+    "net.ipv4.ping_group_range", "net.ipv4.ip_unprivileged_port_start", "net.ipv4.ip_local_reserved_ports",
+    "net.ipv4.tcp_keepalive_time", "net.ipv4.tcp_fin_timeout", "net.ipv4.tcp_keepalive_intvl",
+    "net.ipv4.tcp_keepalive_probes", "net.ipv4.tcp_rmem", "net.ipv4.tcp_wmem",
+})
+APPARMOR_PREFIX = "container.apparmor.security.beta.kubernetes.io/"
+APPARMOR_GUIDANCE = "Use the RuntimeDefault or a Localhost AppArmor profile, never Unconfined."
+SELINUX_GUIDANCE = "Use an allowed SELinux type and leave user and role unset."
+
+
+def _walk(obj, pointer):
+    for part in pointer[1:].split("/"):
+        obj = mapping(obj.get(part))
+    return obj
+
+
+def escape(token):
+    return token.replace("~", "~0").replace("/", "~1")
+
+
+def text(value):
+    if value is not None and not isinstance(value, str):
+        raise ValueError("Expected a string value")
+    return value or ""
+
+
+def apparmor_type_allowed(profile):
+    if profile is None:
+        return True
+    return text(mapping(profile).get("type")) in ("RuntimeDefault", "Localhost")
+
+
+def selinux_allowed(options):
+    if options is None:
+        return True
+    options = mapping(options)
+    return (text(options.get("type")) in SELINUX_TYPES
+            and not text(options.get("user")) and not text(options.get("role")))
+
+
+def handler_hosts(handler, at):
+    if handler is None:
+        return []
+    handler = mapping(handler)
+    found = []
+    for kind in ("httpGet", "tcpSocket"):
+        action = handler.get(kind)
+        if action is not None and text(mapping(action).get("host")):
+            found.append(f"{at}/{kind}/host")
+    return found
+
+
+def pod_level_checks(rows, resource, security_pointer, pod_security, pod_meta, meta_pointer):
+    policy_result(rows, resource, "K13", security_pointer + "/appArmorProfile",
+                  apparmor_type_allowed(pod_security.get("appArmorProfile")), APPARMOR_GUIDANCE)
+    annotations = mapping(pod_meta.get("annotations") or {})
+    for key in sorted(annotations):
+        if key.startswith(APPARMOR_PREFIX):
+            value = text(annotations[key])
+            policy_result(rows, f"{resource}/annotation/{key[len(APPARMOR_PREFIX):]}", "K13",
+                          f"{meta_pointer}/annotations/{escape(key)}",
+                          not value or value == "runtime/default" or value.startswith("localhost/"),
+                          APPARMOR_GUIDANCE)
+    policy_result(rows, resource, "K14", security_pointer + "/seLinuxOptions",
+                  selinux_allowed(pod_security.get("seLinuxOptions")), SELINUX_GUIDANCE)
+    unsafe = [index for index, entry in enumerate(array(pod_security.get("sysctls") or []))
+              if text(mapping(entry).get("name")) not in SAFE_SYSCTLS]
+    policy_result(rows, resource, "K16",
+                  f"{security_pointer}/sysctls/{unsafe[0]}" if unsafe else security_pointer + "/sysctls",
+                  not unsafe, "Use only sysctls in the Pod Security Standards safe set.")
 
 
 def audit(raw, profile="legacy"):
@@ -117,11 +203,17 @@ def audit(raw, profile="legacy"):
         observation(rows, resource, pointer, spec, rule, default=False if profile == "linux-policy" else None)
     if profile == "linux-policy":
         volumes = array(spec.get("volumes", []))
+        # Upstream admission checks each declared source against the allowlist; it does not
+        # require exactly one source, which is the API server's separate validation concern.
         policy_result(rows, resource, "K07", pointer + "/volumes",
-                      all(len(set(mapping(volume)) - {"name"}) == 1
-                          and set(volume) - {"name"} <= VOLUME_TYPES for volume in volumes),
+                      all(set(mapping(volume)) - {"name"} <= VOLUME_TYPES for volume in volumes),
                       "Use a supported Restricted policy volume type.")
     pod_security = mapping(spec.get("securityContext", {}))
+    if profile == "linux-policy":
+        pod_meta = meta if kind == "Pod" else mapping(
+            _walk(obj, pointer.rsplit("/spec", 1)[0]).get("metadata", {}))
+        meta_pointer = "/metadata" if kind == "Pod" else pointer.rsplit("/spec", 1)[0] + "/metadata"
+        pod_level_checks(rows, resource, pointer + "/securityContext", pod_security, pod_meta, meta_pointer)
     if not isinstance(spec.get("containers"), list) or not spec["containers"]:
         raise ValueError("At least one container required")
     names = set()

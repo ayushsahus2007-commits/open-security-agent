@@ -6,7 +6,7 @@
 | --- | --- |
 | English knowledge | `python tools/verify_release.py` verifies links, 74 document hashes, and 19 labeled queries. Tests check first results and CWE mappings for SQL injection, XSS, SSRF, and prompt injection. |
 | MCP stdio | CI runs the same resource and tool round-trip against SDK 1.29.0 and SDK 2.3.0. |
-| Manifest retest | `python -m open_security_agent retest-manifests before/pod.json after/pod.json --scope examples` applies the 12-rule Linux policy profile to both inputs. The tests verify before/after hashes, matched observations, namespace or identity mismatches, scoped file reads, and data minimization. |
+| Manifest retest | `python -m open_security_agent retest-manifests before/pod.json after/pod.json --scope examples` applies the 16-rule Linux policy profile to both inputs. The tests verify before/after hashes, matched observations, namespace or identity mismatches, scoped file reads, and data minimization. |
 | Gitleaks | CI runs the actual 8.30.0 binary on an inert fixture with a synthetic secret and on its clean counterpart. The test checks the redacted, normalized output and the evidence hash. |
 | Report normalization | `python evaluation/evidence_benchmark.py` covers duplicate handling and source traceability on synthetic scanner outputs. |
 | Retrieval latency | `python evaluation/benchmark.py` repeats the labeled queries against warm local SQLite. [Results](../evaluation/results.json) |
@@ -19,9 +19,9 @@ The [upstream Pod Security Admission suite](https://github.com/kubernetes/pod-se
 | Profile | True positives | False positives | True negatives | False negatives | Precision | Recall |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
 | Legacy | 11 | 0 | 22 | 65 | 100% | 14.47% |
-| Linux policy | 63 | 1 | 21 | 13 | 98.44% | 82.89% |
+| Linux policy | 76 | 0 | 22 | 0 | 100% | 100% |
 
-The extra alert is a volume with no explicit source in the manifest. Misses include AppArmor, SELinux, sysctls, and probe and lifecycle hosts. The corpus measures policy labels on Kubernetes upstream test fixtures. Results do not measure production vulnerability detection, exploitability, or performance against other products. See the [per-fixture results](../evaluation/kubernetes-results.json).
+The Linux policy profile implements the Restricted checks that apply to Linux Pods, including AppArmor profiles and annotations, SELinux options, the safe sysctl set, and probe and lifecycle host overrides. Earlier releases missed those four checks and flagged one multi-source volume; the per-rule history is in Git. The same code also classifies every supported fixture in the upstream Restricted v1.31, v1.32 and v1.34 suites correctly; run the benchmark with `--suite` to reproduce. A perfect score on a public suite is a regression floor, not a claim of complete coverage. The corpus measures policy labels on Kubernetes upstream test fixtures. Results do not measure production vulnerability detection, exploitability, or performance against other products. See the [per-fixture results](../evaluation/kubernetes-results.json).
 
 ```bash
 git clone --depth 1 --branch v0.35.0 https://github.com/kubernetes/pod-security-admission.git /tmp/osa-kubernetes-fixtures
