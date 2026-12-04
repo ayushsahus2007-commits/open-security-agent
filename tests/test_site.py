@@ -20,7 +20,7 @@ class QuietHandler(SimpleHTTPRequestHandler):
                      "requires Playwright Chromium")
 class ProjectSiteTest(unittest.TestCase):
     def test_layout_copy_and_reduced_motion(self):
-        from playwright.sync_api import sync_playwright
+        from playwright.sync_api import expect, sync_playwright
 
         with tempfile.TemporaryDirectory() as staging, sync_playwright() as playwright:
             root = Path(staging)
@@ -54,7 +54,7 @@ class ProjectSiteTest(unittest.TestCase):
                         "(el) => getComputedStyle(el).animationName"
                     ), "none")
                     page.get_by_role("button", name="Copy command").click()
-                    self.assertEqual(page.get_by_role("status").inner_text(), "Copied.")
+                    expect(page.get_by_role("status")).to_have_text("Copied.")
                     self.assertEqual(page.evaluate("navigator.clipboard.readText()"),
                                      "python3 -m open_security_agent demo")
                 finally:
