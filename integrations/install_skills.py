@@ -22,8 +22,9 @@ def identical(source, target):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("client", choices=(*TARGETS, "both", "ambos"), default="both", nargs="?")
-    parser.add_argument("--project", "--projeto", type=Path, default=Path.cwd())
+    parser.add_argument("client", type=lambda value: "both" if value == "ambos" else value, choices=(*TARGETS, "both"), default="both", nargs="?")
+    parser.add_argument("--project", type=Path, default=Path.cwd())
+    parser.add_argument("--projeto", dest="project", type=Path, help=argparse.SUPPRESS)
     args = parser.parse_args()
     project = args.project.resolve()
     if not project.is_dir():
@@ -32,7 +33,7 @@ def main():
     skills = sorted(p for p in base.iterdir() if (p / "SKILL.md").is_file())
     if not skills:
         parser.error("The package has no skills.")
-    targets = ("codex", "claude") if args.client in ("both", "ambos") else (args.client,)
+    targets = ("codex", "claude") if args.client == "both" else (args.client,)
     pending = []
     for client in targets:
         parent = project / TARGETS[client]

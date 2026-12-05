@@ -62,3 +62,17 @@ class AssessmentTest(unittest.TestCase):
             digest.return_value.hexdigest.return_value = "wrong"
             with self.assertRaisesRegex(ValueError, "failed integrity check"):
                 self.plan()
+
+    def test_evidence_verification_distinguishes_reference_states(self):
+        raw = b'{"a/b":{"~key":[null]},"private":"value-should-not-appear"}'
+        invalid = b'{"decision":"allow","decision":"deny"}'
+        self.inv["surfaces"][0]["artifacts"] = [
+            {"kind": "observation", "sha256": hashlib.sha256(value).hexdigest(), "pointer": pointer}
+            for value, pointer in ((raw, "/a~1b/~0key/0"), (raw, "/a~1b/~0key/00"), (raw + b" ", ""),
+                                   (invalid, "/decision"))
+        ]
+        result = assessment.verify_evidence(json.dumps(self.inv).encode(), [raw, invalid])
+        self.assertEqual([row["state"] for row in result["references"]],
+                         ["verified-reference", "missing-pointer", "missing-document", "invalid-document"])
+        self.assertNotIn("value-should-not-appear", str(result))
+        self.assertNotIn("/a~1b/~0key/0", str(result))

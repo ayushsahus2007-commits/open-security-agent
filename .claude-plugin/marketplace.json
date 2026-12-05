@@ -5,16 +5,16 @@
     "url": "https://github.com/iannini25"
   },
   "metadata": {
-    "description": "Open Security Agent — AI-powered cybersecurity team plugin with 8 specialist agents, 8 portable skills, and 95+ searchable security playbooks.",
-    "version": "0.4.1",
+    "description": "Open Security Agent — AI-powered cybersecurity team plugin with 8 specialist agents, 8 portable skills, and 101 indexed security and architecture notes.",
+    "version": "0.4.2",
     "homepage": "https://opensecurityagent.bernardoiannini.com/"
   },
   "plugins": [
     {
       "name": "open-security-agent",
       "source": "./",
-      "description": "AI-powered cybersecurity team plugin for coding agents: Phase 0 stack discovery, 98 indexed knowledge and architecture notes, evidence-led Red Team review, systemic fixes, and automated retesting.",
-      "version": "0.4.1",
+      "description": "AI-powered cybersecurity team plugin for coding agents: Phase 0 stack discovery, 101 indexed knowledge and architecture notes, evidence-led Red Team review, systemic fixes, and automated retesting.",
+      "version": "0.4.2",
       "author": {
         "name": "Bernardo Araújo Iannini",
         "url": "https://github.com/iannini25"

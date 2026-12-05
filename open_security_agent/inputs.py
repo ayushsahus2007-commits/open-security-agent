@@ -6,7 +6,7 @@ from pathlib import PurePosixPath
 from .finding import MAX_BYTES
 
 
-def read_scoped(root, name):
+def read_scoped(root, name, *, limit=MAX_BYTES):
     if os.name != "posix" or not hasattr(os, "O_NOFOLLOW"):
         raise ValueError("Scoped file access requires POSIX; use inline report input through MCP")
     path = PurePosixPath(name)
@@ -22,11 +22,11 @@ def read_scoped(root, name):
         fd = os.open(path.parts[-1], os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK, dir_fd=directory)
         with os.fdopen(fd, "rb") as source:
             info = os.fstat(source.fileno())
-            if not stat.S_ISREG(info.st_mode) or info.st_size > MAX_BYTES:
-                raise ValueError("Input must be a regular file of at most 8 MiB")
-            raw = source.read(MAX_BYTES + 1)
-            if len(raw) > MAX_BYTES:
-                raise ValueError("Input exceeds 8 MiB")
+            if not stat.S_ISREG(info.st_mode) or info.st_size > limit:
+                raise ValueError(f"Input must be a regular file of at most {limit} bytes")
+            raw = source.read(limit + 1)
+            if len(raw) > limit:
+                raise ValueError(f"Input exceeds {limit} bytes")
             return raw
     finally:
         os.close(directory)

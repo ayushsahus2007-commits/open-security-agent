@@ -9,7 +9,7 @@ content_type: "synthesis"
 language: "en"
 review_status: "editorial"
 cwe_ids: ["CWE-22", "CWE-73", "CWE-434"]
-related_ids: ["web-xss", "sistemas-linux-confinamento"]
+related_ids: ["web-xss", "systems-linux-confinement"]
 ---
 # Path traversal, archive extraction and file upload boundaries
 

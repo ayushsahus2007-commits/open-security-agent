@@ -1,0 +1,4 @@
+{
+  "contract": {"tenant": "synthetic-tenant", "requiresRole": "invoice-reader"},
+  "observations": [{"decision": "denied", "fixture": "different-tenant"}]
+}

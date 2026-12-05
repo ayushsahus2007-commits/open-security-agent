@@ -11,7 +11,7 @@ retrieved_at: "2026-11-28T17:11:00.585629+00:00"
 license: "Original project synthesis"
 content_type: "synthesis"
 review_status: "editorial"
-related_ids: ["apis-isolamento-tenant"]
+related_ids: ["apis-object-and-function-authorization"]
 cwe_ids: ["CWE-287", "CWE-345"]
 attack_ids: []
 language: "en"
@@ -56,4 +56,4 @@ RFC 9700 is BCP, RFC 8725 treats JWT and RFC 8705 treats OAuth mTLS. Distinguish
 
 ## Related article
 
-- [Authorization by object, function and tenant in APIs](isolamento-tenant.md)
+- [Authorization by object, function and tenant in APIs](object-and-function-authorization.md)

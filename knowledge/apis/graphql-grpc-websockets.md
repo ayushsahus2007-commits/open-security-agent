@@ -9,7 +9,7 @@ content_type: "synthesis"
 language: "en"
 review_status: "editorial"
 cwe_ids: ["CWE-285", "CWE-400", "CWE-770", "CWE-1385"]
-related_ids: ["apis-isolamento-tenant", "apis-rate-limiting-resource-exhaustion"]
+related_ids: ["apis-object-and-function-authorization", "apis-rate-limiting-resource-exhaustion"]
 ---
 # GraphQL, gRPC and WebSocket security boundaries
 

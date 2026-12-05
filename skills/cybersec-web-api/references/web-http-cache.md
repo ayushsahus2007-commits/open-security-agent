@@ -36,6 +36,6 @@ Heads Age and Vary need joint analysis with the CDN. Exposure proof requires evi
 
 ## Related article
 
-- [Sessions, origin and browser-server trust boundaries](web-sessoes-origem.md)
+- [Sessions, origin and browser-server trust boundaries](web-sessions-and-origins.md)
 
 Origin in CyberSec 2.0.2: `web-http-cache`. The primary source and applicable versions are in the text. SHA-256 of the original body: `dc918560f33b9943546c564e235ce64a9c21da86c5690f65248630cc4d7d82ae`.

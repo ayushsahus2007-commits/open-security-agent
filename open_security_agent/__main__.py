@@ -97,6 +97,10 @@ def main():
     plan = commands.add_parser("assessment-plan", help="plan a security review from an owner-supplied inventory")
     plan.add_argument("inventory")
     plan.add_argument("--scope", type=Path, required=True)
+    proof = commands.add_parser("verify-assessment", help="check assessment evidence document hashes and JSON pointers")
+    proof.add_argument("inventory")
+    proof.add_argument("--artifact", action="append", default=[], help="relative JSON file, repeat for up to eight")
+    proof.add_argument("--scope", type=Path, required=True)
     inst = commands.add_parser("install", help="install Open Security Agent plugin files into a project")
     inst.add_argument("--client", choices=installer.SUPPORTED_CLIENTS, default="all")
     inst.add_argument("--project", type=Path, default=Path.cwd())
@@ -141,6 +145,11 @@ def main():
     elif args.command == "assessment-plan":
         with closing(database()) as db:
             data = assessment.plan(db, read_scoped(args.scope, args.inventory))
+    elif args.command == "verify-assessment":
+        if len(args.artifact) > assessment.MAX_ARTIFACTS:
+            parser.error("Supply at most eight evidence documents")
+        artifacts = [read_scoped(args.scope, name, limit=assessment.MAX_ARTIFACT_BYTES) for name in args.artifact]
+        data = assessment.verify_evidence(read_scoped(args.scope, args.inventory), artifacts)
     elif args.command == "install":
         data = installer.install_plugin(args.client, args.project, args.force)
     elif args.command == "replay-demo":

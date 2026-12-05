@@ -9,7 +9,7 @@ content_type: "synthesis"
 language: "en"
 review_status: "editorial"
 cwe_ids: ["CWE-16", "CWE-732", "CWE-269", "CWE-918"]
-related_ids: ["cloud-iam-multicloud", "cloud-chaves-dados", "web-ssrf"]
+related_ids: ["cloud-iam-multicloud", "cloud-storage-keys-and-data", "web-ssrf"]
 ---
 # IaC drift, cloud metadata, serverless functions and edge runtimes
 

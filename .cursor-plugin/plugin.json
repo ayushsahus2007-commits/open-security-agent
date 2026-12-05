@@ -1,8 +1,8 @@
 {
   "name": "open-security-agent",
   "displayName": "Open Security Agent",
-  "version": "0.4.1",
-  "description": "AI-powered cybersecurity team plugin for Cursor and coding agents: Phase 0 stack discovery, 98 indexed knowledge and architecture notes, evidence-led Red Team review, systemic fixes, and automated retesting.",
+  "version": "0.4.2",
+  "description": "AI-powered cybersecurity team plugin for Cursor and coding agents: Phase 0 stack discovery, 101 indexed knowledge and architecture notes, evidence-led Red Team review, systemic fixes, and automated retesting.",
   "author": {
     "name": "Bernardo Araújo Iannini",
     "url": "https://github.com/iannini25"
@@ -14,13 +14,13 @@
     "./.cursor/rules/open_security_agent.mdc"
   ],
   "skills": [
-    "./skills/cybersec-descoberta",
-    "./skills/cybersec-auditoria",
-    "./skills/cybersec-arquitetura",
+    "./skills/cybersec-discovery",
+    "./skills/cybersec-audit",
+    "./skills/cybersec-architecture",
     "./skills/cybersec-web-api",
-    "./skills/cybersec-infra",
-    "./skills/cybersec-dependencias",
-    "./skills/cybersec-ia-mcp",
-    "./skills/cybersec-reteste"
+    "./skills/cybersec-infrastructure",
+    "./skills/cybersec-dependencies",
+    "./skills/cybersec-ai-mcp",
+    "./skills/cybersec-retest"
   ]
 }

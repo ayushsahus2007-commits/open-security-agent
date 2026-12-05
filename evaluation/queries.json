@@ -1,7 +1,7 @@
 [
   [
     "TNS listener",
-    "redes-oracle-listener"
+    "networking-oracle-listener"
   ],
   [
     "OIDC",
@@ -17,11 +17,11 @@
   ],
   [
     "nonce AEAD",
-    "cripto-aead-kdf"
+    "cryptography-aead-kdf"
   ],
   [
     "evidence custody",
-    "forense-custodia"
+    "forensics-chain-of-custody"
   ],
   [
     "SBOM provenance",
@@ -29,7 +29,7 @@
   ],
   [
     "AD CS",
-    "identidade-adcs-federacao"
+    "identity-adcs-federation"
   ],
   [
     "approval payroll",
@@ -41,11 +41,11 @@
   ],
   [
     "DNSSEC",
-    "redes-dns-segmentacao"
+    "networking-dns-segmentation"
   ],
   [
     "sigma",
-    "deteccao-sigma-qualidade"
+    "detection-sigma-quality"
   ],
   [
     "astral dessert",
@@ -73,7 +73,7 @@
   ],
   [
     "prompt injection",
-    "ia-prompt-injection"
+    "ai-prompt-injection"
   ],
   [
     "path traversal",
@@ -109,26 +109,38 @@
   ],
   [
     "row level security",
-    "dados-database-rls-least-privilege"
+    "data-database-rls-least-privilege"
   ],
   [
     "STRIDE threat modeling",
-    "pesquisa-threat-modeling-architecture-review"
+    "research-threat-modeling-architecture-review"
   ],
   [
     "excessive agency LLM",
-    "ia-llm-output-agency-consumption"
+    "ai-llm-output-agency-consumption"
   ],
   [
     "retrieval authorization citation integrity",
-    "ia-retrieval-authority"
+    "ai-retrieval-authority"
   ],
   [
     "deployment parity effective policy",
-    "pesquisa-environment-parity"
+    "research-environment-parity"
   ],
   [
     "data export backup authorization",
-    "dados-export-lifecycle"
+    "data-export-lifecycle"
+  ],
+  [
+    "false positive rebuttal",
+    "research-false-positive-rebuttal"
+  ],
+  [
+    "advisory freshness",
+    "supply-chain-advisory-freshness"
+  ],
+  [
+    "agent pre execution authorization",
+    "ai-pre-execution-trust"
   ]
 ]

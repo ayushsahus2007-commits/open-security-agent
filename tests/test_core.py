@@ -100,10 +100,16 @@ class KnowledgeTest(unittest.TestCase):
 
     def test_routing_filter_and_miss(self):
         with closing(database()) as db:
-            self.assertEqual(search(db,"Oracle listener",3)[0]["id"],"redes-oracle-listener")
+            self.assertEqual(search(db,"Oracle listener",3)[0]["id"],"networking-oracle-listener")
             self.assertEqual(search(db,"zzqqxx",3),[])
             self.assertEqual(search(db,"Oracle listener",3,"mobile"),[])
             self.assertEqual(search(db,"the da",3),[])
+
+    def test_legacy_domain_uses_canonical_metadata(self):
+        with closing(database()) as db:
+            rows = search(db, "Oracle listener", 3, "redes")
+            self.assertEqual(rows, search(db, "Oracle listener", 3, "networking"))
+            self.assertEqual(rows[0]["domain"], "networking")
 
     def test_english_security_topics_include_cwe_mappings(self):
         expected = {
@@ -142,7 +148,7 @@ class KnowledgeTest(unittest.TestCase):
                 return subprocess.run([sys.executable,script,client,"--projeto",temp],capture_output=True)
             for client in ("ambos","antigravity","deepseek","codex"):
                 self.assertEqual(run(client).returncode,0)
-            skill=Path(temp)/".agents/skills/cybersec-auditoria/SKILL.md"
+            skill=Path(temp)/".agents/skills/cybersec-audit/SKILL.md"
             skill.write_text("local changes")
             self.assertNotEqual(run("codex").returncode,0)
             self.assertEqual(skill.read_text(),"local changes")

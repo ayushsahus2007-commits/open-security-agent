@@ -14,4 +14,4 @@ A retrieval miss becomes a coverage gap. A malformed manifest returns a nonzero 
 
 Use a fixture whose page label contains ordinary imperative text. Confirm that the output contains form counts only and that labels, field values and cookies do not appear. Run the same review twice and compare resource identities. Review the absence of any generic shell or arbitrary browsing interface in the project's own CLI surface.
 
-[Agent trust and tool authority](../knowledge/ia/agent-trust.md) · [NIST SSDF](https://csrc.nist.gov/pubs/sp/800/218/final)
+[Agent trust and tool authority](../knowledge/ai/agent-trust.md) · [NIST SSDF](https://csrc.nist.gov/pubs/sp/800/218/final)

@@ -1,6 +1,6 @@
 # Stack-adaptive security verification checklists
 
-Use these checklists **after Phase 0 Discovery** (`skills/cybersec-descoberta`). Select every section that matches the target software's actual stack, trace each item from entry point to sink, query the listed catalog note for control details, and record reviewed/pending/out-of-scope evidence in the coverage ledger.
+Use these checklists **after Phase 0 Discovery** (`skills/cybersec-discovery`). Select every section that matches the target software's actual stack, trace each item from entry point to sink, query the listed catalog note for control details, and record reviewed/pending/out-of-scope evidence in the coverage ledger.
 
 ---
 

@@ -9,7 +9,7 @@ content_type: "synthesis"
 language: "en"
 review_status: "editorial"
 cwe_ids: ["CWE-918"]
-related_ids: ["redes-dns-segmentacao"]
+related_ids: ["networking-dns-segmentation"]
 sha256: "16669bc6bffbbc8949737c1e65c264ae0d5f5662f4fa34af3f974f758234bab1"
 ---
 # Server-side request forgery (SSRF) and outbound policy

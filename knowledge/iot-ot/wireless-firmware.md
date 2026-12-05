@@ -11,7 +11,7 @@ retrieved_at: "2026-11-28T17:11:00.585629+00:00"
 license: "Original project synthesis"
 content_type: "synthesis"
 review_status: "editorial"
-related_ids: ["iot-ot-arquitetura-industrial"]
+related_ids: ["iot-ot-industrial-architecture"]
 cwe_ids: ["CWE-295", "CWE-494"]
 attack_ids: []
 language: "en"
@@ -54,4 +54,4 @@ SP 800-153 precedes WPA3. Confirm current requirements with manufacturer documen
 
 ## Related article
 
-- [OT, Modbus, OPC UA and segmentation for operational safety](arquitetura-industrial.md)
+- [OT, Modbus, OPC UA and segmentation for operational safety](industrial-architecture.md)

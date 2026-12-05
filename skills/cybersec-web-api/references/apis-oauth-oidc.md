@@ -37,6 +37,6 @@ RFC 9700 is BCP, RFC 8725 treats JWT and RFC 8705 treats OAuth mTLS. Distinguish
 
 ## Related article
 
-- [Authorization by object, function and tenant in APIs](apis-isolamento-tenant.md)
+- [Authorization by object, function and tenant in APIs](apis-object-and-function-authorization.md)
 
 Origin in CyberSec 2.0.2: `apis-oauth-oidc`. The primary source and applicable versions are in the text. SHA-256 of the original body: `4ca1a5e4a0e49a36ee5638f87543eb4bd55d3be790bcde2991a4a9e124eefb71`.

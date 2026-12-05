@@ -9,7 +9,7 @@ content_type: "synthesis"
 language: "en"
 review_status: "editorial"
 cwe_ids: ["CWE-427", "CWE-829", "CWE-1357"]
-related_ids: ["supply-chain-ci-segredos", "supply-chain-provenance-sbom"]
+related_ids: ["supply-chain-ci-secrets", "supply-chain-provenance-sbom"]
 ---
 # Dependency confusion, lockfile integrity and CI trigger injection
 

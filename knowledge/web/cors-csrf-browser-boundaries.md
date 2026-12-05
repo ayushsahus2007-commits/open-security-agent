@@ -9,7 +9,7 @@ content_type: "synthesis"
 language: "en"
 review_status: "editorial"
 cwe_ids: ["CWE-942", "CWE-352", "CWE-1021", "CWE-346"]
-related_ids: ["web-sessoes-origem", "web-xss"]
+related_ids: ["web-sessions-and-origins", "web-xss"]
 ---
 # CORS, CSRF, clickjacking, postMessage and CSP browser boundaries
 

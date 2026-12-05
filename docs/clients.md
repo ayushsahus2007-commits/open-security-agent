@@ -6,7 +6,7 @@ Open Security Agent ships as a **universal plugin** for modern coding agents (`p
 
 Open your target project in your coding agent and paste:
 
-> Install the Open Security Agent plugin from `https://github.com/iannini25/open-security-agent` into this project. Run `uvx --from git+https://github.com/iannini25/open-security-agent.git open-security-agent install --client all --project .` (or clone the repo and run `python3 -m open_security_agent install --client all --project <this-project>`). Then activate `cybersec-descoberta`, map trust boundaries and STRIDE threats, and lead a scoped Red Team review of our highest-risk controls.
+> Install the Open Security Agent plugin from `https://github.com/iannini25/open-security-agent` into this project. Run `uvx --from git+https://github.com/iannini25/open-security-agent.git open-security-agent install --client all --project .` (or clone the repo and run `python3 -m open_security_agent install --client all --project <this-project>`). Then activate `cybersec-discovery`, map trust boundaries and STRIDE threats, and lead a scoped Red Team review of our highest-risk controls.
 
 ## Native & CLI plugin installation by client
 
@@ -36,7 +36,7 @@ python3 -m venv .venv
 .venv/bin/python -m pip install -r requirements-mcp.txt
 ```
 
-In a client's MCP settings, add a **stdio** server named `open_security_agent`. Choose the absolute path to `.venv/bin/python` for the executable and the absolute path to `integrations/mcp_server.py` as its single argument. On Windows use `.venv\Scripts\python.exe`. The server locates the index relative to its own file. It publishes `open-security-agent://notes/<id>` resources, `find_notes` and `list_domains`. Some clients show tools but omit resource browsing in the UI. The same list is available through the CLI. The server also supports `assessment_plan` for a declared inventory and `retest_manifests` for built-in static policy checks over two supplied JSON manifests.
+In a client's MCP settings, add a **stdio** server named `open_security_agent`. Choose the absolute path to `.venv/bin/python` for the executable and the absolute path to `integrations/mcp_server.py` as its single argument. On Windows use `.venv\Scripts\python.exe`. The server locates the index relative to its own file. It publishes `open-security-agent://notes/<id>` resources, `find_notes` and `list_domains`. Some clients show tools but omit resource browsing in the UI. The same list is available through the CLI. The server also supports `assessment_plan` for a declared inventory, `verify_assessment` for its evidence references, and `retest_manifests` for built-in static policy checks over two supplied JSON manifests.
 
 ## Harness web profile on Kali
 

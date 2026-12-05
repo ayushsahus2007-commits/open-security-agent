@@ -11,7 +11,7 @@ retrieved_at: "2026-11-28T17:11:00.585629+00:00"
 license: "Original project synthesis"
 content_type: "synthesis"
 review_status: "editorial"
-related_ids: ["supply-chain-ci-segredos"]
+related_ids: ["supply-chain-ci-secrets"]
 cwe_ids: ["CWE-494"]
 attack_ids: []
 language: "en"
@@ -53,4 +53,4 @@ A valid signature proves control of the signature key. Validity of the builder a
 
 ## Related article
 
-- [CI/CD isolation and life cycle of secrets](ci-segredos.md)
+- [CI/CD isolation and life cycle of secrets](ci-secrets.md)

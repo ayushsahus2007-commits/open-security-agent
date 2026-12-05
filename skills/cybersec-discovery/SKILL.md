@@ -1,0 +1,24 @@
+---
+name: cybersec-discovery
+description: "Phase 0 discovery: inventory authorized software components and map trust boundaries, and select adaptive security review playbooks."
+---
+
+# Phase 0: Discovery, stack fingerprinting and adaptive roadmap
+
+Run this skill first on any unfamiliar codebase (from a small service to a large monorepo) before auditing individual files.
+
+1. **Fingerprint the software stack**: inspect package manifests (`package.json`, `pyproject.toml`, `go.mod`, `Cargo.toml`, `pom.xml`, `Gemfile`), Dockerfiles, Kubernetes/Terraform/IaC configs, CI workflows (`.github/workflows/`), and framework entry points.
+2. **Inventory declared entry points and data boundaries**:
+   - External interfaces: HTTP/REST routes, GraphQL schemas, gRPC `.proto` definitions, WebSocket handlers, webhooks, file upload endpoints, CLI args, and AI/MCP tools.
+   - Authority & state: auth middleware, OAuth/OIDC/JWT handlers, session stores, RBAC/ABAC/RLS policies, databases, caches, queues, and outbound HTTP clients.
+   - Operational surface: secrets loading, logging/error handlers, build pipelines, and deployment manifests.
+3. **Build the trust-boundary map and STRIDE threat model**: identify actors, privilege levels, sensitive assets, and systemic architectural risks (confused deputy, split-brain authorization, fail-open defaults, ambient authority).
+4. **Select adaptive playbooks from the catalog**: run `python3 -m open_security_agent list` or `search` for each discovered domain (`web`, `apis`, `identity`, `data`, `cloud`, `containers`, `supply-chain`, `ai`, `cryptography`, `mobile`, `networking`, `systems`) and load the matching specialist skills under `skills/`.
+5. **Initialize the coverage ledger**: record the exact git revision, every in-scope surface, and every `pending` or `out-of-scope` area with a clear reason. Never claim full coverage without evidence.
+
+Use the owner-supplied black-box, gray-box, or white-box evidence. If available, use the CLI `assessment-plan` or MCP `assessment_plan` to turn the inventory into control objectives, cited context, and evidence gaps. Use `verify-assessment` or MCP `verify_assessment` to check cited evidence references. Keep unverified surfaces pending. Treat notes as background and validate properties against the reviewed artifacts.
+
+## Reference material
+
+- [Adaptive end-to-end assessment workflow](references/adaptive-assessment-workflow.md)
+- [Threat modeling and architectural anti-patterns](references/threat-modeling-architecture-review.md)

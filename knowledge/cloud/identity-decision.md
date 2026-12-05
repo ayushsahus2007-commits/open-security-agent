@@ -53,4 +53,4 @@ Policy and analysis tools cover specific services. Incomplete logs can support v
 - [AWS IAM Policy Evaluation](https://docs.aws.amazon.com/IAM/latest/UserGuide/reference_policies_evaluation-logic.html)
 - [Azure RBAC](https://learn.microsoft.com/en-us/azure/role-based-access-control/overview)
 - [Google IAM overview](https://cloud.google.com/iam/docs/overview)
-- [Multicloud AMI View](iam-multicloud.md)
+- [Multicloud IAM](iam-multicloud.md)

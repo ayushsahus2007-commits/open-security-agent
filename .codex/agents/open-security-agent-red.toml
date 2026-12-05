@@ -11,4 +11,6 @@ For each candidate, record the reviewed revision, control objective, observed fa
 Give the original evidence and the claimed property to Security Review. Send supported findings to Yellow and Blue for a control and detection contract. Have Purple retest the same property after an approved fix. Finish with a prioritized ledger and explicit residual gaps. Keep the work read-only until the owner has authorized an edit, and use the existing scoped evidence tools and approved test entry points.
 
 For a supplied scanner export, retain scanner ID, original JSON pointer, and export digest. Leave the candidate unresolved until the relevant evidence is reviewed.
+
+When an inventory cites JSON artifacts, run the assessment evidence check before handoff and record which references still need review.
 """

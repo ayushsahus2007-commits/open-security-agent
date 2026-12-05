@@ -4,8 +4,9 @@
 
 | Surface | Reproduction |
 | --- | --- |
-| English knowledge | `python tools/verify_release.py` verifies links, 98 document hashes, and 33 labeled queries. Tests check first results and CWE mappings across OWASP ASVS 5.0 and CWE Top 25 domains. |
+| English knowledge | `python tools/verify_release.py` verifies links, 101 document hashes, and 36 labeled queries. Tests check first results and CWE mappings across OWASP ASVS 5.0 and CWE Top 25 domains. |
 | Assessment planner | CLI and MCP use the same implementation. Tests cover all area mappings, mode restrictions, missing inputs, and stale catalog detection. |
+| Assessment evidence | The CLI and MCP check exact document digests and JSON pointers. Tests cover valid references, missing documents, missing pointers, duplicate keys in artifacts, and omission of private values. |
 | MCP stdio | CI runs the same resource and tool round-trip against SDK 1.29.0 and SDK 2.3.0. |
 | Manifest retest | `python -m open_security_agent retest-manifests before/pod.json after/pod.json --scope examples` applies the 16-rule Linux policy profile to both inputs. The tests verify before/after hashes, matched observations, namespace or identity mismatches, scoped file reads, and data minimization. |
 | Gitleaks | CI runs the actual 8.30.0 binary on an inert fixture with a synthetic secret and on its clean counterpart. The test checks the redacted, normalized output and the evidence hash. |
@@ -34,4 +35,4 @@ python evaluation/kubernetes_benchmark.py /tmp/osa-kubernetes-fixtures --check e
 
 A `corrected-declaration` transition means the same built-in rule observed a policy issue before and a passing declaration after. Workload behavior, effective deployment policy, reachability, and third-party scanner findings require their own evidence. Run authorized functional regressions in the owning application's test environment and attach results through the evidence workflow.
 
-The existing Portuguese corpus was translated with a local translation model and a terminology pass. Its source links, document identities, and digests are verified. Individual translations can still benefit from expert editorial review.
+Canonical article IDs, catalog domains, filenames, skill names, and help text use English. Historical domain filters and MCP resource identifiers are accepted as aliases. The local installer writes the new English skill directories. Upgrades can leave older skill directories in place for manual review. The catalog checks language metadata, links, and digest parity. Editorial review can continue as domain guidance evolves.

@@ -11,7 +11,7 @@ retrieved_at: "2026-11-28T17:11:00.585629+00:00"
 license: "Original project synthesis"
 content_type: "synthesis"
 review_status: "editorial"
-related_ids: ["web-sessoes-origem"]
+related_ids: ["web-sessions-and-origins"]
 cwe_ids: ["CWE-444", "CWE-525"]
 attack_ids: []
 language: "en"
@@ -55,4 +55,4 @@ Heads Age and Vary need joint analysis with the CDN. Exposure proof requires evi
 
 ## Related article
 
-- [Sessions, origin and browser-server trust boundaries](sessoes-origem.md)
+- [Sessions, origin and browser-server trust boundaries](sessions-and-origins.md)

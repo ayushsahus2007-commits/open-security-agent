@@ -1,5 +1,4 @@
 """Expose the packaged catalog over MCP stdio. Start with the environment that has mcp installed."""
-import hashlib
 from contextlib import closing
 from importlib.metadata import version
 from typing import Any, Literal
@@ -11,7 +10,8 @@ else:
 
 from open_security_agent import assessment, coverage as review_coverage, finding, review
 from open_security_agent.__main__ import database
-from open_security_agent.catalog import ROOT, catalog, search
+from open_security_agent.catalog import catalog, read_article, search
+from open_security_agent.legacy_names import ARTICLES
 
 app = MCPServer("open-security-agent-knowledge")
 
@@ -83,6 +83,29 @@ def assessment_plan(inventory_json: str) -> dict[str, Any]:
         return assessment.plan(db, inventory_json.encode("utf-8"))
 
 
+@app.tool(structured_output=True)
+def verify_assessment(inventory_json: str, artifacts_json: list[str]) -> dict[str, Any]:
+    """Check supplied evidence hashes and JSON pointers without returning evidence content."""
+    if len(artifacts_json) > assessment.MAX_ARTIFACTS or any(
+        len(artifact) > assessment.MAX_ARTIFACT_BYTES for artifact in artifacts_json
+    ):
+        raise ValueError("Supply at most eight evidence documents of at most 512 KiB each")
+    return assessment.verify_evidence(inventory_json.encode("utf-8"), [item.encode("utf-8") for item in artifacts_json])
+
+
+@app.resource("open-security-agent://notes/{article_id}", name="legacy-article", mime_type="text/markdown")
+def read_legacy_article(article_id: str) -> str:
+    """Resolve a historical article URI to the current document."""
+    canonical = ARTICLES.get(article_id)
+    if canonical is None:
+        raise ValueError("Unknown article")
+    with closing(database()) as db:
+        row = db.execute("SELECT * FROM cards WHERE id = ?", (canonical,)).fetchone()
+    if row is None:
+        raise ValueError("Unknown article")
+    return read_article(row)
+
+
 def resource_reader(text: str):
     def read_note() -> str:
         return text
@@ -94,15 +117,9 @@ def register_resources():
     with closing(database()) as db:
         notes = catalog(db)
     for note in notes:
-        path = (ROOT / note["path"]).resolve()
-        if not any(path.is_relative_to(ROOT / d) for d in ("knowledge", "architecture")):
-            raise ValueError("Invalid article path")
-        raw = path.read_bytes()
-        if hashlib.sha256(raw).hexdigest() != note["sha256"]:
-            raise ValueError(f"Index differs from {note['path']}. Run python -m open_security_agent index.")
         app.resource("open-security-agent://notes/" + note["id"], name=note["id"],
                      title=note["title"], description=note["path"], mime_type="text/markdown")(
-                         resource_reader(raw.decode("utf-8"))
+                         resource_reader(read_article(note))
                      )
 
 

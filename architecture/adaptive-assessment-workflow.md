@@ -9,7 +9,7 @@ content_type: "synthesis"
 language: "en"
 review_status: "editorial"
 cwe_ids: ["CWE-1008"]
-related_ids: ["pesquisa-threat-modeling-architecture-review", "gestao-evidencia-relatorio"]
+related_ids: ["research-threat-modeling-architecture-review", "governance-evidence-reporting"]
 ---
 # Adaptive end-to-end security assessment workflow (Discovery to Retest)
 

@@ -46,7 +46,7 @@ trigger: model_decision
 description: Apply Open Security Agent adversarial Red Team review, Phase 0 discovery, and evidence-backed remediation when reviewing security, architecture, or configs.
 ---
 
-Use the Open Security Agent skills installed in `.agents/skills/` starting with `cybersec-descoberta` for Phase 0 stack fingerprinting and trust-boundary mapping. Follow the adaptive workflow: Discover -> Threat Model -> Multi-Layer Trace -> Independent Verification -> Boundary Fix -> Retest.
+Use the Open Security Agent skills installed in `.agents/skills/` starting with `cybersec-discovery` for Phase 0 stack fingerprinting and trust-boundary mapping. Follow the adaptive workflow: Discover -> Threat Model -> Multi-Layer Trace -> Independent Verification -> Boundary Fix -> Retest.
 """
 
 COPILOT_INSTRUCTIONS = """---
@@ -55,12 +55,12 @@ applyTo: "**"
 
 # Open Security Agent
 
-When performing a security review, architecture audit, or vulnerability fix, follow the Open Security Agent skills installed in `.agents/skills/`. Start with `cybersec-descoberta` to fingerprint the stack, map trust boundaries and STRIDE threats, and select the matching specialist playbooks (`cybersec-web-api`, `cybersec-arquitetura`, `cybersec-infra`, `cybersec-dependencias`, `cybersec-ia-mcp`, `cybersec-auditoria`, `cybersec-reteste`). Keep findings anchored to file/line or JSON-pointer evidence and verify fixes with benign regression tests.
+When performing a security review, architecture audit, or vulnerability fix, follow the Open Security Agent skills installed in `.agents/skills/`. Start with `cybersec-discovery` to fingerprint the stack, map trust boundaries and STRIDE threats, and select the matching specialist playbooks (`cybersec-web-api`, `cybersec-architecture`, `cybersec-infrastructure`, `cybersec-dependencies`, `cybersec-ai-mcp`, `cybersec-audit`, `cybersec-retest`). Keep findings anchored to file/line or JSON-pointer evidence and verify fixes with benign regression tests.
 """
 
 ANTIGRAVITY_RULE = """# Open Security Agent
 
-For security reviews and architecture audits, start with the `cybersec-descoberta` skill in `.agents/skills/` to fingerprint the software stack, map trust boundaries and STRIDE threats, and select the matching specialist playbooks. Run `uvx --from git+https://github.com/iannini25/open-security-agent.git open-security-agent search "<topic>"` to query the bundled knowledge catalog. Challenge every finding against evidence before proposing fixes and verify remediations with regression tests.
+For security reviews and architecture audits, start with the `cybersec-discovery` skill in `.agents/skills/` to fingerprint the software stack, map trust boundaries and STRIDE threats, and select the matching specialist playbooks. Run `uvx --from git+https://github.com/iannini25/open-security-agent.git open-security-agent search "<topic>"` to query the bundled knowledge catalog. Challenge every finding against evidence before proposing fixes and verify remediations with regression tests.
 """
 
 

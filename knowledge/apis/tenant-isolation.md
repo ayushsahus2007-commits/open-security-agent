@@ -11,7 +11,7 @@ retrieved_at: "2026-11-28T17:19:44.339185+00:00"
 license: "Original project synthesis"
 content_type: "synthesis"
 review_status: "editorial"
-related_ids: ["apis-isolamento-tenant"]
+related_ids: ["apis-object-and-function-authorization"]
 cwe_ids: ["CWE-639", "CWE-862"]
 attack_ids: []
 language: "en"
@@ -55,4 +55,4 @@ Fixtures confirm observed contracts. Replication, reprocessing and backup restor
 
 - [OWASP API Security](https://owasp.org/API-Security/)
 - [PostgreSQL Row Security Policies](https://www.postgresql.org/docs/current/ddl-rowsecurity.html)
-- [Object-level authorization](isolamento-tenant.md)
+- [Object-level authorization](object-and-function-authorization.md)

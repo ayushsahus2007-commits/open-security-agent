@@ -6,7 +6,7 @@ Open Security Agent is designed to assess any software project—from a small we
 
 ```mermaid
 flowchart TD
-    P0["Phase 0: Discovery & Stack Fingerprinting (Red + cybersec-descoberta)"] --> P1["Phase 1: Trust Boundaries & STRIDE Threat Model (Red + Yellow)"]
+    P0["Phase 0: Discovery & Stack Fingerprinting (Red + cybersec-discovery)"] --> P1["Phase 1: Trust Boundaries & STRIDE Threat Model (Red + Yellow)"]
     P1 --> P2["Phase 2: Adaptive Playbook Selection from Knowledge Catalog"]
     P2 --> P3["Phase 3: Multi-Layer Trace & Hypothesis Verification (Red)"]
     P3 --> V["Adversarial Evidence Challenge (Security Review)"]
@@ -27,13 +27,13 @@ Choose the [assessment mode](assessment-modes.md) and record which artifacts the
 
 | Surface | What to inventory | Primary skill / catalog domain |
 | --- | --- | --- |
-| Languages & frameworks | Manifests, routers, ORMs, template engines, serialization libraries | `cybersec-descoberta`, `web`, `apis` |
-| Auth & identity | Login, MFA, OAuth/OIDC/JWT, sessions, password reset, RBAC/ABAC | `identidade`, `apis`, `web` |
-| Data & storage | SQL/NoSQL schemas, RLS policies, caches, object storage, backups, logs | `dados`, `cripto`, `cloud` |
+| Languages & frameworks | Manifests, routers, ORMs, template engines, serialization libraries | `cybersec-discovery`, `web`, `apis` |
+| Auth & identity | Login, MFA, OAuth/OIDC/JWT, sessions, password reset, RBAC/ABAC | `identity`, `apis`, `web` |
+| Data & storage | SQL/NoSQL schemas, RLS policies, caches, object storage, backups, logs | `data`, `cryptography`, `cloud` |
 | Async & integrations | Queues, cron/workers, inbound/outbound webhooks, third-party APIs | `apis`, `architecture` |
-| Cloud, containers & IaC | Dockerfiles, Kubernetes manifests, Terraform/Helm, serverless/edge | `cybersec-infra`, `cloud`, `containers`, `redes`, `sistemas` |
-| CI/CD & dependencies | Lockfiles, build scripts, GitHub Actions, SBOMs, secrets handling | `cybersec-dependencias`, `supply-chain` |
-| AI / LLM & MCP | Prompts, RAG/vector stores, tool definitions, output rendering, budgets | `cybersec-ia-mcp`, `ia` |
+| Cloud, containers & IaC | Dockerfiles, Kubernetes manifests, Terraform/Helm, serverless/edge | `cybersec-infrastructure`, `cloud`, `containers`, `networking`, `systems` |
+| CI/CD & dependencies | Lockfiles, build scripts, GitHub Actions, SBOMs, secrets handling | `cybersec-dependencies`, `supply-chain` |
+| AI / LLM & MCP | Prompts, RAG/vector stores, tool definitions, output rendering, budgets | `cybersec-ai-mcp`, `ai` |
 
 ## Cybersecurity review domains
 

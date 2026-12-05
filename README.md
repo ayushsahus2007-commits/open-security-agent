@@ -4,7 +4,7 @@
 
 **An AI-powered cybersecurity toolkit for pentest-oriented review, defense, and remediation.** Give your coding agent a scoped change. The team traces risk in code, cloud reports, and configuration, challenges findings against evidence, and retests approved fixes.
 
-[Project site](https://opensecurityagent.bernardoiannini.com/) · [Install as a plugin](#install-as-a-plugin) · [Getting started](docs/primeiros-passos.md) · [Security roadmap](docs/security-roadmap.md) · [Adaptive checklists](docs/adaptive-checklists.md) · [Agent setup](docs/clients.md) · [Coverage and validation](docs/validation.md)
+[Project site](https://opensecurityagent.bernardoiannini.com/) · [Install as a plugin](#install-as-a-plugin) · [Getting started](docs/getting-started.md) · [Security roadmap](docs/security-roadmap.md) · [Adaptive checklists](docs/adaptive-checklists.md) · [Agent setup](docs/clients.md) · [Coverage and validation](docs/validation.md)
 
 ## Install as a plugin
 
@@ -12,7 +12,7 @@
 
 Open **your project** in **Antigravity, Claude Code, Codex, Cursor, Windsurf, GitHub Copilot, Gemini CLI, OpenCode, or DeepSeek** and paste this prompt:
 
-> Install the Open Security Agent plugin from `https://github.com/iannini25/open-security-agent` into this project. Run `uvx --from git+https://github.com/iannini25/open-security-agent.git open-security-agent install --client all --project .` (or clone the repo and run `python3 -m open_security_agent install --client all --project <this-project>` if `uvx` is unavailable). Once installed, activate the `cybersec-descoberta` skill, fingerprint this repository's stack, map trust boundaries and STRIDE threats, and lead an evidence-based Red Team review of our highest-risk controls.
+> Install the Open Security Agent plugin from `https://github.com/iannini25/open-security-agent` into this project. Run `uvx --from git+https://github.com/iannini25/open-security-agent.git open-security-agent install --client all --project .` (or clone the repo and run `python3 -m open_security_agent install --client all --project <this-project>` if `uvx` is unavailable). Once installed, activate the `cybersec-discovery` skill, fingerprint this repository's stack, map trust boundaries and STRIDE threats, and lead an evidence-based Red Team review of our highest-risk controls.
 
 ### Option 2 — Direct 1-command plugin install per agent
 
@@ -64,7 +64,7 @@ Choose **black-box**, **gray-box**, or **white-box** according to the artifacts 
 python -m open_security_agent assessment-plan assessment-inventory.json --scope examples
 ```
 
-The planner links the declared surfaces to control objectives and verified local catalog excerpts. It reports undeclared coverage and missing evidence separately. [Mode and inventory guide](docs/assessment-modes.md)
+The planner links the declared surfaces to control objectives and verified local catalog excerpts. It reports undeclared coverage and missing evidence separately. Use `verify-assessment` to check that evidence references resolve before independent review. [Mode and inventory guide](docs/assessment-modes.md) · [Upstream research](docs/upstream-research.md)
 
 ## Scanner evidence and incident replay
 
@@ -121,7 +121,7 @@ To use an agent, open this checkout in your client and paste:
 
 ```mermaid
 flowchart TD
-    D["Phase 0: Discovery & Stack Fingerprinting (Red + cybersec-descoberta)"] --> T["Phase 1-2: Trust Boundaries, STRIDE & Adaptive Checklists"]
+    D["Phase 0: Discovery & Stack Fingerprinting (Red + cybersec-discovery)"] --> T["Phase 1-2: Trust Boundaries, STRIDE & Adaptive Checklists"]
     T --> R["Phase 3: Multi-Layer Trace & Verification (Red)"]
     R --> V["Security Review challenges the evidence"]
     V -->|"Evidence missing / deeper trace"| R
@@ -135,7 +135,7 @@ flowchart TD
     P --> H["Red delivers prioritized findings and remaining gaps"]
 ```
 
-Red leads the review—starting with Phase 0 discovery (`skills/cybersec-descoberta`) and the [stack-adaptive checklists](docs/adaptive-checklists.md) so the assessment adapts automatically to any codebase, from a single-service app to a distributed platform. Use only the roles a change needs. For a one-file configuration fix, Red, Security Review and a retest may be enough. Each role has a [short operating brief](agents/). On hosts with native delegation, the reviewer can work in its own context. In a single session, identify a second pass as a self-review.
+Red leads the review—starting with Phase 0 discovery (`skills/cybersec-discovery`) and the [stack-adaptive checklists](docs/adaptive-checklists.md) so the assessment adapts automatically to any codebase, from a single-service app to a distributed platform. Use only the roles a change needs. For a one-file configuration fix, Red, Security Review and a retest may be enough. Each role has a [short operating brief](agents/). On hosts with native delegation, the reviewer can work in its own context. In a single session, identify a second pass as a self-review.
 
 ## Install from source
 
@@ -149,7 +149,7 @@ uvx --from git+https://github.com/iannini25/open-security-agent@main open-securi
 
 | Layer | What ships | What you get |
 | --- | --- | --- |
-| [Knowledge](knowledge/) | 91 technical notes in English across web, APIs, identity, data, cloud, containers, cryptography, AI/LLM, supply chain, detection and other domains | A searchable section, file hash, CWE mappings and primary sources |
+| [Knowledge](knowledge/) | 94 technical notes in English across web, APIs, identity, data, cloud, containers, cryptography, AI/LLM, supply chain, detection and other domains | A searchable section, file hash, CWE mappings and primary sources |
 | [Architecture](architecture/) | Seven original guides and decisions, including the adaptive end-to-end assessment workflow | Worked cases for discovery-to-retest workflow, tenant jobs, policy adapters, approval independence, tool permissions and monitoring |
 | [Skills](skills/) | Eight portable specialties (starting with Phase 0 discovery) plus a project entry point | Fingerprint any software stack and load the review methods relevant to the change |
 | [Agents](agents/) | Red, Blue, Yellow, Purple, Orange, Green, Security Review and Security Builder | Scoped handoffs from evidence to change ownership |
@@ -172,7 +172,7 @@ flowchart LR
     K["Local notes and sources"] --> E
 ```
 
-- **Browse the knowledge base.** Run `python3 -m open_security_agent list` to see article IDs, domains and paths. Try `python3 -m open_security_agent search "Kubernetes RBAC" --domain containers`. A miss returns an empty list. Use short keywords in Portuguese or the technical terms in the notes.
+- **Browse the knowledge base.** Run `python3 -m open_security_agent list` to see article IDs, domains and paths. Try `python3 -m open_security_agent search "Kubernetes RBAC" --domain containers`. A miss returns an empty list. Use short English keywords or the technical terms in the notes.
 - **Review a manifest.** Run `python3 -m open_security_agent review examples/before/pod.json`. Each observation carries a JSON pointer, a stable ID, its state and the hash of the input. An omitted field stays unresolved. [Review semantics](docs/evidence.md)
 - **Bring existing scanner output.** Run `python3 -m open_security_agent sarif examples/results.sarif`. Use the SARIF pointer to reopen the original result. A scanner result enters the queue for human or agent review. [SARIF profile](docs/evidence.md)
 - **Review cloud evidence.** Run `python3 -m open_security_agent aws-findings examples/aws-findings.json`. The synthetic export shows an active and an archived IAM Access Analyzer finding. [Tool catalog](docs/tool-catalog.md)
@@ -181,6 +181,6 @@ flowchart LR
 
 ## What was measured
 
-The included retrieval benchmark places the expected document first on 30 of 30 positive keyword queries across web, APIs, identity, data, cloud, AI/LLM, supply chain, and architecture domains. All three deliberately unrelated queries returned empty. Run `python3 evaluation/benchmark.py` to measure the same workload on your machine. [Cases and timings](evaluation/results.json)
+The included retrieval benchmark places the expected document first on 33 of 33 positive keyword queries across web, APIs, identity, data, cloud, AI/LLM, supply chain, and architecture domains. All three deliberately unrelated queries returned empty. Run `python3 evaluation/benchmark.py` to measure the same workload on your machine. [Cases and timings](evaluation/results.json)
 
 For contributions, start with one control, one example with evidence and one example where the control should stay quiet. [Contributing](CONTRIBUTING.md) · [Security reports](SECURITY.md) · [Apache 2.0](LICENSE) · [Attribution](NOTICE)

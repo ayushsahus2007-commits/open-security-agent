@@ -9,7 +9,7 @@ content_type: "synthesis"
 language: "en"
 review_status: "editorial"
 cwe_ids: ["CWE-915", "CWE-200", "CWE-639", "CWE-862"]
-related_ids: ["apis-isolamento-tenant", "web-deserialization-prototype-pollution"]
+related_ids: ["apis-object-and-function-authorization", "web-deserialization-prototype-pollution"]
 ---
 # Mass assignment, excessive data exposure and API inventory drift
 

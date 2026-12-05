@@ -36,6 +36,6 @@ Fixtures confirm observed contracts. Replication, reprocessing and backup restor
 
 - [OWASP API Security](https://owasp.org/API-Security/)
 - [PostgreSQL Row Security Policies](https://www.postgresql.org/docs/current/ddl-rowsecurity.html)
-- [Object-level authorization](apis-isolamento-tenant.md)
+- [Object-level authorization](apis-object-and-function-authorization.md)
 
 Origin in CyberSec 2.0.2: `apis-tenant-isolation`. The primary source and applicable versions are in the text. SHA-256 of the original body: `95f708da9b0774db0fb17e2e5922bc14d8cee1037b7a5af0b9202b48224493d0`.

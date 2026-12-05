@@ -7,7 +7,13 @@
       "id": "invoice-ownership",
       "area": "application-authorization",
       "priority": "critical",
-      "artifacts": []
+      "artifacts": [
+        {
+          "kind": "observation",
+          "sha256": "83b00515008d267f73019a2c8be9d4ac236e3ed0763872724d3f42664f3b0a1b",
+          "pointer": "/observations/0/decision"
+        }
+      ]
     },
     {
       "id": "assistant-retrieval",

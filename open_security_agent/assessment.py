@@ -11,23 +11,33 @@ MODES = {
     "gray-box": ("contract", "observation", "role-matrix", "configuration", "telemetry"),
     "white-box": ("contract", "observation", "role-matrix", "configuration", "telemetry", "source"),
 }
+MAX_ARTIFACTS = 8
+MAX_ARTIFACT_BYTES = 512 * 1024
 PRIORITIES = ("critical", "high", "normal")
 SURFACE_ID = re.compile(r"[a-z0-9][a-z0-9-]{0,63}\Z")
 # Each area has an independent control objective and a reviewed note identifier.
 GUIDANCE = {
     "application-authorization": ("Compare equivalent operations across principals and tenants.", "apis-tenant-isolation"),
-    "identity-and-sessions": ("Check issuance, revocation, recovery, and existing sessions.", "identidade-authn-mfa-recovery"),
+    "identity-and-sessions": ("Check issuance, revocation, recovery, and existing sessions.", "identity-authn-mfa-recovery"),
     "input-and-output": ("Trace data to its actual parser, storage, and rendering contexts.", "web-xss"),
     "business-logic": ("Verify allowed and disallowed state transitions, including retries.", "apis-business-logic-race-conditions"),
     "dependencies": ("Identify build inputs, their origin, and their deployed versions.", "supply-chain-provenance-sbom"),
-    "secrets": ("Review credential access, rotation, and redaction.", "supply-chain-ci-segredos"),
+    "secrets": ("Review credential access, rotation, and redaction.", "supply-chain-ci-secrets"),
     "infrastructure": ("Compare configuration, effective permissions, and deployment defaults.", "cloud-identity-decision"),
-    "runtime": ("Bind observations to one deployment revision and expected control behavior.", "pesquisa-environment-parity"),
-    "data-and-privacy": ("Check ownership at export, retention, and deletion boundaries.", "dados-export-lifecycle"),
+    "runtime": ("Bind observations to one deployment revision and expected control behavior.", "research-environment-parity"),
+    "data-and-privacy": ("Check ownership at export, retention, and deletion boundaries.", "data-export-lifecycle"),
     "ci-and-release": ("Follow authority from event and checkout to release or deployment.", "supply-chain-dependency-confusion-ci-triggers"),
-    "agents-and-integrations": ("Verify that retrieved content cannot grant tool authority.", "ia-retrieval-authority"),
-    "monitoring": ("Define observable signals and missing-telemetry behavior.", "deteccao-detection-contract"),
-    "resilience": ("Check bounded work, failure handling, and recovery.", "fundamentos-reliability"),
+    "agents-and-integrations": ("Verify that retrieved content cannot grant tool authority.", "ai-retrieval-authority"),
+    "monitoring": ("Define observable signals and missing-telemetry behavior.", "detection-detection-contract"),
+    "resilience": ("Check bounded work, failure handling, and recovery.", "foundations-reliability"),
+}
+
+
+SUPPORTING_NOTES = {
+    "input-and-output": "research-false-positive-rebuttal",
+    "application-authorization": "research-false-positive-rebuttal",
+    "dependencies": "supply-chain-advisory-freshness",
+    "agents-and-integrations": "ai-pre-execution-trust",
 }
 
 
@@ -40,7 +50,7 @@ def unique_fields(pairs):
     return fields
 
 
-def plan(db, raw):
+def validated_inventory(raw):
     if len(raw) > 256 * 1024:
         raise ValueError("Assessment inventory exceeds 256 KiB")
     data = finding.object_at(json.loads(raw, object_pairs_hook=unique_fields))
@@ -81,16 +91,77 @@ def plan(db, raw):
                       "state": "pending" if kinds else "needs-evidence",
                       "control_objective": GUIDANCE[area][0], "inventory_pointer": f"/surfaces/{index}"})
 
+    return data, items
+
+
+def plan(db, raw):
+    data, items = validated_inventory(raw)
     items.sort(key=lambda row: (PRIORITIES.index(row["priority"]), row["id"]))
     areas = list(dict.fromkeys(row["area"] for row in items))
+    contexts = []
+    for area in areas:
+        context = {"area": area, "note": catalog.cited_note(db, GUIDANCE[area][1])}
+        if area in SUPPORTING_NOTES:
+            context["supporting_note"] = catalog.cited_note(db, SUPPORTING_NOTES[area])
+        contexts.append(context)
     return {
         "schema": "open-security-agent/assessment-plan@1",
-        "revision": revision,
-        "mode": mode,
+        "revision": data["revision"],
+        "mode": data["mode"],
         "inventory_sha256": hashlib.sha256(raw).hexdigest(),
         "surfaces": items,
         "undeclared_areas": sorted(GUIDANCE.keys() - set(areas)),
-        "context": [{"area": area, "note": catalog.cited_note(db, GUIDANCE[area][1])} for area in areas],
+        "context": contexts,
         "handoffs": ["red", "security-review", "yellow", "blue", "security-builder", "purple", "orange", "green"],
         "basis": "Owner-declared scope. Artifact references are unverified. Catalog context is background, not finding evidence.",
     }
+
+
+def pointer_exists(document, pointer):
+    for part in pointer.split("/")[1:]:
+        key = part.replace("~1", "/").replace("~0", "~")
+        if isinstance(document, dict) and key in document:
+            document = document[key]
+        elif isinstance(document, list) and re.fullmatch(r"0|[1-9][0-9]{0,5}", key) and int(key) < len(document):
+            document = document[int(key)]
+        else:
+            return False
+    return True
+
+
+def invalid_constant(_value):
+    raise ValueError("Non-standard JSON constant")
+
+
+def verify_evidence(inventory, artifacts):
+    """Check exact bytes and JSON pointers in owner-supplied evidence documents."""
+    if len(artifacts) > MAX_ARTIFACTS or any(len(raw) > MAX_ARTIFACT_BYTES for raw in artifacts):
+        raise ValueError("Supply at most eight evidence documents of at most 512 KiB each")
+    data, _ = validated_inventory(inventory)
+    by_hash = {}
+    invalid = set()
+    for raw in artifacts:
+        digest = hashlib.sha256(raw).hexdigest()
+        try:
+            by_hash[digest] = json.loads(raw, object_pairs_hook=unique_fields, parse_constant=invalid_constant)
+        except (ValueError, RecursionError):
+            invalid.add(digest)
+    results = []
+    for index, surface in enumerate(data["surfaces"]):
+        for ref_index, ref in enumerate(surface["artifacts"]):
+            digest = ref["sha256"]
+            if digest in invalid:
+                state = "invalid-document"
+            elif digest not in by_hash:
+                state = "missing-document"
+            elif not pointer_exists(by_hash[digest], ref["pointer"]):
+                state = "missing-pointer"
+            else:
+                state = "verified-reference"
+            results.append({"surface": surface["id"], "kind": ref["kind"], "state": state,
+                            "inventory_pointer": f"/surfaces/{index}/artifacts/{ref_index}"})
+    return {"schema": "open-security-agent/assessment-evidence@1",
+            "revision": data["revision"], "inventory_sha256": hashlib.sha256(inventory).hexdigest(),
+            "references": results,
+            "surfaces_without_references": [row["id"] for row in data["surfaces"] if not row["artifacts"]],
+            "basis": "Checks document identity and pointer existence. Control outcomes require independent review."}

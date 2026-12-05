@@ -9,7 +9,7 @@ content_type: "synthesis"
 language: "en"
 review_status: "editorial"
 cwe_ids: ["CWE-840", "CWE-362", "CWE-367", "CWE-841"]
-related_ids: ["fundamentos-concorrencia", "architecture-tenant-jobs"]
+related_ids: ["foundations-concurrency", "architecture-tenant-jobs"]
 ---
 # Business logic invariants, state machines and race conditions (TOCTOU)
 

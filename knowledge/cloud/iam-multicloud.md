@@ -11,7 +11,7 @@ retrieved_at: "2026-11-28T17:11:00.585629+00:00"
 license: "Original project synthesis"
 content_type: "synthesis"
 review_status: "editorial"
-related_ids: ["cloud-chaves-dados"]
+related_ids: ["cloud-storage-keys-and-data"]
 cwe_ids: ["CWE-269", "CWE-732"]
 attack_ids: []
 language: "en"
@@ -55,4 +55,4 @@ Provider models differ and require current reference. An organization policy lim
 
 ## Related article
 
-- [Storage, KMS, private network and cloud tenant](chaves-dados.md)
+- [Storage, KMS, private network and cloud tenant](storage-keys-and-data.md)

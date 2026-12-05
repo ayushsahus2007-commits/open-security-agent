@@ -32,6 +32,7 @@ jobs:
       - name: Check assessment context and evidence gaps
         run: |
           python3 -m open_security_agent assessment-plan assessment-inventory.json --scope examples > "$RUNNER_TEMP/osa-plan.json"
+          python3 -m open_security_agent verify-assessment assessment-inventory.json --artifact assessment-artifact.json --scope examples > "$RUNNER_TEMP/osa-assessment-proof.json"
           python3 - <<'PY'
           import json
           import os
@@ -39,6 +40,8 @@ jobs:
 
           plan = json.loads((Path(os.environ["RUNNER_TEMP"]) / "osa-plan.json").read_text())
           assert plan["undeclared_areas"]
-          assert all(row["state"] == "needs-evidence" for row in plan["surfaces"])
+          assert [row["state"] for row in plan["surfaces"]] == ["pending", "needs-evidence", "needs-evidence"]
+          proof = json.loads((Path(os.environ["RUNNER_TEMP"]) / "osa-assessment-proof.json").read_text())
+          assert [ref["state"] for ref in proof["references"]] == ["verified-reference"]
           assert all(context["note"]["trust"] == "reference-only" for context in plan["context"])
           PY

@@ -5,9 +5,11 @@ import re
 import unicodedata
 from pathlib import Path
 
+from .legacy_names import ARTICLES, DOMAINS
+
 PACKAGE = Path(__file__).resolve().parent
 ROOT = PACKAGE / "_data" if (PACKAGE / "_data").is_dir() else PACKAGE.parent
-STOP = set("a as ao aos com da das de do dos e em na nas no nos o os para por um uma the in of for and to how como".split())
+STOP = set("a an as at by for from how in of on or the to with and".split())
 ALIASES = {"cookies": "cookie", "sessions": "session", "sessoes": "session", "sessao": "session",
            "tenants": "tenant", "k8s": "kubernetes", "arquitetura": "architecture", "fronteiras": "boundaries",
            "custodia": "custody"}
@@ -41,7 +43,7 @@ def build(db):
                        fields.get("language", "en"), json.dumps(fields.get("cwe_ids", []))))
             for section in re.split(r"^## ", body, flags=re.M):
                 heading, _, paragraph = section.partition("\n")
-                lines = [x.strip() for x in paragraph.splitlines() if x.strip() and not x.startswith(("- [","Origem no","|---"))]
+                lines = [x.strip() for x in paragraph.splitlines() if x.strip() and not x.startswith(("- [", "Origin in ", "|---"))]
                 if not lines:
                     continue
                 phrase = " ".join(lines)
@@ -57,7 +59,7 @@ def card(row):
 
 
 def catalog(db, domain=None):
-    rows = db.execute("SELECT * FROM cards WHERE (? IS NULL OR domain=?) ORDER BY id",(domain,domain))
+    rows = db.execute("SELECT * FROM cards WHERE (? IS NULL OR domain=?) ORDER BY id",(DOMAINS.get(domain, domain), DOMAINS.get(domain, domain)))
     return [card(row) for row in rows]
 
 
@@ -68,7 +70,7 @@ def search(db, query, limit, domain=None):
     expression = " AND ".join('"'+t+'"' for t in tokens)
     rows = db.execute("""SELECT c.*,excerpt,bm25(passages,0,5,1,0) AS rank FROM passages
         JOIN cards c ON c.id=passages.id WHERE passages MATCH ? AND (? IS NULL OR c.domain=?)
-        ORDER BY rank,c.id,passages.rowid""", (expression,domain,domain))
+        ORDER BY rank,c.id,passages.rowid""", (expression, DOMAINS.get(domain, domain), DOMAINS.get(domain, domain)))
     hits, seen = [], set()
     for row in rows:
         if row["id"] in seen:
@@ -83,20 +85,25 @@ def search(db, query, limit, domain=None):
     return hits
 
 
-def cited_note(db, note_id):
-    """Read a bounded, hash-verified passage from a bundled article."""
-    row = db.execute("SELECT * FROM cards WHERE id = ?", (note_id,)).fetchone()
-    if row is None:
-        raise ValueError(f"No catalog article for {note_id}")
-    data = card(row)
+def read_article(data):
+    """Read an article after checking the bundled body against its catalog digest."""
     path = (ROOT / data["path"]).resolve()
     if not any(path.is_relative_to(ROOT / folder) for folder in ("architecture", "knowledge")):
         raise ValueError("Article path is outside the bundled corpus")
     with path.open("rb") as file:
         raw = file.read(128 * 1024 + 1)
     if len(raw) > 128 * 1024 or hashlib.sha256(raw).hexdigest() != data["sha256"]:
-        raise ValueError(f"Catalog article failed integrity check: {note_id}")
-    lines = raw.decode("utf-8").splitlines()
+        raise ValueError(f"Catalog article failed integrity check: {data['id']}")
+    return raw.decode("utf-8")
+
+
+def cited_note(db, note_id):
+    """Read a bounded, hash-verified passage from a bundled article."""
+    row = db.execute("SELECT * FROM cards WHERE id = ?", (ARTICLES.get(note_id, note_id),)).fetchone()
+    if row is None:
+        raise ValueError(f"No catalog article for {note_id}")
+    data = card(row)
+    lines = read_article(data).splitlines()
     sections = [(index, line[3:]) for index, line in enumerate(lines) if line.startswith("## ")]
     for index, heading in sections:
         if any(term in heading.lower() for term in ("verification", "retest", "evidence", "technical overview")):

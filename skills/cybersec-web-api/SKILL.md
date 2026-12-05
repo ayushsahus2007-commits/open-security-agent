@@ -12,7 +12,7 @@ description: "Review authorization, sessions, tenant boundaries and HTTP trust c
 ## Reference material
 
 - [Concurrent tenant isolation](references/apis-tenant-isolation.md)
-- [Object and function authorization](references/apis-isolamento-tenant.md)
+- [Object and function authorization](references/apis-object-and-function-authorization.md)
 - [OAuth, OIDC and token binding](references/apis-oauth-oidc.md)
-- [Sessions and browser origin](references/web-sessoes-origem.md)
+- [Sessions and browser origin](references/web-sessions-and-origins.md)
 - [HTTP parsers and shared caching](references/web-http-cache.md)

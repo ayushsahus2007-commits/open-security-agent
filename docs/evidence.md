@@ -31,4 +31,4 @@ Import a local report from your established code scanner with `python3 -m open_s
 
 ## Coverage beyond the automations
 
-Use the [coverage ledger](../skills/cybersec-auditoria/references/cobertura.md) for manual review of APIs, authentication, storage, pipelines and other surfaces. Validate the resulting ledger with `python3 skills/cybersec-auditoria/scripts/validar_registro.py RECORD.json`. A complete ledger describes reviewed, pending and excluded surfaces. Source-code coverage, deployment coverage and observed runtime effects are separate claims.
+Use the [coverage ledger](../skills/cybersec-audit/references/coverage.md) for manual review of APIs, authentication, storage, pipelines and other surfaces. Validate the resulting ledger with `python3 skills/cybersec-audit/scripts/validate_record.py RECORD.json`. A complete ledger describes reviewed, pending and excluded surfaces. Source-code coverage, deployment coverage and observed runtime effects are separate claims.
