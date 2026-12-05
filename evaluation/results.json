@@ -2,11 +2,11 @@
   "profile": "warm FTS only, one process, top 3, 20 repetitions",
   "python": "3.12.16",
   "sqlite": "3.53.1",
-  "index_bytes": 569344,
-  "queries_timed": 720,
-  "positive": 33,
-  "top1": 33,
-  "top3": 33,
+  "index_bytes": 581632,
+  "queries_timed": 800,
+  "positive": 37,
+  "top1": 37,
+  "top3": 37,
   "negative": 3,
   "empty_as_expected": 3,
   "median_ms": 0.024,
@@ -55,6 +55,7 @@
     ],
     "sigma": [
       "detection-sigma-quality",
+      "detection-sigma-logsource-validation",
       "detection-detection-contract"
     ],
     "astral dessert": [],
@@ -140,6 +141,117 @@
     ],
     "agent pre execution authorization": [
       "ai-pre-execution-trust"
+    ],
+    "Wazuh Suricata SOC telemetry": [
+      "detection-soc-telemetry-evidence"
+    ],
+    "Sigma logsource backend validation": [
+      "detection-sigma-logsource-validation"
+    ],
+    "OWASP WSTG control coverage": [
+      "web-wstg-control-evidence"
+    ],
+    "effective identity privileges endpoint": [
+      "identity-effective-privilege-evidence"
+    ]
+  },
+  "cited_retrieval": {
+    "positive": 7,
+    "strict_top1": 1,
+    "cited_top1": 7,
+    "negative": 3,
+    "abstained": 3,
+    "cases": [
+      {
+        "query": "How can I validate Sigma logsource on our backend with synthetic records?",
+        "domain": "detection",
+        "expected": "detection-sigma-logsource-validation",
+        "expected_mode": "partial",
+        "strict": null,
+        "retrieved": "detection-sigma-logsource-validation",
+        "mode": "partial"
+      },
+      {
+        "query": "How should we reconcile Wazuh and Suricata alert evidence?",
+        "domain": "detection",
+        "expected": "detection-soc-telemetry-evidence",
+        "expected_mode": "partial",
+        "strict": null,
+        "retrieved": "detection-soc-telemetry-evidence",
+        "mode": "partial"
+      },
+      {
+        "query": "How do I check if a retrieved note should grant agent tool authority?",
+        "domain": "ai",
+        "expected": "ai-prompt-injection",
+        "expected_mode": "partial",
+        "strict": null,
+        "retrieved": "ai-prompt-injection",
+        "mode": "partial"
+      },
+      {
+        "query": "How should we review effective identity privileges using endpoint evidence?",
+        "domain": "identity",
+        "expected": "identity-effective-privilege-evidence",
+        "expected_mode": "exact",
+        "strict": null,
+        "retrieved": "identity-effective-privilege-evidence",
+        "mode": "exact"
+      },
+      {
+        "query": "How can I measure WSTG control coverage from provided evidence?",
+        "domain": "web",
+        "expected": "web-wstg-control-evidence",
+        "expected_mode": "partial",
+        "strict": null,
+        "retrieved": "web-wstg-control-evidence",
+        "mode": "partial"
+      },
+      {
+        "query": "Do I have actual SQL injection test evidence or just a report?",
+        "domain": "web",
+        "expected": "web-sql-injection",
+        "expected_mode": "partial",
+        "strict": null,
+        "retrieved": "web-sql-injection",
+        "mode": "partial"
+      },
+      {
+        "query": "SQL injection",
+        "domain": "web",
+        "expected": "web-sql-injection",
+        "expected_mode": "exact",
+        "strict": "web-sql-injection",
+        "retrieved": "web-sql-injection",
+        "mode": "exact"
+      },
+      {
+        "query": "What is a Saturnian patisserie recipe for moon frosting?",
+        "domain": null,
+        "expected": null,
+        "expected_mode": "no-match",
+        "strict": null,
+        "retrieved": null,
+        "mode": "no-match"
+      },
+      {
+        "query": "How do I assess WebSocket authentication on a Kubernetes rollout?",
+        "domain": "cryptography",
+        "expected": null,
+        "expected_mode": "no-match",
+        "strict": null,
+        "retrieved": null,
+        "mode": "no-match"
+      },
+      {
+        "query": "Can you check the security report evidence?",
+        "domain": null,
+        "expected": null,
+        "expected_mode": "no-match",
+        "strict": null,
+        "retrieved": null,
+        "mode": "no-match"
+      }
     ]
   }
 }

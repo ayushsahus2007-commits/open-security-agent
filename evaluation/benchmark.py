@@ -12,7 +12,7 @@ from pathlib import Path
 ROOT=Path(__file__).resolve().parents[1]
 sys.path.insert(0,str(ROOT))
 from open_security_agent.__main__ import database
-from open_security_agent.catalog import search
+from open_security_agent.catalog import retrieve, search
 
 
 def evaluate():
@@ -29,7 +29,19 @@ def evaluate():
                 start=time.perf_counter_ns()
                 run(q)
                 durations.append((time.perf_counter_ns()-start)/1e6)
+        context_cases = json.loads((ROOT / "evaluation/retrieval-cases.json").read_text())
+        context_results = []
+        for query, domain, expected, expected_mode in context_cases:
+            strict = search(db, query, 1, domain)
+            cited = retrieve(db, query, 1, domain)
+            context_results.append({
+                "query": query, "domain": domain, "expected": expected, "expected_mode": expected_mode,
+                "strict": strict[0]["id"] if strict else None,
+                "retrieved": cited["notes"][0]["id"] if cited["notes"] else None, "mode": cited["mode"],
+            })
     durations.sort()
+    context_positives = [case for case in context_results if case["expected"] is not None]
+    context_negatives = [case for case in context_results if case["expected"] is None]
     return {"profile":"warm FTS only, one process, top 3, 20 repetitions",
             "python":platform.python_version(),"sqlite":sqlite3.sqlite_version,
             "index_bytes":(ROOT/"assets/catalog.sqlite").stat().st_size,"queries_timed":len(durations),
@@ -37,7 +49,15 @@ def evaluate():
             "top3":sum(target in results[q] for q,target in positive),
             "negative":len(negative),"empty_as_expected":sum(not results[q] for q,_ in negative),
             "median_ms":round(statistics.median(durations),3),
-            "p95_ms":round(durations[math.ceil(.95*len(durations))-1],3),"results":results}
+            "p95_ms":round(durations[math.ceil(.95*len(durations))-1],3),"results":results,
+            "cited_retrieval": {
+                "positive": len(context_positives),
+                "strict_top1": sum(row["strict"] == row["expected"] for row in context_positives),
+                "cited_top1": sum(row["retrieved"] == row["expected"] for row in context_positives),
+                "negative": len(context_negatives),
+                "abstained": sum(row["retrieved"] is None for row in context_negatives),
+                "cases": context_results,
+            }}
 
 
 if __name__=="__main__":

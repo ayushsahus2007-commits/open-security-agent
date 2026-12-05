@@ -37,6 +37,7 @@ def capabilities():
             "kubernetes_linux_policy": "Sixteen rule IDs (K01-K16) for scoped manifest review and before/after retest",
             "local_gitleaks": "CLI scan of a single scoped text file with a trusted local binary",
             "local_html": "Password field and GET submission declaration",
+            "telemetry_summary": "Local Wazuh and Suricata alert export summarization",
             "replay_demo": "Bundled synthetic authorization telemetry",
         },
         "report_imports": ["aws-iam-access-analyzer", "checkov", "gitleaks", "osv-scanner", "sarif"],

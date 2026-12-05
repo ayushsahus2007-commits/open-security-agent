@@ -38,6 +38,9 @@ SUPPORTING_NOTES = {
     "application-authorization": "research-false-positive-rebuttal",
     "dependencies": "supply-chain-advisory-freshness",
     "agents-and-integrations": "ai-pre-execution-trust",
+    "identity-and-sessions": "identity-effective-privilege-evidence",
+    "monitoring": "detection-soc-telemetry-evidence",
+    "runtime": "web-wstg-control-evidence",
 }
 
 

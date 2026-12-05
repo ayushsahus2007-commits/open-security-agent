@@ -142,5 +142,21 @@
   [
     "agent pre execution authorization",
     "ai-pre-execution-trust"
+  ],
+  [
+    "Wazuh Suricata SOC telemetry",
+    "detection-soc-telemetry-evidence"
+  ],
+  [
+    "Sigma logsource backend validation",
+    "detection-sigma-logsource-validation"
+  ],
+  [
+    "OWASP WSTG control coverage",
+    "web-wstg-control-evidence"
+  ],
+  [
+    "effective identity privileges endpoint",
+    "identity-effective-privilege-evidence"
   ]
 ]

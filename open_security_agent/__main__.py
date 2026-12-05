@@ -8,7 +8,7 @@ import tempfile
 from contextlib import closing
 from pathlib import Path
 
-from . import assessment, catalog, coverage, finding, installer, secret_scan
+from . import assessment, catalog, coverage, finding, installer, secret_scan, telemetry
 from .inputs import read_scoped
 from .aws import triage_aws
 from .review import PROFILES, audit, compare, retest_manifests
@@ -52,6 +52,10 @@ def main():
     find.add_argument("query")
     find.add_argument("--domain")
     find.add_argument("--limit", type=int, choices=range(1,11), default=3, metavar="1..10")
+    context = commands.add_parser("retrieve", help="retrieve cited context for a security question")
+    context.add_argument("query")
+    context.add_argument("--domain")
+    context.add_argument("--limit", type=int, choices=range(1, 11), default=3, metavar="1..10")
     check = commands.add_parser("review", help="review a Kubernetes JSON manifest")
     check.add_argument("manifest", type=Path)
     check.add_argument("--profile", choices=PROFILES, default="legacy")
@@ -101,6 +105,10 @@ def main():
     proof.add_argument("inventory")
     proof.add_argument("--artifact", action="append", default=[], help="relative JSON file, repeat for up to eight")
     proof.add_argument("--scope", type=Path, required=True)
+    alerts = commands.add_parser("telemetry-summary", help="summarize a scoped Wazuh or Suricata alert export")
+    alerts.add_argument("source", choices=telemetry.SOURCES)
+    alerts.add_argument("report")
+    alerts.add_argument("--scope", type=Path, required=True)
     inst = commands.add_parser("install", help="install Open Security Agent plugin files into a project")
     inst.add_argument("--client", choices=installer.SUPPORTED_CLIENTS, default="all")
     inst.add_argument("--project", type=Path, default=Path.cwd())
@@ -117,6 +125,9 @@ def main():
             data = catalog.catalog(db,args.domain) if args.command=="list" else catalog.search(db,args.query,args.limit,args.domain)
         finally:
             db.close()
+    elif args.command == "retrieve":
+        with closing(database()) as db:
+            data = catalog.retrieve(db, args.query, args.limit, args.domain)
     elif args.command == "scan":
         data = finding.scan(args.tool, read_scoped(args.scope, args.report))
         if args.format == "sarif":
@@ -150,6 +161,8 @@ def main():
             parser.error("Supply at most eight evidence documents")
         artifacts = [read_scoped(args.scope, name, limit=assessment.MAX_ARTIFACT_BYTES) for name in args.artifact]
         data = assessment.verify_evidence(read_scoped(args.scope, args.inventory), artifacts)
+    elif args.command == "telemetry-summary":
+        data = telemetry.summarize(args.source, read_scoped(args.scope, args.report, limit=telemetry.MAX_BYTES))
     elif args.command == "install":
         data = installer.install_plugin(args.client, args.project, args.force)
     elif args.command == "replay-demo":

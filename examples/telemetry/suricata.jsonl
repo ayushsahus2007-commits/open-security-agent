@@ -1,0 +1,2 @@
+{"timestamp":"2026-01-01T12:01:00.000+0000","event_type":"flow","flow_id":123}
+{"timestamp":"2026-01-01T12:01:02.003+0000","event_type":"alert","src_ip":"192.0.2.20","dest_ip":"198.51.100.9","alert":{"signature_id":1000001,"severity":2,"signature":"fixture-message-not-exported"}}

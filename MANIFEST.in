@@ -2,7 +2,7 @@ include plugin.json gemini-extension.json AGENTS.md CLAUDE.md GEMINI.md
 include assets/catalog.sqlite
 recursive-include architecture *.md
 recursive-include knowledge *.md
-recursive-include examples *.json *.html *.sarif
+recursive-include examples *.json *.jsonl *.html *.sarif
 recursive-include skills *
 recursive-include agents *.md
 recursive-include rules *.md

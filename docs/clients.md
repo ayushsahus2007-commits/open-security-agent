@@ -36,7 +36,7 @@ python3 -m venv .venv
 .venv/bin/python -m pip install -r requirements-mcp.txt
 ```
 
-In a client's MCP settings, add a **stdio** server named `open_security_agent`. Choose the absolute path to `.venv/bin/python` for the executable and the absolute path to `integrations/mcp_server.py` as its single argument. On Windows use `.venv\Scripts\python.exe`. The server locates the index relative to its own file. It publishes `open-security-agent://notes/<id>` resources, `find_notes` and `list_domains`. Some clients show tools but omit resource browsing in the UI. The same list is available through the CLI. The server also supports `assessment_plan` for a declared inventory, `verify_assessment` for its evidence references, and `retest_manifests` for built-in static policy checks over two supplied JSON manifests.
+In a client's MCP settings, add a **stdio** server named `open_security_agent`. Choose the absolute path to `.venv/bin/python` for the executable and the absolute path to `integrations/mcp_server.py` as its single argument. On Windows use `.venv\Scripts\python.exe`. The server locates the index relative to its own file. It publishes `open-security-agent://notes/<id>` resources, `find_notes` and `list_domains`. Some clients show tools but omit resource browsing in the UI. The same list is available through the CLI. Use `retrieve_context` for a cited answer context and `telemetry_summary` for Wazuh and Suricata exports. The server also supports `assessment_plan` for a declared inventory, `verify_assessment` for its evidence references, and `retest_manifests` for built-in static policy checks over two supplied JSON manifests.
 
 ## Harness web profile on Kali
 

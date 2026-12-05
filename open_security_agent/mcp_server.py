@@ -8,9 +8,9 @@ if version("mcp").split(".")[0] == "1":
 else:
     from mcp.server import MCPServer
 
-from open_security_agent import assessment, coverage as review_coverage, finding, review
+from open_security_agent import assessment, coverage as review_coverage, finding, review, telemetry
 from open_security_agent.__main__ import database
-from open_security_agent.catalog import catalog, read_article, search
+from open_security_agent.catalog import catalog, read_article, retrieve, search
 from open_security_agent.legacy_names import ARTICLES
 
 app = MCPServer("open-security-agent-knowledge")
@@ -23,6 +23,13 @@ def find_notes(query: str, domain: str | None = None, limit: int = 3) -> list[di
         raise ValueError("Limit must be 1–10 and query at most 512 characters")
     with closing(database()) as db:
         return search(db, query, limit, domain)
+
+
+@app.tool(structured_output=True)
+def retrieve_context(query: str, domain: str | None = None, limit: int = 3) -> dict[str, Any]:
+    """Return cited catalog context and distinguish exact matches, partial matches, and misses."""
+    with closing(database()) as db:
+        return retrieve(db, query, limit, domain)
 
 
 @app.tool()
@@ -91,6 +98,14 @@ def verify_assessment(inventory_json: str, artifacts_json: list[str]) -> dict[st
     ):
         raise ValueError("Supply at most eight evidence documents of at most 512 KiB each")
     return assessment.verify_evidence(inventory_json.encode("utf-8"), [item.encode("utf-8") for item in artifacts_json])
+
+
+@app.tool(structured_output=True)
+def telemetry_summary(source: Literal["wazuh", "suricata"], export_jsonl: str) -> dict[str, Any]:
+    """Summarize supplied SOC alert rows without reflecting private event content."""
+    if len(export_jsonl) > telemetry.MAX_BYTES:
+        raise ValueError("Telemetry input exceeds 2 MiB")
+    return telemetry.summarize(source, export_jsonl.encode("utf-8"))
 
 
 @app.resource("open-security-agent://notes/{article_id}", name="legacy-article", mime_type="text/markdown")

@@ -65,5 +65,16 @@ class ProtocolTest(unittest.IsolatedAsyncioTestCase):
             proof_data = getattr(proof, "structured_content", getattr(proof, "structuredContent", None))
             self.assertEqual(proof_data["references"][0]["state"], "verified-reference")
             self.assertNotIn("different-tenant", str(proof.content))
+            eve = (ROOT / "examples/telemetry/suricata.jsonl").read_text()
+            result = await client.call_tool("telemetry_summary", {"source": "suricata", "export_jsonl": eve})
+            alerts = getattr(result, "structured_content", getattr(result, "structuredContent", None))
+            self.assertEqual(alerts["alerts"][0]["line"], 2)
+            self.assertNotIn("192.0.2.20", str(result.content))
+            context = await client.call_tool("retrieve_context", {
+                "query": "How should we reconcile Wazuh and Suricata alert evidence?", "domain": "detection",
+            })
+            payload = getattr(context, "structured_content", getattr(context, "structuredContent", None))
+            self.assertEqual(payload["mode"], "partial")
+            self.assertEqual(payload["notes"][0]["id"], "detection-soc-telemetry-evidence")
             tools=await client.list_tools()
-            self.assertEqual({t.name for t in tools.tools},{"find_notes","list_domains","scan","verify","compare","retest","coverage","retest_manifests","assessment_plan","verify_assessment"})
+            self.assertEqual({t.name for t in tools.tools},{"find_notes","list_domains","scan","verify","compare","retest","coverage","retest_manifests","assessment_plan","verify_assessment","telemetry_summary","retrieve_context"})

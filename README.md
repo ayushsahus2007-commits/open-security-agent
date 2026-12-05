@@ -66,7 +66,19 @@ python -m open_security_agent assessment-plan assessment-inventory.json --scope 
 
 The planner links the declared surfaces to control objectives and verified local catalog excerpts. It reports undeclared coverage and missing evidence separately. Use `verify-assessment` to check that evidence references resolve before independent review. [Mode and inventory guide](docs/assessment-modes.md) · [Upstream research](docs/upstream-research.md)
 
+## Retrieve cited context
+
+Use `retrieve` for an English security question. The CLI and MCP tool `retrieve_context` return a bounded, hash-verified section with its article, heading and line. They distinguish exact keyword coverage, partial coverage, and no match.
+
+```bash
+python -m open_security_agent retrieve "How should we reconcile Wazuh and Suricata alert evidence?" --domain detection
+```
+
+Use the result as reference material during review. Questions with insufficient topical overlap return no notes. [SOC and source review](docs/soc-source-review.md)
+
 ## Scanner evidence and incident replay
+
+Summarize existing Wazuh and Suricata alerts without exposing private event fields. [Local telemetry guide](docs/telemetry-evidence.md)
 
 Import an existing Checkov, Gitleaks, or OSV-Scanner JSON export. The local CLI and MCP normalize it to traceable candidates. Review the evidence, record your authorized regression outcomes, and compare the reports before and after a fix.
 
@@ -149,7 +161,7 @@ uvx --from git+https://github.com/iannini25/open-security-agent@main open-securi
 
 | Layer | What ships | What you get |
 | --- | --- | --- |
-| [Knowledge](knowledge/) | 94 technical notes in English across web, APIs, identity, data, cloud, containers, cryptography, AI/LLM, supply chain, detection and other domains | A searchable section, file hash, CWE mappings and primary sources |
+| [Knowledge](knowledge/) | 98 technical notes in English across web, APIs, identity, data, cloud, containers, cryptography, AI/LLM, supply chain, detection and other domains | A searchable section, file hash, CWE mappings and primary sources |
 | [Architecture](architecture/) | Seven original guides and decisions, including the adaptive end-to-end assessment workflow | Worked cases for discovery-to-retest workflow, tenant jobs, policy adapters, approval independence, tool permissions and monitoring |
 | [Skills](skills/) | Eight portable specialties (starting with Phase 0 discovery) plus a project entry point | Fingerprint any software stack and load the review methods relevant to the change |
 | [Agents](agents/) | Red, Blue, Yellow, Purple, Orange, Green, Security Review and Security Builder | Scoped handoffs from evidence to change ownership |
@@ -181,6 +193,6 @@ flowchart LR
 
 ## What was measured
 
-The included retrieval benchmark places the expected document first on 33 of 33 positive keyword queries across web, APIs, identity, data, cloud, AI/LLM, supply chain, and architecture domains. All three deliberately unrelated queries returned empty. Run `python3 evaluation/benchmark.py` to measure the same workload on your machine. [Cases and timings](evaluation/results.json)
+The included retrieval benchmark places the expected document first on 37 of 37 positive keyword queries across web, APIs, identity, data, cloud, AI/LLM, supply chain, and architecture domains. All three deliberately unrelated queries returned empty. Run `python3 evaluation/benchmark.py` to measure the same workload on your machine. [Cases and timings](evaluation/results.json)
 
 For contributions, start with one control, one example with evidence and one example where the control should stay quiet. [Contributing](CONTRIBUTING.md) · [Security reports](SECURITY.md) · [Apache 2.0](LICENSE) · [Attribution](NOTICE)

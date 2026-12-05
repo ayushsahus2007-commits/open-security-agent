@@ -5,3 +5,5 @@ Receive one accepted finding and identify the event source capable of observing 
 Construct three synthetic events for an expected signal, an ordinary baseline and unavailable telemetry. Define the expected observation and owner for each. Record time window, deduplication key, noise risk and the response when an event arrives late. Send the detection contract and observed results to Purple. Send deploy and recovery checks to Green.
 
 Bind the detection contract to the assessment revision. Log missing policy labels as a telemetry gap and keep synthetic replay distinct from verified deployment signals.
+
+When the owner supplies Wazuh or Suricata exports, use the telemetry summary command or MCP tool. Preserve the line and digest, compare native levels only within the same source, and link back to the private alert when verifying a claim.

@@ -4,9 +4,11 @@
 
 | Surface | Reproduction |
 | --- | --- |
-| English knowledge | `python tools/verify_release.py` verifies links, 101 document hashes, and 36 labeled queries. Tests check first results and CWE mappings across OWASP ASVS 5.0 and CWE Top 25 domains. |
+| English knowledge | `python tools/verify_release.py` verifies links, 105 document hashes, and 40 labeled keyword queries. Tests check first results and CWE mappings across OWASP ASVS 5.0 and CWE Top 25 domains. |
 | Assessment planner | CLI and MCP use the same implementation. Tests cover all area mappings, mode restrictions, missing inputs, and stale catalog detection. |
 | Assessment evidence | The CLI and MCP check exact document digests and JSON pointers. Tests cover valid references, missing documents, missing pointers, duplicate keys in artifacts, and omission of private values. |
+| Cited retrieval | Ten English cases verify exact and partial results, citation locators, domain restrictions, and abstention on irrelevant or underspecified input. A tampered source cannot be returned. |
+| SOC telemetry | Tests cover both source formats, the digest and line trail, timestamp conversion, non-alert counts, field minimization, and scoped file access. |
 | MCP stdio | CI runs the same resource and tool round-trip against SDK 1.29.0 and SDK 2.3.0. |
 | Manifest retest | `python -m open_security_agent retest-manifests before/pod.json after/pod.json --scope examples` applies the 16-rule Linux policy profile to both inputs. The tests verify before/after hashes, matched observations, namespace or identity mismatches, scoped file reads, and data minimization. |
 | Gitleaks | CI runs the actual 8.30.0 binary on an inert fixture with a synthetic secret and on its clean counterpart. The test checks the redacted, normalized output and the evidence hash. |

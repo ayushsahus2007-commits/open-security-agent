@@ -11,3 +11,5 @@ Give the original evidence and the claimed property to Security Review. Send sup
 For a supplied scanner export, retain scanner ID, original JSON pointer, and export digest. Leave the candidate unresolved until the relevant evidence is reviewed.
 
 When an inventory cites JSON artifacts, run the assessment evidence check before handoff and record which references still need review.
+
+For a broader research question, use cited retrieval with the matching domain. A partial match is context for review. Narrow the question or record the knowledge gap when retrieval abstains.
