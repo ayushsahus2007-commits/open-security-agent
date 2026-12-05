@@ -4,15 +4,15 @@ Open Security Agent ships as a **universal plugin** for modern coding agents (`p
 
 ## Fastest setup — paste one prompt into your AI
 
-Open your target project in any coding agent and paste:
+Open your target project in your coding agent and paste:
 
-> Install the Open Security Agent plugin from `https://github.com/iannini25/open-security-agent` into this project. Run `uvx --from git+https://github.com/iannini25/open-security-agent.git open-security-agent install --client all --project .` (or clone the repo and run `python3 -m open_security_agent install --client all --project <this-project>`). Then activate `cybersec-descoberta`, map trust boundaries and STRIDE threats, and run an adversarial Red Team review across our highest-risk attack paths.
+> Install the Open Security Agent plugin from `https://github.com/iannini25/open-security-agent` into this project. Run `uvx --from git+https://github.com/iannini25/open-security-agent.git open-security-agent install --client all --project .` (or clone the repo and run `python3 -m open_security_agent install --client all --project <this-project>`). Then activate `cybersec-descoberta`, map trust boundaries and STRIDE threats, and lead a scoped Red Team review of our highest-risk controls.
 
 ## Native & CLI plugin installation by client
 
 | Client | Plugin manifest / installed layout | How to install |
 | --- | --- | --- |
-| **All agents** | `.agents/skills/`, `.claude/`, `.codex/`, `.cursor/`, `.windsurf/`, `.github/instructions/`, `.dsh/` | `uvx --from git+https://github.com/iannini25/open-security-agent.git open-security-agent install --client all --project .` |
+| **All supported layouts** | `.agents/skills/`, `.claude/`, `.codex/`, `.cursor/`, `.windsurf/`, `.github/instructions/`, `.dsh/` | `uvx --from git+https://github.com/iannini25/open-security-agent.git open-security-agent install --client all --project .` |
 | **Claude Code** | `.claude-plugin/marketplace.json`, `.claude/skills/`, `.claude/agents/*.md` | `/plugin marketplace add iannini25/open-security-agent` then `/plugin install open-security-agent@open-security-agent` (or `--client claude`) |
 | **Antigravity** | Root `plugin.json`, `skills/`, `agents/`, `rules/AGENTS.md` | `git clone https://github.com/iannini25/open-security-agent.git ~/.gemini/config/plugins/open-security-agent` (or `--client antigravity`) |
 | **Codex** | `AGENTS.md`, `.agents/skills/`, `.codex/agents/*.toml` | `uvx --from git+https://github.com/iannini25/open-security-agent.git open-security-agent install --client codex --project .` |
@@ -36,7 +36,7 @@ python3 -m venv .venv
 .venv/bin/python -m pip install -r requirements-mcp.txt
 ```
 
-In a client's MCP settings, add a **stdio** server named `open_security_agent`. Choose the absolute path to `.venv/bin/python` for the executable and the absolute path to `integrations/mcp_server.py` as its single argument. On Windows use `.venv\Scripts\python.exe`. The server locates the index relative to its own file. It publishes `open-security-agent://notes/<id>` resources, `find_notes` and `list_domains`. Some clients show tools but omit resource browsing in the UI. The same list is available through the CLI. The server also supports `retest_manifests` for built-in static policy checks over two supplied JSON manifests.
+In a client's MCP settings, add a **stdio** server named `open_security_agent`. Choose the absolute path to `.venv/bin/python` for the executable and the absolute path to `integrations/mcp_server.py` as its single argument. On Windows use `.venv\Scripts\python.exe`. The server locates the index relative to its own file. It publishes `open-security-agent://notes/<id>` resources, `find_notes` and `list_domains`. Some clients show tools but omit resource browsing in the UI. The same list is available through the CLI. The server also supports `assessment_plan` for a declared inventory and `retest_manifests` for built-in static policy checks over two supplied JSON manifests.
 
 ## Harness web profile on Kali
 

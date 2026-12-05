@@ -5,9 +5,10 @@ import os
 import sqlite3
 import sys
 import tempfile
+from contextlib import closing
 from pathlib import Path
 
-from . import catalog, coverage, finding, installer, secret_scan
+from . import assessment, catalog, coverage, finding, installer, secret_scan
 from .inputs import read_scoped
 from .aws import triage_aws
 from .review import PROFILES, audit, compare, retest_manifests
@@ -93,6 +94,9 @@ def main():
     ledger = commands.add_parser("coverage", help="describe capabilities or summarize a declared review ledger")
     ledger.add_argument("ledger", nargs="?")
     ledger.add_argument("--scope", type=Path)
+    plan = commands.add_parser("assessment-plan", help="plan a security review from an owner-supplied inventory")
+    plan.add_argument("inventory")
+    plan.add_argument("--scope", type=Path, required=True)
     inst = commands.add_parser("install", help="install Open Security Agent plugin files into a project")
     inst.add_argument("--client", choices=installer.SUPPORTED_CLIENTS, default="all")
     inst.add_argument("--project", type=Path, default=Path.cwd())
@@ -134,6 +138,9 @@ def main():
             if args.scope is None:
                 parser.error("coverage requires --scope when a ledger is supplied")
             data = coverage.assess(finding.parse(read_scoped(args.scope, args.ledger)))
+    elif args.command == "assessment-plan":
+        with closing(database()) as db:
+            data = assessment.plan(db, read_scoped(args.scope, args.inventory))
     elif args.command == "install":
         data = installer.install_plugin(args.client, args.project, args.force)
     elif args.command == "replay-demo":

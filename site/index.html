@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#0e1511">
-  <meta name="description" content="An open-source security team for coding agents. Adaptive discovery, 95+ security playbooks aligned with OWASP ASVS 5.0 & CWE Top 25, evidence verification, and automated retesting.">
+  <meta name="description" content="An open-source security team for coding agents. Red Team-led security review with scoped assessment modes, cited local knowledge, and evidence-backed retesting.">
   <title>Open Security Agent — An open-source security team for coding agents</title>
   <link rel="stylesheet" href="style.css">
   <script src="site.js" defer></script>
@@ -25,7 +25,7 @@
       <div class="hero-copy">
         <p class="eyebrow"><span aria-hidden="true"></span> OPEN-SOURCE CYBERSECURITY</p>
         <h1 id="hero-title">Meet your AI<br>security <em>team.</em></h1>
-        <p class="intro">Install one universal security plugin into any coding agent—even by pasting a single prompt. Fingerprint any stack, chain adversarial Red Team attack paths across 95+ OWASP ASVS 5.0 &amp; CWE Top 25 playbooks, fix root causes, and retest.</p>
+        <p class="intro">Scope your review, challenge your highest-risk controls, and verify fixes. Red Team leads eight specialists with a local knowledge base and a shared evidence trail.</p>
         <div class="hero-actions">
           <a class="button primary" href="https://github.com/iannini25/open-security-agent"><span>Explore on GitHub</span><span class="button-icon"><img src="brands/github.svg" alt="" width="21" height="21"></span></a>
           <a class="quiet-link" href="#team">Meet the team <span aria-hidden="true">↓</span></a>
@@ -42,8 +42,8 @@
     <section class="compatibility" id="agents" aria-labelledby="agents-title">
       <div class="section-heading">
         <p class="eyebrow"><span aria-hidden="true"></span> AGENT COMPATIBILITY</p>
-        <h2 id="agents-title">Works with <em>every agent.</em></h2>
-        <p>Install natively as a plugin in Claude Code, Antigravity, Gemini CLI, Cursor, Codex, Windsurf, GitHub Copilot, OpenCode, and DeepSeek—or paste one prompt into your AI to set it up automatically.</p>
+        <h2 id="agents-title">Built for <em>coding agents.</em></h2>
+        <p>Use the portable skills, supported client adapters, or the local MCP server. The setup guide lists the installation options for each client.</p>
       </div>
       <ul class="providers" aria-label="Example coding agents">
         <li><img src="brands/claude.svg" alt="" width="24" height="24">Claude Code</li>
@@ -66,7 +66,7 @@
         <article class="member" style="--role:#fa7c6e;--delay:0ms">
           <a href="https://github.com/iannini25/open-security-agent/blob/main/agents/red.md">
             <div class="member-art"><img src="assets/mascots/red.jpg" alt="" width="160" height="205" loading="lazy" decoding="async"></div>
-            <div class="member-copy"><p class="role">Red Team</p><h3>Scout<span aria-hidden="true">↗</span></h3><p>Adversarial lead: fingerprints stacks, chains bypasses, and hunts compound attack paths.</p></div>
+            <div class="member-copy"><p class="role">Red Team</p><h3>Scout<span aria-hidden="true">↗</span></h3><p>Challenges trust boundaries and traces critical controls to their enforcement points.</p></div>
           </a>
         </article>
         <article class="member" style="--role:#83b7ff;--delay:55ms">
@@ -118,15 +118,21 @@
       <div class="section-heading">
         <p class="eyebrow"><span aria-hidden="true"></span> ADAPTIVE WORKFLOW</p>
         <h2 id="workflow-title">From stack discovery<br><em>to verified fix.</em></h2>
-        <p>Adapts to any software—from a small web app to a distributed cloud or AI platform—using stack-adaptive checklists across web, APIs, auth, business logic, databases, IaC, CI/CD, and LLMs.</p>
+        <p>Choose an evidence mode and use the local catalog to guide the review. Keep open questions visible from discovery to retest.</p>
       </div>
       <ol class="steps">
         <li><strong>Discover</strong><span>Scout fingerprints stack &amp; trust boundaries.</span></li>
         <li><strong>Verify</strong><span>Lens challenges evidence across layers.</span></li>
         <li><strong>Fix</strong><span>Blueprint &amp; Forge repair the root cause.</span></li>
-        <li><strong>Retest</strong><span>Echo proves before/after coverage.</span></li>
+        <li><strong>Retest</strong><span>Echo retests the same property.</span></li>
       </ol>
       <p style="margin-bottom:1.5rem"><a class="quiet-link" href="https://github.com/iannini25/open-security-agent/blob/main/docs/security-roadmap.md">Read the security roadmap <span aria-hidden="true">↗</span></a> &nbsp;·&nbsp; <a class="quiet-link" href="https://github.com/iannini25/open-security-agent/blob/main/docs/adaptive-checklists.md">Browse adaptive checklists <span aria-hidden="true">↗</span></a></p>
+      <ul class="steps assessment-modes" aria-label="Assessment modes">
+        <li><strong>Black-box</strong><span>Supplied contracts and observations.</span></li>
+        <li><strong>Gray-box</strong><span>Roles, configuration, and telemetry.</span></li>
+        <li><strong>White-box</strong><span>Local source and supporting artifacts.</span></li>
+      </ul>
+      <p><a class="quiet-link" href="https://github.com/iannini25/open-security-agent/blob/main/docs/assessment-modes.md">Compare the assessment modes <span aria-hidden="true">↗</span></a></p>
       <div class="terminal" id="demo">
         <div class="terminal-bar"><span class="dots" aria-hidden="true"><i></i><i></i><i></i></span><span>Kubernetes retest demo</span></div>
         <div class="terminal-body">

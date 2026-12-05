@@ -23,7 +23,7 @@ flowchart TD
 
 ## Phase 0: Discovery and stack fingerprinting
 
-Before testing individual controls, map what the target software actually is:
+Choose the [assessment mode](assessment-modes.md) and record which artifacts the owner supplied. Map the software before evaluating individual controls.
 
 | Surface | What to inventory | Primary skill / catalog domain |
 | --- | --- | --- |
@@ -35,7 +35,7 @@ Before testing individual controls, map what the target software actually is:
 | CI/CD & dependencies | Lockfiles, build scripts, GitHub Actions, SBOMs, secrets handling | `cybersec-dependencias`, `supply-chain` |
 | AI / LLM & MCP | Prompts, RAG/vector stores, tool definitions, output rendering, budgets | `cybersec-ia-mcp`, `ia` |
 
-## Complete cybersecurity domain coverage matrix
+## Cybersecurity review domains
 
 Each area below maps to searchable notes in `knowledge/` and `architecture/` aligned with **OWASP ASVS 5.0**, **MITRE CWE Top 25 (2025)**, **OWASP API Security Top 10 (2023)**, **OWASP LLM Top 10 (2025)**, and **NIST SSDF**:
 

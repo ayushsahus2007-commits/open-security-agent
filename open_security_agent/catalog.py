@@ -81,3 +81,33 @@ def search(db, query, limit, domain=None):
         if len(hits) == limit:
             break
     return hits
+
+
+def cited_note(db, note_id):
+    """Read a bounded, hash-verified passage from a bundled article."""
+    row = db.execute("SELECT * FROM cards WHERE id = ?", (note_id,)).fetchone()
+    if row is None:
+        raise ValueError(f"No catalog article for {note_id}")
+    data = card(row)
+    path = (ROOT / data["path"]).resolve()
+    if not any(path.is_relative_to(ROOT / folder) for folder in ("architecture", "knowledge")):
+        raise ValueError("Article path is outside the bundled corpus")
+    with path.open("rb") as file:
+        raw = file.read(128 * 1024 + 1)
+    if len(raw) > 128 * 1024 or hashlib.sha256(raw).hexdigest() != data["sha256"]:
+        raise ValueError(f"Catalog article failed integrity check: {note_id}")
+    lines = raw.decode("utf-8").splitlines()
+    sections = [(index, line[3:]) for index, line in enumerate(lines) if line.startswith("## ")]
+    for index, heading in sections:
+        if any(term in heading.lower() for term in ("verification", "retest", "evidence", "technical overview")):
+            break
+    else:
+        index, heading = sections[0] if sections else (0, data["title"])
+    excerpt = []
+    for line in lines[index + 1:]:
+        if line.startswith("#"):
+            break
+        if line.strip():
+            excerpt.append(line.strip())
+    return {**data, "heading": heading, "line": index + 1, "excerpt": " ".join(excerpt)[:600],
+            "trust": "reference-only"}

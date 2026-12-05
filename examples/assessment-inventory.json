@@ -1,0 +1,25 @@
+{
+  "schema": "open-security-agent/assessment-input@1",
+  "revision": "synthetic-invoice-v1",
+  "mode": "gray-box",
+  "surfaces": [
+    {
+      "id": "invoice-ownership",
+      "area": "application-authorization",
+      "priority": "critical",
+      "artifacts": []
+    },
+    {
+      "id": "assistant-retrieval",
+      "area": "agents-and-integrations",
+      "priority": "high",
+      "artifacts": []
+    },
+    {
+      "id": "export-lifecycle",
+      "area": "data-and-privacy",
+      "priority": "high",
+      "artifacts": []
+    }
+  ]
+}

@@ -38,8 +38,11 @@ class ProjectSiteTest(unittest.TestCase):
                     page = context.new_page()
                     page.goto(f"http://127.0.0.1:{server.server_port}/")
                     self.assertEqual(page.locator("html").get_attribute("lang"), "en")
-                    self.assertTrue(page.get_by_role("heading", name="Works with every agent.").is_visible())
+                    self.assertTrue(page.get_by_role("heading", name="Built for coding agents.").is_visible())
                     self.assertEqual(page.locator(".member").count(), 8)
+                    modes = page.get_by_role("list", name="Assessment modes")
+                    self.assertEqual(modes.get_by_role("listitem").count(), 3)
+                    self.assertTrue(page.get_by_role("link", name="Compare the assessment modes").is_visible())
                     self.assertEqual(page.locator(".nav-github img, .primary img").count(), 3)
                     for width in (320, 390, 768, 1024, 1440, 1920):
                         with self.subTest(width=width):

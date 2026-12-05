@@ -109,6 +109,7 @@ em { color: var(--lime); font-style: normal; }
 .revealed { animation: enter .6s var(--ease) var(--delay, 0ms) both; }
 
 .steps { display: grid; grid-template-columns: repeat(4, minmax(0,1fr)); padding: 0; gap: 8px; margin: 28px 0; list-style: none; }
+.assessment-modes { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 .steps li { position: relative; display: grid; padding: 14px; gap: 3px; border: 1px solid var(--line); border-radius: 12px; background: var(--panel); }
 .steps strong { color: var(--lime); }
 .steps span { color: var(--muted); font-size: .92rem; }

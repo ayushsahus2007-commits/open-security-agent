@@ -19,6 +19,8 @@ jobs:
       REQUESTED_VERSION: ${{ inputs.version }}
     steps:
       - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
@@ -43,6 +45,7 @@ jobs:
           cd "$RUNNER_TEMP"
           osa-smoke/bin/open-security-agent search "SQL injection"
           osa-smoke/bin/open-security-agent demo
+          osa-smoke/bin/open-security-agent assessment-plan assessment-inventory.json --scope "$GITHUB_WORKSPACE/examples"
       - uses: actions/upload-artifact@v4
         with:
           name: python-distributions

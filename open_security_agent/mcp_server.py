@@ -9,7 +9,7 @@ if version("mcp").split(".")[0] == "1":
 else:
     from mcp.server import MCPServer
 
-from open_security_agent import coverage as review_coverage, finding, review
+from open_security_agent import assessment, coverage as review_coverage, finding, review
 from open_security_agent.__main__ import database
 from open_security_agent.catalog import ROOT, catalog, search
 
@@ -74,6 +74,13 @@ def coverage(ledger_json: str | None = None) -> dict[str, Any]:
     if ledger_json is None:
         return review_coverage.capabilities()
     return review_coverage.assess(finding.parse(ledger_json.encode("utf-8")))
+
+
+@app.tool(structured_output=True)
+def assessment_plan(inventory_json: str) -> dict[str, Any]:
+    """Plan a read-only control review from a declared inventory. Return reference-only context."""
+    with closing(database()) as db:
+        return assessment.plan(db, inventory_json.encode("utf-8"))
 
 
 def resource_reader(text: str):

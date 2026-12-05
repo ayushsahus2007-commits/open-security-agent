@@ -1,6 +1,7 @@
 """Install Open Security Agent skills, agents, and rules as a plugin across coding agents."""
 import filecmp
 import shutil
+import tempfile
 from pathlib import Path
 
 from . import catalog
@@ -59,14 +60,14 @@ When performing a security review, architecture audit, or vulnerability fix, fol
 
 ANTIGRAVITY_RULE = """# Open Security Agent
 
-For security reviews and architecture audits, start with the `cybersec-descoberta` skill in `.agents/skills/` to fingerprint the software stack, map trust boundaries and STRIDE threats, and select the matching specialist playbooks. Run `uvx --from git+https://github.com/iannini25/open-security-agent.git open-security-agent search "<topic>"` to query the 95+ note knowledge catalog. Challenge every finding against evidence before proposing fixes and verify remediations with regression tests.
+For security reviews and architecture audits, start with the `cybersec-descoberta` skill in `.agents/skills/` to fingerprint the software stack, map trust boundaries and STRIDE threats, and select the matching specialist playbooks. Run `uvx --from git+https://github.com/iannini25/open-security-agent.git open-security-agent search "<topic>"` to query the bundled knowledge catalog. Challenge every finding against evidence before proposing fixes and verify remediations with regression tests.
 """
 
 
 def _dir_identical(source: Path, target: Path) -> bool:
     if target.is_symlink() or not target.is_dir():
         return False
-    if any(p.is_symlink() for p in target.rglob("*")):
+    if any(p.is_symlink() or not (p.is_dir() or p.is_file()) for p in target.rglob("*")):
         return False
     src_files = {p.relative_to(source) for p in source.rglob("*") if p.is_file()}
     dst_files = {p.relative_to(target) for p in target.rglob("*") if p.is_file()}
@@ -87,6 +88,8 @@ def _check_no_symlinks(base: Path, target: Path) -> None:
 def _stage_dir(project: Path, source: Path, target: Path, force: bool, pending: list, unchanged: list) -> None:
     _check_no_symlinks(project, target)
     if target.exists():
+        if not target.is_dir():
+            raise ValueError(f"Expected an existing directory at {target}")
         if _dir_identical(source, target):
             unchanged.append(target.relative_to(project).as_posix())
             return
@@ -98,7 +101,9 @@ def _stage_dir(project: Path, source: Path, target: Path, force: bool, pending: 
 def _stage_bytes(project: Path, payload: bytes, target: Path, force: bool, pending: list, unchanged: list) -> None:
     _check_no_symlinks(project, target)
     if target.exists():
-        if target.is_file() and target.read_bytes() == payload:
+        if not target.is_file():
+            raise ValueError(f"Expected an existing regular file at {target}")
+        if target.stat().st_size == len(payload) and target.read_bytes() == payload:
             unchanged.append(target.relative_to(project).as_posix())
             return
         if not force:
@@ -168,13 +173,24 @@ def install_plugin(client: str = "all", project: Path | None = None, force: bool
 
     installed: list[str] = []
     for kind, src_or_bytes, dest in pending:
+        _check_no_symlinks(target_project, dest)
         dest.parent.mkdir(parents=True, exist_ok=True)
-        if kind == "dir":
-            if dest.exists():
-                shutil.rmtree(dest)
-            shutil.copytree(src_or_bytes, dest)
-        else:
-            dest.write_bytes(src_or_bytes)
+        with tempfile.TemporaryDirectory(prefix=".osa-install-", dir=dest.parent) as tmp:
+            stage = Path(tmp) / "incoming"
+            if kind == "dir":
+                shutil.copytree(src_or_bytes, stage)
+                previous = Path(tmp) / "previous"
+                if dest.exists():
+                    dest.rename(previous)
+                try:
+                    stage.rename(dest)
+                except OSError:
+                    if previous.exists():
+                        previous.rename(dest)
+                    raise
+            else:
+                stage.write_bytes(src_or_bytes)
+                stage.replace(dest)
         installed.append(dest.relative_to(target_project).as_posix())
 
     return {

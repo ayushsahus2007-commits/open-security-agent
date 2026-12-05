@@ -1,10 +1,13 @@
 import json
+import os
 import subprocess
 import sys
 import tempfile
+import tomllib
 import unittest
 from pathlib import Path
 
+from open_security_agent import __version__
 from open_security_agent.installer import install_plugin
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -21,6 +24,9 @@ class PluginInstallerTest(unittest.TestCase):
         ):
             data = json.loads((ROOT / rel).read_text(encoding="utf-8"))
             self.assertEqual(data["name"], "open-security-agent", rel)
+            self.assertEqual(data.get("version") or data["metadata"]["version"], __version__, rel)
+        project = tomllib.loads((ROOT / "pyproject.toml").read_text())
+        self.assertEqual(project["project"]["version"], __version__)
 
     def test_install_all_clients_idempotent_and_conflict_safe(self):
         with tempfile.TemporaryDirectory() as tmp:
@@ -49,6 +55,25 @@ class PluginInstallerTest(unittest.TestCase):
 
             forced = install_plugin("windsurf", project, force=True)
             self.assertIn(".windsurf/rules/open-security-agent.md", forced["installed"])
+
+    @unittest.skipUnless(os.name == "posix", "POSIX hard links and FIFOs")
+    def test_force_replaces_link_entry_without_overwriting_original(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            project = root / "project"
+            rules = project / ".windsurf/rules"
+            rules.mkdir(parents=True)
+            protected = root / "original.txt"
+            protected.write_text("outside project")
+            target = rules / "open-security-agent.md"
+            os.link(protected, target)
+            install_plugin("windsurf", project, force=True)
+            self.assertEqual(protected.read_text(), "outside project")
+            self.assertNotEqual(protected.stat().st_ino, target.stat().st_ino)
+            target.unlink()
+            os.mkfifo(target)
+            with self.assertRaisesRegex(ValueError, "regular file"):
+                install_plugin("windsurf", project, force=True)
 
     def test_cli_install_subcommand(self):
         with tempfile.TemporaryDirectory() as tmp:

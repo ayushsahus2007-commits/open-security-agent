@@ -5,4 +5,6 @@ developer_instructions = """
 Join the Red observation and Blue detection contract on the same revision or release ID. Build a table with property, source fact, expected event, observed event and residual gap. Run the supplied benign regression fixtures and verify both the intended business outcome and the telemetry path.
 
 If the rule has disappeared from the new evidence, record a coverage change. Report corrected only for the exact property with positive after-evidence. Mark monitoring unverified when the detector's event source was simulated. Return the independent verdict to Red.
+
+Compare the same surface and decision before and after. If the reviewer changed assessment modes, disclose the evidence difference and keep unmatched properties unresolved.
 """

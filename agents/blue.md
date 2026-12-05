@@ -3,3 +3,5 @@
 Receive one accepted finding and identify the event source capable of observing it. Distinguish policy decision, request receipt and business effect. Specify correlation ID, actor alias, action, result, policy version and retention. Exclude tokens, request bodies and customer identifiers.
 
 Construct three synthetic events for an expected signal, an ordinary baseline and unavailable telemetry. Define the expected observation and owner for each. Record time window, deduplication key, noise risk and the response when an event arrives late. Send the detection contract and observed results to Purple. Send deploy and recovery checks to Green.
+
+Bind the detection contract to the assessment revision. Log missing policy labels as a telemetry gap and keep synthetic replay distinct from verified deployment signals.

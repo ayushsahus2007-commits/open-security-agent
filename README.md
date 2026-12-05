@@ -12,13 +12,13 @@
 
 Open **your project** in **Antigravity, Claude Code, Codex, Cursor, Windsurf, GitHub Copilot, Gemini CLI, OpenCode, or DeepSeek** and paste this prompt:
 
-> Install the Open Security Agent plugin from `https://github.com/iannini25/open-security-agent` into this project. Run `uvx --from git+https://github.com/iannini25/open-security-agent.git open-security-agent install --client all --project .` (or clone the repo and run `python3 -m open_security_agent install --client all --project <this-project>` if `uvx` is unavailable). Once installed, activate the `cybersec-descoberta` skill, fingerprint this repository's stack, map trust boundaries and STRIDE threats, and run an adversarial Red Team security review across our highest-risk attack paths.
+> Install the Open Security Agent plugin from `https://github.com/iannini25/open-security-agent` into this project. Run `uvx --from git+https://github.com/iannini25/open-security-agent.git open-security-agent install --client all --project .` (or clone the repo and run `python3 -m open_security_agent install --client all --project <this-project>` if `uvx` is unavailable). Once installed, activate the `cybersec-descoberta` skill, fingerprint this repository's stack, map trust boundaries and STRIDE threats, and lead an evidence-based Red Team review of our highest-risk controls.
 
 ### Option 2 — Direct 1-command plugin install per agent
 
 | Coding Agent | Native / CLI Plugin Install |
 | --- | --- |
-| **All agents (universal)** | `uvx --from git+https://github.com/iannini25/open-security-agent.git open-security-agent install --client all --project .` |
+| **Install all supported layouts** | `uvx --from git+https://github.com/iannini25/open-security-agent.git open-security-agent install --client all --project .` |
 | **Claude Code** | `/plugin marketplace add iannini25/open-security-agent` then `/plugin install open-security-agent@open-security-agent` |
 | **Antigravity** | `git clone https://github.com/iannini25/open-security-agent.git ~/.gemini/config/plugins/open-security-agent` (or `--client antigravity`) |
 | **Gemini CLI** | `gemini extensions install https://github.com/iannini25/open-security-agent` |
@@ -36,7 +36,7 @@ The mascots represent eight roles your coding agent can use during a review.
 
 <table>
 <tr>
-<td width="25%" valign="top"><img src="assets/mascots/red.jpg" width="96" alt="Scout mascot"><br><strong>Scout</strong><br><a href="agents/red.md">Red Team</a><br>Adversarial lead: fingerprints stacks, chains bypasses and traces compound attack paths.</td>
+<td width="25%" valign="top"><img src="assets/mascots/red.jpg" width="96" alt="Scout mascot"><br><strong>Scout</strong><br><a href="agents/red.md">Red Team</a><br>Challenges trust boundaries and follows evidence to the enforcement point.</td>
 <td width="25%" valign="top"><img src="assets/mascots/blue.jpg" width="96" alt="Sentinel mascot"><br><strong>Sentinel</strong><br><a href="agents/blue.md">Blue Team</a><br>Defines detections, expected signals and response handoffs.</td>
 <td width="25%" valign="top"><img src="assets/mascots/yellow.jpg" width="96" alt="Blueprint mascot"><br><strong>Blueprint</strong><br><a href="agents/yellow.md">Yellow Team</a><br>Designs security controls and records trade-offs.</td>
 <td width="25%" valign="top"><img src="assets/mascots/purple.jpg" width="96" alt="Echo mascot"><br><strong>Echo</strong><br><a href="agents/purple.md">Purple Team</a><br>Retests fixes and checks that detections cover the finding.</td>
@@ -55,6 +55,16 @@ The mascots represent eight roles your coding agent can use during a review.
 ## Review coverage
 
 Run `python3 -m open_security_agent coverage` to see built-in checks, supported report imports, and review areas. A scoped coverage ledger makes pending, omitted and out-of-scope areas visible. Coverage describes the reviewed revision and available evidence. An empty findings list says nothing about omitted work. See the [coverage guide](docs/defensive-coverage.md).
+
+## Start with a scoped assessment
+
+Choose **black-box**, **gray-box**, or **white-box** according to the artifacts available. Red leads the review, Security Review challenges the evidence, and Purple retests the same property after a fix. Run the sample inventory to see the plan and its citations.
+
+```bash
+python -m open_security_agent assessment-plan assessment-inventory.json --scope examples
+```
+
+The planner links the declared surfaces to control objectives and verified local catalog excerpts. It reports undeclared coverage and missing evidence separately. [Mode and inventory guide](docs/assessment-modes.md)
 
 ## Scanner evidence and incident replay
 
@@ -139,7 +149,7 @@ uvx --from git+https://github.com/iannini25/open-security-agent@main open-securi
 
 | Layer | What ships | What you get |
 | --- | --- | --- |
-| [Knowledge](knowledge/) | 88 technical notes in English across web, APIs, identity, data, cloud, containers, cryptography, AI/LLM, supply chain, detection and other domains | A searchable section, file hash, CWE mappings and primary sources |
+| [Knowledge](knowledge/) | 91 technical notes in English across web, APIs, identity, data, cloud, containers, cryptography, AI/LLM, supply chain, detection and other domains | A searchable section, file hash, CWE mappings and primary sources |
 | [Architecture](architecture/) | Seven original guides and decisions, including the adaptive end-to-end assessment workflow | Worked cases for discovery-to-retest workflow, tenant jobs, policy adapters, approval independence, tool permissions and monitoring |
 | [Skills](skills/) | Eight portable specialties (starting with Phase 0 discovery) plus a project entry point | Fingerprint any software stack and load the review methods relevant to the change |
 | [Agents](agents/) | Red, Blue, Yellow, Purple, Orange, Green, Security Review and Security Builder | Scoped handoffs from evidence to change ownership |
@@ -171,6 +181,6 @@ flowchart LR
 
 ## What was measured
 
-The included retrieval benchmark places the expected document first on 27 of 27 positive keyword queries across web, APIs, identity, data, cloud, AI/LLM, supply chain, and architecture domains. All three deliberately unrelated queries returned empty. Run `python3 evaluation/benchmark.py` to measure the same workload on your machine. [Cases and timings](evaluation/results.json)
+The included retrieval benchmark places the expected document first on 30 of 30 positive keyword queries across web, APIs, identity, data, cloud, AI/LLM, supply chain, and architecture domains. All three deliberately unrelated queries returned empty. Run `python3 evaluation/benchmark.py` to measure the same workload on your machine. [Cases and timings](evaluation/results.json)
 
 For contributions, start with one control, one example with evidence and one example where the control should stay quiet. [Contributing](CONTRIBUTING.md) · [Security reports](SECURITY.md) · [Apache 2.0](LICENSE) · [Attribution](NOTICE)

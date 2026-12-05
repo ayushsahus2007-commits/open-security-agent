@@ -32,5 +32,5 @@ runs:
         umask 077
         report=$(mktemp "$RUNNER_TEMP/osa-report.XXXXXXXX")
         PYTHONPATH="$GITHUB_ACTION_PATH/../../.." python3 -m open_security_agent scan \
-          "$OSA_SCANNER" "$OSA_REPORT" --scope="$OSA_SCOPE" --format="$OSA_FORMAT" > "$report"
+          --scope="$OSA_SCOPE" --format="$OSA_FORMAT" -- "$OSA_SCANNER" "$OSA_REPORT" > "$report"
         printf 'report=%s\n' "$report" >> "$GITHUB_OUTPUT"
