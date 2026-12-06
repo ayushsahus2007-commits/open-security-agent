@@ -56,9 +56,12 @@ def summarize(source, raw):
         raise ValueError("Unknown telemetry source")
     if len(raw) > MAX_BYTES:
         raise ValueError("Telemetry input exceeds 2 MiB")
+    if raw[:2] in (b"\xff\xfe", b"\xfe\xff"):
+        raise ValueError("Telemetry input must be UTF-8; re-export it without UTF-16 encoding")
     alerts = []
     skipped = 0
-    lines = raw.split(b"\n")
+    # The digest covers the bytes as supplied; a UTF-8 byte-order mark is ignored when parsing.
+    lines = raw.removeprefix(b"\xef\xbb\xbf").split(b"\n")
     if len(lines) - int(lines[-1] == b"") > MAX_LINES:
         raise ValueError("Telemetry input exceeds 5000 lines")
     for number, line in enumerate(lines, 1):

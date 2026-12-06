@@ -5,6 +5,7 @@ import tempfile
 from pathlib import Path
 
 from . import catalog
+from .inputs import is_link
 
 SUPPORTED_CLIENTS = (
     "all",
@@ -67,7 +68,7 @@ For security reviews and architecture audits, start with the `cybersec-discovery
 def _dir_identical(source: Path, target: Path) -> bool:
     if target.is_symlink() or not target.is_dir():
         return False
-    if any(p.is_symlink() or not (p.is_dir() or p.is_file()) for p in target.rglob("*")):
+    if any(is_link(p) or not (p.is_dir() or p.is_file()) for p in target.rglob("*")):
         return False
     src_files = {p.relative_to(source) for p in source.rglob("*") if p.is_file()}
     dst_files = {p.relative_to(target) for p in target.rglob("*") if p.is_file()}
@@ -81,7 +82,7 @@ def _check_no_symlinks(base: Path, target: Path) -> None:
     cursor = base
     for part in rel.parts:
         cursor = cursor / part
-        if cursor.is_symlink():
+        if is_link(cursor):
             raise ValueError(f"Refusing to write through symlink: {cursor}")
 
 

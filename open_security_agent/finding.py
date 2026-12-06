@@ -9,12 +9,25 @@ MAX_FINDINGS = 20_000
 TOKEN = re.compile(r"[A-Za-z0-9_.:@/+~-]{1,200}\Z")
 DIGEST = re.compile(r"[0-9a-f]{64}\Z")
 TOOLS = {"checkov", "gitleaks", "osv"}
+# Route groups, scoped packages and generated names are common in real repositories.
+PATH_PART = re.compile(r"[A-Za-z0-9_. ()\[\]@+,=~-]+")
+CHECKOV_SUMMARY = {"passed", "failed", "skipped", "parsing_errors", "resource_count", "checkov_version"}
+
+
+def unique_fields(pairs):
+    fields = {}
+    for key, value in pairs:
+        if key in fields:
+            raise ValueError("Duplicate JSON field")
+        fields[key] = value
+    return fields
 
 
 def parse(raw):
     if len(raw) > MAX_BYTES:
         raise ValueError("Input exceeds 8 MiB")
-    return json.loads(raw)
+    # A repeated key lets two readers disagree about one document, so reject it.
+    return json.loads(raw, object_pairs_hook=unique_fields)
 
 
 def object_at(value):
@@ -43,9 +56,24 @@ def relative_location(value, checkov=False):
         value = value[1:]
     value = value.removeprefix("./")
     parts = value.split("/")
-    if any(part in {"", ".", ".."} or not re.fullmatch(r"[A-Za-z0-9_. -]+", part) for part in parts):
+    if any(part in {"", ".", ".."} or not PATH_PART.fullmatch(part) for part in parts):
         return None
     return value
+
+
+def located(value, checkov=False):
+    """Return (relative path, surrogate) for a scanner-reported location.
+
+    Absolute, non-ASCII or otherwise unsupported locations are not echoed back.
+    They still need a stable identity, so the surrogate is a digest of the
+    reported string. It never depends on the position of the entry in the export.
+    """
+    if not isinstance(value, str):
+        return None, None
+    path = relative_location(value.replace("\\", "/"), checkov)
+    if path is not None:
+        return path, None
+    return None, "location-sha256:" + hashlib.sha256(value.encode("utf-8", "surrogatepass")).hexdigest()
 
 
 def line_number(value):
@@ -56,22 +84,25 @@ def observations(tool, data):
     if tool == "gitleaks":
         for i, raw in enumerate(array_at(data)):
             item = object_at(raw)
-            yield token(item.get("RuleID")), relative_location(item.get("File")), line_number(item.get("StartLine")), "", f"/{i}"
+            yield token(item.get("RuleID")), *located(item.get("File")), line_number(item.get("StartLine")), "", f"/{i}"
     elif tool == "checkov":
         reports = data if isinstance(data, list) else [data]
         for i, report in enumerate(reports):
-            rows = object_at(object_at(report).get("results")).get("failed_checks")
+            report = object_at(report)
+            if "results" not in report and report.get("failed") == 0 and set(report) <= CHECKOV_SUMMARY:
+                continue  # Checkov writes only a summary when it evaluated no resources.
+            rows = object_at(report.get("results")).get("failed_checks")
             prefix = f"/{i}" if isinstance(data, list) else ""
             for j, raw in enumerate(array_at(rows)):
                 item = object_at(raw)
                 lines = array_at(item.get("file_line_range") or [])
                 resource = item.get("resource")
                 component = resource if isinstance(resource, str) and TOKEN.fullmatch(resource) else ""
-                yield token(item.get("check_id")), relative_location(item.get("file_path"), True), line_number(lines[0]) if lines else None, component, f"{prefix}/results/failed_checks/{j}"
+                yield token(item.get("check_id")), *located(item.get("file_path"), True), line_number(lines[0]) if lines else None, component, f"{prefix}/results/failed_checks/{j}"
     else:
         for i, raw in enumerate(array_at(object_at(data).get("results"))):
             result = object_at(raw)
-            path = relative_location(object_at(result.get("source", {})).get("path"))
+            path, surrogate = located(object_at(result.get("source", {})).get("path"))
             for j, raw_package in enumerate(array_at(result.get("packages", []))):
                 package = object_at(raw_package)
                 identity = object_at(package.get("package"))
@@ -79,7 +110,7 @@ def observations(tool, data):
                 ecosystem = token(identity.get("ecosystem"))
                 for k, vuln in enumerate(array_at(package.get("vulnerabilities", []))):
                     advisory = token(object_at(vuln).get("id"))
-                    yield advisory, path, None, f"{ecosystem}:{name}", f"/results/{i}/packages/{j}/vulnerabilities/{k}"
+                    yield advisory, path, surrogate, None, f"{ecosystem}:{name}", f"/results/{i}/packages/{j}/vulnerabilities/{k}"
 
 
 def scan(tool, raw):
@@ -88,10 +119,11 @@ def scan(tool, raw):
     data = parse(raw)
     digest = hashlib.sha256(raw).hexdigest()
     findings = {}
-    for count, (rule, path, line, component, pointer) in enumerate(observations(tool, data), 1):
+    for count, (rule, path, surrogate, line, component, pointer) in enumerate(observations(tool, data), 1):
         if count > MAX_FINDINGS:
             raise ValueError("Too many observations")
-        identity = (tool, rule, path, line, component, pointer if path is None else None)
+        # The identity must survive reordering: a pointer is evidence, never identity.
+        identity = (tool, rule, path, line, component, surrogate)
         finding_id = hashlib.sha256(json.dumps(identity).encode()).hexdigest()
         row = findings.setdefault(finding_id, {"id": finding_id, "tool": tool, "rule": rule,
                                                "path": path, "line": line, "component": component,
@@ -180,9 +212,9 @@ def sarif(report):
                   "message": {"text": "Scanner candidate requires security review."},
                   "partialFingerprints": {"openSecurityAgentId/v1": row["id"]},
                   "properties": {"state": row["state"], "sourceSha256": report["input_sha256"]}}
-        if row["path"]:
+        if row.get("path"):
             location = {"artifactLocation": {"uri": quote(row["path"])}}
-            if row["line"] is not None:
+            if row.get("line") is not None:
                 location["region"] = {"startLine": row["line"]}
             result["locations"] = [{"physicalLocation": location}]
         results.append(result)

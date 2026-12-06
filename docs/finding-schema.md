@@ -10,15 +10,15 @@ python3 -m open_security_agent scan gitleaks gitleaks.json --scope examples/scan
 python3 -m open_security_agent replay-demo
 ```
 
-`scan` reads data. It does not call a scanner, open a source file named by the report, or access a target. The scoped reader accepts a regular file inside the supplied directory on POSIX. It rejects symbolic links below that root, special files, absolute report paths and upward traversal. Root and parent directory trust remain the caller's responsibility. The input limit is 8 MiB per document.
+`scan` reads data. It does not call a scanner, open a source file named by the report, or access a target. The scoped reader accepts a regular file inside the supplied directory. It rejects symbolic links and Windows junctions at or below that root, special files, absolute report paths and upward traversal. On POSIX each path component is opened without following links. Windows has no equivalent call, so the reader checks each component and then confirms that the file resolves inside the root; a local process able to replace a directory between the check and the open could win that race. Root and parent directory trust remain the caller's responsibility. A document with a repeated JSON key is rejected. The input limit is 8 MiB per document.
 
-Each finding contains an ID, scanner and rule, optional relative location, optional package component, an `unresolved` state, and one or more evidence references. An evidence reference consists of an RFC 6901 JSON pointer and SHA-256 of the unmodified export. The ID is deterministic for a source location, rule, and component. Duplicate observations for that identity preserve all input pointers. Missing locations use report position to avoid merging unrelated observations. A line move can produce a new ID. Cross-scanner findings remain separate until a reviewer establishes that they refer to the same property.
+Each finding contains an ID, scanner and rule, optional relative location, optional package component, an `unresolved` state, and one or more evidence references. An evidence reference consists of an RFC 6901 JSON pointer and SHA-256 of the unmodified export. The ID is deterministic for a source location, rule, and component. Duplicate observations for that identity preserve all input pointers. The ID never depends on the position of an entry in the export, so removing or reordering other entries does not change it. A location the toolkit does not echo back, such as an absolute or non-ASCII path, is represented in the ID by a digest of the reported string and the `path` field stays `null`. Observations with no location at all share one ID per rule and component and keep every pointer as evidence. A line move can produce a new ID. Cross-scanner findings remain separate until a reviewer establishes that they refer to the same property.
 
 Normalized output intentionally omits raw matches, token values, messages, snippets, and source contents. Identifier fields can still disclose internal paths or package names. Keep original reports and any sensitive normalized output private.
 
 ## Run Gitleaks locally
 
-Install [Gitleaks 8.30.0](https://github.com/gitleaks/gitleaks/releases/tag/v8.30.0) and supply its absolute executable path. Select one POSIX-scoped text file up to 256 KiB.
+Install [Gitleaks 8.30.0](https://github.com/gitleaks/gitleaks/releases/tag/v8.30.0) and supply its absolute executable path. Select one scoped text file up to 256 KiB.
 
 ```bash
 open-security-agent scan-secrets config/settings.env --scope "$PWD" --gitleaks /usr/local/bin/gitleaks

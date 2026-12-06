@@ -9,7 +9,7 @@ from contextlib import closing
 from pathlib import Path
 
 from . import assessment, catalog, coverage, finding, installer, secret_scan, telemetry
-from .inputs import read_scoped
+from .inputs import read_bounded, read_scoped
 from .aws import triage_aws
 from .review import PROFILES, audit, compare, retest_manifests
 from .replay import demo as replay_demo
@@ -168,15 +168,15 @@ def main():
     elif args.command == "replay-demo":
         data = replay_demo()
     elif args.command == "review":
-        data = audit(args.manifest.read_bytes(), args.profile)
+        data = audit(read_bounded(args.manifest), args.profile)
     elif args.command == "retest-manifests":
         data = retest_manifests(*(read_scoped(args.scope, name) for name in (args.before, args.after)))
     elif args.command == "sarif":
-        data = triage(args.report.read_bytes())
+        data = triage(read_bounded(args.report))
     elif args.command == "aws-findings":
-        data = triage_aws(args.report.read_bytes())
+        data = triage_aws(read_bounded(args.report))
     elif args.command == "compare":
-        data = compare(*(json.loads(p.read_text(encoding="utf-8")) for p in (args.before,args.after)))
+        data = compare(*(finding.parse(read_bounded(p)) for p in (args.before, args.after)))
     else:
         old, new = [audit((catalog.ROOT/"examples"/stage/"pod.json").read_bytes()) for stage in ("before","after")]
         data = {"resource": old["resource"], "changes": [r for r in compare(old,new) if r["outcome"]!="unchanged"]}
@@ -184,6 +184,11 @@ def main():
 
 
 def entrypoint():
+    # Agents capture output through a pipe. On Windows that pipe defaults to a legacy
+    # code page, which cannot encode some characters in the catalog.
+    for stream in (sys.stdout, sys.stderr):
+        if hasattr(stream, "reconfigure"):
+            stream.reconfigure(encoding="utf-8", errors="backslashreplace")
     try:
         main()
     except (OSError, ValueError, RecursionError, sqlite3.Error) as e:

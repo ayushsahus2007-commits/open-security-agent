@@ -1,8 +1,8 @@
 """Triage an existing IAM Access Analyzer external-access JSON export."""
 import hashlib
-import json
 import re
 
+from . import finding
 from .review import mapping
 
 STATES = {"ACTIVE", "ARCHIVED", "RESOLVED"}
@@ -11,7 +11,7 @@ SOURCE = "https://docs.aws.amazon.com/cli/latest/reference/accessanalyzer/list-f
 
 
 def triage_aws(raw):
-    data = mapping(json.loads(raw))
+    data = mapping(finding.parse(raw))
     findings = data.get("findings")
     if not isinstance(findings, list):
         raise ValueError("Expected a findings array from AWS IAM Access Analyzer ListFindings")

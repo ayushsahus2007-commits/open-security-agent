@@ -159,7 +159,8 @@ def pod_level_checks(rows, resource, security_pointer, pod_security, pod_meta, m
     for key in sorted(annotations):
         if key.startswith(APPARMOR_PREFIX):
             value = text(annotations[key])
-            policy_result(rows, f"{resource}/annotation/{key[len(APPARMOR_PREFIX):]}", "K13",
+            # The suffix names a container; it becomes part of the observation ID.
+            policy_result(rows, f"{resource}/annotation/{name(key[len(APPARMOR_PREFIX):])}", "K13",
                           f"{meta_pointer}/annotations/{escape(key)}",
                           not value or value == "runtime/default" or value.startswith("localhost/"),
                           APPARMOR_GUIDANCE)

@@ -41,7 +41,6 @@ class TelemetryTest(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "5000 lines"):
             summarize("wazuh", b"\n" * (MAX_LINES + 1))
 
-    @unittest.skipUnless(os.name == "posix", "Requires scoped POSIX file reads")
     def test_cli_reads_only_scoped_file(self):
         args = [sys.executable, "-m", "open_security_agent", "telemetry-summary", "wazuh"]
         result = subprocess.run(args + ["wazuh.jsonl", "--scope", "examples/telemetry"],
