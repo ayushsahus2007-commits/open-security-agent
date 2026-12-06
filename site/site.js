@@ -244,7 +244,7 @@
 
   /* ---------- marquee: duplicate the list so the -50% loop is seamless ---------- */
   const track = $(".marquee-track");
-  if (track && !reduced) {
+  if (track) {
     [...track.children].forEach((li) => {
       const copy = li.cloneNode(true);
       copy.setAttribute("aria-hidden", "true");
