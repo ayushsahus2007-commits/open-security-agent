@@ -263,7 +263,7 @@ em { color: var(--lime); font-style: normal; }
 /* Solid tone-on-tone fill (no outline, so glyphs never overlap), zero
    tracking for the monospace, sized so 19 characters fit the viewport,
    and fully visible including the underscores. */
-.wordmark { margin: 0; padding: 8px 0 22px; text-align: center; white-space: nowrap; overflow: hidden; font: 700 min(8.1vw, 9.5rem)/1.1 var(--mono); letter-spacing: 0; color: transparent; background: linear-gradient(180deg, #1f3122 0%, #121c15 85%); -webkit-background-clip: text; background-clip: text; user-select: none; }
+.wordmark { margin: 0; padding: 8px 0 10px; text-align: center; white-space: nowrap; overflow: hidden; font: 700 min(8.1vw, 9.5rem)/1.1 var(--mono); letter-spacing: 0; color: transparent; background: linear-gradient(180deg, #1f3122 0%, #121c15 85%); -webkit-background-clip: text; background-clip: text; user-select: none; }
 
 /* reveal */
 [data-reveal] { opacity: 0; transform: translateY(28px); transition: opacity .8s var(--ease), transform .8s var(--ease); }
@@ -317,3 +317,16 @@ em { color: var(--lime); font-style: normal; }
   .flow-line line { stroke-dashoffset: 0; }
   .rain { display: none; }
 }
+
+/* Bernardo Iannini signature (same mark and motion as bernardoiannini.com) */
+.bi-sign-row { display: flex; justify-content: center; padding: 6px 16px 28px; }
+.bi-sign { --bi-size: 13px; display: inline-flex; align-items: center; gap: .6em; font-size: var(--bi-size); line-height: 1; color: var(--text); white-space: nowrap; }
+.bi-sign__by { opacity: .62; }
+.bi-sign__link { display: inline-flex; align-items: center; gap: .5em; color: inherit; font-weight: 600; }
+.bi-sign__mark { flex: none; width: 1.85em; height: 1.85em; border-radius: .45em; background: var(--lime); display: grid; place-items: center; transition: transform .35s cubic-bezier(.22,1,.36,1); }
+.bi-sign__mark svg { display: block; height: 68%; width: auto; fill: #0b0f0c; }
+.bi-sign__mark .bi-sign__dot { transform-box: fill-box; transform-origin: center; transition: transform .35s cubic-bezier(.22,1,.36,1); }
+.bi-sign__name { background: linear-gradient(currentColor, currentColor) 0 100% / 0 1px no-repeat; padding-bottom: .18em; transition: background-size .35s cubic-bezier(.22,1,.36,1); }
+.bi-sign__link:hover .bi-sign__mark { transform: rotate(-6deg) scale(1.08); }
+.bi-sign__link:hover .bi-sign__dot { transform: translate(4px,-6px); }
+.bi-sign__link:hover .bi-sign__name { background-size: 100% 1px; }

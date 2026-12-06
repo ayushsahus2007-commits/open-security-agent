@@ -4,7 +4,7 @@
 
 **An AI-powered cybersecurity toolkit for pentest-oriented review, defense, and remediation.** Give your coding agent a scoped change. The team traces risk in code, cloud reports, and configuration, challenges findings against evidence, and retests approved fixes.
 
-[Project site](https://opensecurityagent.bernardoiannini.com/) · [Install as a plugin](#install-as-a-plugin) · [Getting started](docs/getting-started.md) · [Security roadmap](docs/security-roadmap.md) · [Adaptive checklists](docs/adaptive-checklists.md) · [Agent setup](docs/clients.md) · [Coverage and validation](docs/validation.md)
+[Project site](https://opensec.bernardoiannini.com/) · [Install as a plugin](#install-as-a-plugin) · [Getting started](docs/getting-started.md) · [Security roadmap](docs/security-roadmap.md) · [Adaptive checklists](docs/adaptive-checklists.md) · [Agent setup](docs/clients.md) · [Coverage and validation](docs/validation.md)
 
 ## Install as a plugin
 
