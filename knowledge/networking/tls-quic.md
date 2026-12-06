@@ -21,7 +21,7 @@ sha256: "d5804fbd54e374e4fc756ee199f77bdc9c3e1cb483a518691ddb1fa33437edbd"
 
 ## Technical overview and architecture
 
-TLS authenticates endpoints and derives keys per session. QUIC integrates the TLS handleshake and protects transport over UDP. The edge certificate identifies a distinct boundary from the edge→origin stretch.
+TLS authenticates endpoints and derives keys per session. QUIC integrates the TLS handshake and protects transport over UDP. The edge certificate identifies a distinct boundary from the edge→origin stretch.
 
 ## Prerequisites
 

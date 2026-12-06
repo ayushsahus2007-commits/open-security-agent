@@ -8,7 +8,7 @@ if version("mcp").split(".")[0] == "1":
 else:
     from mcp.server import MCPServer
 
-from open_security_agent import assessment, coverage as review_coverage, finding, review, telemetry
+from open_security_agent import assessment, coverage as review_coverage, crypto_inventory as crypto, finding, review, telemetry
 from open_security_agent.__main__ import database
 from open_security_agent.catalog import catalog, read_article, retrieve, search
 from open_security_agent.legacy_names import ARTICLES
@@ -106,6 +106,14 @@ def telemetry_summary(source: Literal["wazuh", "suricata"], export_jsonl: str) -
     if len(export_jsonl) > telemetry.MAX_BYTES:
         raise ValueError("Telemetry input exceeds 2 MiB")
     return telemetry.summarize(source, export_jsonl.encode("utf-8"))
+
+
+@app.tool(structured_output=True)
+def crypto_inventory(source_text: str) -> dict[str, Any]:
+    """List cryptographic algorithm names in supplied text as review candidates, without echoing the text."""
+    if len(source_text) > crypto.MAX_BYTES:
+        raise ValueError("Cryptographic inventory accepts at most 512 KiB of text")
+    return crypto.inventory(source_text.encode("utf-8"))
 
 
 @app.resource("open-security-agent://notes/{article_id}", name="legacy-article", mime_type="text/markdown")

@@ -1,23 +1,24 @@
 {
   "profile": "warm FTS only, one process, top 3, 20 repetitions",
-  "python": "3.12.16",
-  "sqlite": "3.53.1",
-  "index_bytes": 581632,
-  "queries_timed": 800,
-  "positive": 37,
-  "top1": 37,
-  "top3": 37,
+  "python": "3.13.15",
+  "sqlite": "3.50.4",
+  "index_bytes": 643072,
+  "queries_timed": 960,
+  "positive": 45,
+  "top1": 45,
+  "top3": 45,
   "negative": 3,
   "empty_as_expected": 3,
-  "median_ms": 0.024,
-  "p95_ms": 0.031,
+  "median_ms": 0.065,
+  "p95_ms": 0.11,
   "results": {
     "TNS listener": [
       "networking-oracle-listener"
     ],
     "OIDC": [
       "apis-oauth-oidc",
-      "architecture-adaptive-assessment-workflow"
+      "architecture-adaptive-assessment-workflow",
+      "supply-chain-release-integrity-dependency-cooldowns"
     ],
     "cache HTTP": [
       "web-http-cache",
@@ -153,6 +154,32 @@
     ],
     "effective identity privileges endpoint": [
       "identity-effective-privilege-evidence"
+    ],
+    "post-quantum ML-KEM": [
+      "cryptography-post-quantum-migration"
+    ],
+    "harvest now decrypt later": [
+      "cryptography-post-quantum-migration"
+    ],
+    "CBOM": [
+      "cryptography-crypto-agility-inventory"
+    ],
+    "Argon2id": [
+      "cryptography-algorithm-selection-password-hashing",
+      "identity-authn-mfa-recovery"
+    ],
+    "tool poisoning": [
+      "ai-mcp-tool-poisoning-server-trust",
+      "ai-agent-memory-poisoning-exfiltration"
+    ],
+    "memory poisoning": [
+      "ai-agent-memory-poisoning-exfiltration"
+    ],
+    "trusted publishing": [
+      "supply-chain-release-integrity-dependency-cooldowns"
+    ],
+    "request smuggling": [
+      "web-request-smuggling"
     ]
   },
   "cited_retrieval": {
