@@ -36,19 +36,19 @@ The mascots represent eight roles your coding agent can use during a review.
 
 <table>
 <tr>
-<td width="25%" valign="top"><img src="assets/mascots/red.jpg" width="96" alt="Scout mascot"><br><strong>Scout</strong><br><a href="agents/red.md">Red Team</a><br>Challenges trust boundaries and follows evidence to the enforcement point.</td>
-<td width="25%" valign="top"><img src="assets/mascots/blue.jpg" width="96" alt="Sentinel mascot"><br><strong>Sentinel</strong><br><a href="agents/blue.md">Blue Team</a><br>Defines detections, expected signals and response handoffs.</td>
-<td width="25%" valign="top"><img src="assets/mascots/yellow.jpg" width="96" alt="Blueprint mascot"><br><strong>Blueprint</strong><br><a href="agents/yellow.md">Yellow Team</a><br>Designs security controls and records trade-offs.</td>
-<td width="25%" valign="top"><img src="assets/mascots/purple.jpg" width="96" alt="Echo mascot"><br><strong>Echo</strong><br><a href="agents/purple.md">Purple Team</a><br>Retests fixes and checks that detections cover the finding.</td>
+<td width="25%" valign="top"><img src="assets/mascots/red.jpg" width="96" alt="Red mascot"><br><strong>Red</strong><br><a href="agents/red.md">Red Team</a><br>Challenges trust boundaries and follows evidence to the enforcement point.</td>
+<td width="25%" valign="top"><img src="assets/mascots/blue.jpg" width="96" alt="Blue mascot"><br><strong>Blue</strong><br><a href="agents/blue.md">Blue Team</a><br>Defines detections, expected signals and response handoffs.</td>
+<td width="25%" valign="top"><img src="assets/mascots/yellow.jpg" width="96" alt="Yellow mascot"><br><strong>Yellow</strong><br><a href="agents/yellow.md">Yellow Team</a><br>Designs security controls and records trade-offs.</td>
+<td width="25%" valign="top"><img src="assets/mascots/purple.jpg" width="96" alt="Purple mascot"><br><strong>Purple</strong><br><a href="agents/purple.md">Purple Team</a><br>Retests fixes and checks that detections cover the finding.</td>
 </tr>
 </table>
 
 <table>
 <tr>
-<td width="25%" valign="top"><img src="assets/mascots/orange.jpg" width="96" alt="Mentor mascot"><br><strong>Mentor</strong><br><a href="agents/orange.md">Orange Team</a><br>Turns a validated risk into developer guidance.</td>
-<td width="25%" valign="top"><img src="assets/mascots/green.jpg" width="96" alt="Relay mascot"><br><strong>Relay</strong><br><a href="agents/green.md">Green Team</a><br>Plans deployment checks, monitoring and rollback.</td>
-<td width="25%" valign="top"><img src="assets/mascots/review.jpg" width="96" alt="Lens mascot"><br><strong>Lens</strong><br><a href="agents/security-review.md">Security Review</a><br>Reopens the evidence and checks competing explanations.</td>
-<td width="25%" valign="top"><img src="assets/mascots/builder.jpg" width="96" alt="Forge mascot"><br><strong>Forge</strong><br><a href="agents/security-builder.md">Security Builder</a><br>Implements approved fixes and covers them with regression tests.</td>
+<td width="25%" valign="top"><img src="assets/mascots/orange.jpg" width="96" alt="Orange mascot"><br><strong>Orange</strong><br><a href="agents/orange.md">Orange Team</a><br>Turns a validated risk into developer guidance.</td>
+<td width="25%" valign="top"><img src="assets/mascots/green.jpg" width="96" alt="Green mascot"><br><strong>Green</strong><br><a href="agents/green.md">Green Team</a><br>Plans deployment checks, monitoring and rollback.</td>
+<td width="25%" valign="top"><img src="assets/mascots/review.jpg" width="96" alt="White mascot"><br><strong>White</strong><br><a href="agents/security-review.md">Security Review</a><br>Reopens the evidence and checks competing explanations.</td>
+<td width="25%" valign="top"><img src="assets/mascots/builder.jpg" width="96" alt="Teal mascot"><br><strong>Teal</strong><br><a href="agents/security-builder.md">Security Builder</a><br>Implements approved fixes and covers them with regression tests.</td>
 </tr>
 </table>
 
