@@ -175,7 +175,7 @@ em { color: var(--lime); font-style: normal; }
 /* team: spotlight border that follows the cursor + light tilt */
 /* team cards: still card, colored outline that follows the cursor, and on
    hover only the mascot steps forward and breaks out over the top edge. */
-.team-grid { display: grid; grid-template-columns: repeat(4, minmax(0,1fr)); gap: 22px; margin-top: 44px; padding-top: 18px; }
+.team-grid { display: grid; grid-template-columns: repeat(4, minmax(0,1fr)); gap: 18px; margin-top: 40px; padding-top: 18px; }
 .member { position: relative; min-width: 0; display: flex; border-radius: 22px; background: var(--panel); transition: box-shadow .35s var(--ease); }
 .member::before { /* base border */
   content: ""; position: absolute; inset: 0; border-radius: inherit; border: 1px solid var(--line); pointer-events: none;
@@ -188,12 +188,12 @@ em { color: var(--lime); font-style: normal; }
 .member:hover, .member:focus-within { z-index: 2; box-shadow: 0 18px 44px rgba(0,0,0,.5); }
 .member:hover::after, .member:focus-within::after { opacity: 1; }
 .member > a { display: flex; flex-direction: column; width: 100%; border-radius: inherit; }
-.member-art { position: relative; display: flex; align-items: flex-end; justify-content: center; aspect-ratio: 5 / 4; padding-top: 10px; border-radius: 22px 22px 0 0; background: radial-gradient(ellipse at 50% 62%, color-mix(in srgb, var(--role) 22%, #0b120e), #0b120e 68%); }
+.member-art { position: relative; display: flex; align-items: flex-end; justify-content: center; aspect-ratio: 1 / 1.02; min-height: 0; padding: 14px 0 12px; border-radius: 22px 22px 0 0; background: radial-gradient(ellipse at 50% 62%, color-mix(in srgb, var(--role) 22%, #0b120e), #0b120e 68%); }
 .member-art img { display: block; height: 100%; width: auto; max-width: 100%; object-fit: contain; transform-origin: 50% 100%; transition: transform .55s cubic-bezier(.34,1.4,.5,1), filter .45s var(--ease); }
-.member:hover .member-art img, .member:focus-within .member-art img { transform: translateY(-4%) scale(1.22); filter: drop-shadow(0 18px 22px rgba(0,0,0,.55)) drop-shadow(0 0 26px color-mix(in srgb, var(--role) 35%, transparent)); }
-.member-copy { display: flex; flex-direction: column; flex: 1; padding: 20px 22px 24px; border-top: 1px solid var(--line); }
-.member-copy p { color: var(--muted); margin-bottom: 0; font-size: .95rem; line-height: 1.5; }
-.member h3 { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 8px; font-size: clamp(1.2rem, 1.8vw, 1.5rem); font-weight: 600; letter-spacing: -.03em; }
+.member:hover .member-art img, .member:focus-within .member-art img { transform: translateY(-3%) scale(1.14); filter: drop-shadow(0 18px 22px rgba(0,0,0,.55)) drop-shadow(0 0 26px color-mix(in srgb, var(--role) 35%, transparent)); }
+.member-copy { display: flex; flex-direction: column; flex: 1; padding: 16px 18px 20px; border-top: 1px solid var(--line); }
+.member-copy p { color: var(--muted); margin-bottom: 0; font-size: .88rem; line-height: 1.5; }
+.member h3 { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 6px; font-size: clamp(1.08rem, 1.5vw, 1.3rem); font-weight: 600; letter-spacing: -.03em; }
 .member h3 span { color: var(--role); font-size: .85em; transition: transform .3s var(--ease); }
 .member:hover h3 span { transform: translate(3px,-3px); }
 
