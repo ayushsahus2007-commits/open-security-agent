@@ -38,6 +38,7 @@ def capabilities():
             "local_gitleaks": "CLI scan of a single scoped text file with a trusted local binary",
             "local_html": "Password field and GET submission declaration",
             "telemetry_summary": "Local Wazuh and Suricata alert export summarization",
+            "crypto_inventory": "Cryptographic algorithm names in one scoped text file, classed for quantum and classical exposure",
             "replay_demo": "Bundled synthetic authorization telemetry",
         },
         "report_imports": ["aws-iam-access-analyzer", "checkov", "gitleaks", "osv-scanner", "sarif"],

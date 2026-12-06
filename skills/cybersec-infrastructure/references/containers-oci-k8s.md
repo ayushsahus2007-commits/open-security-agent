@@ -2,7 +2,7 @@
 
 ## Technical overview and architecture
 
-Namespaces and cgroups isolate resources, capabilities and secump reduce authority, admission valida spec and kubet implements execution.
+Namespaces and cgroups isolate resources, capabilities and seccomp reduce authority, admission validates the spec and the kubelet implements execution.
 
 ## Prerequisites
 

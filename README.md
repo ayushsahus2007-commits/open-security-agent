@@ -76,6 +76,17 @@ python -m open_security_agent retrieve "How should we reconcile Wazuh and Surica
 
 Use the result as reference material during review. Questions with insufficient topical overlap return no notes. [SOC and source review](docs/soc-source-review.md)
 
+## Cryptographic inventory and post-quantum readiness
+
+List the cryptographic algorithm names in a scoped text file. Each row is a candidate with a line number and a class: quantum-vulnerable (RSA, ECDSA, ECDH, Diffie-Hellman, EdDSA), classically weak (MD5, SHA-1, DES, RC4, ECB), pre-standard post-quantum, post-quantum, or hybrid key exchange. The report never echoes the file content.
+
+```bash
+python3 -m open_security_agent crypto-inventory service-config.txt --scope examples/crypto
+python3 -m open_security_agent retrieve "How do we plan a post-quantum migration?" --domain cryptography
+```
+
+A name match is not proof of use, and an empty result is not proof of absence. Confirm each candidate at its call site, then follow the [post-quantum migration](knowledge/cryptography/post-quantum-migration.md) and [cryptographic inventory](knowledge/cryptography/crypto-agility-inventory.md) notes.
+
 ## Scanner evidence and incident replay
 
 Summarize existing Wazuh and Suricata alerts without exposing private event fields. [Local telemetry guide](docs/telemetry-evidence.md)
@@ -161,7 +172,7 @@ uvx --from git+https://github.com/iannini25/open-security-agent@main open-securi
 
 | Layer | What ships | What you get |
 | --- | --- | --- |
-| [Knowledge](knowledge/) | 98 technical notes in English across web, APIs, identity, data, cloud, containers, cryptography, AI/LLM, supply chain, detection and other domains | A searchable section, file hash, CWE mappings and primary sources |
+| [Knowledge](knowledge/) | 105 technical notes in English across web, APIs, identity, data, cloud, containers, cryptography, AI/LLM, supply chain, detection and other domains | A searchable section, file hash, CWE mappings and primary sources |
 | [Architecture](architecture/) | Seven original guides and decisions, including the adaptive end-to-end assessment workflow | Worked cases for discovery-to-retest workflow, tenant jobs, policy adapters, approval independence, tool permissions and monitoring |
 | [Skills](skills/) | Eight portable specialties (starting with Phase 0 discovery) plus a project entry point | Fingerprint any software stack and load the review methods relevant to the change |
 | [Agents](agents/) | Red, Blue, Yellow, Purple, Orange, Green, Security Review and Security Builder | Scoped handoffs from evidence to change ownership |
@@ -193,6 +204,6 @@ flowchart LR
 
 ## What was measured
 
-The included retrieval benchmark places the expected document first on 37 of 37 positive keyword queries across web, APIs, identity, data, cloud, AI/LLM, supply chain, and architecture domains. All three deliberately unrelated queries returned empty. Run `python3 evaluation/benchmark.py` to measure the same workload on your machine. [Cases and timings](evaluation/results.json)
+The included retrieval benchmark places the expected document first on 45 of 45 positive keyword queries across web, APIs, identity, data, cloud, cryptography, AI/LLM, supply chain, and architecture domains. All three deliberately unrelated queries returned empty. Run `python3 evaluation/benchmark.py` to measure the same workload on your machine. [Cases and timings](evaluation/results.json)
 
 For contributions, start with one control, one example with evidence and one example where the control should stay quiet. [Contributing](CONTRIBUTING.md) · [Security reports](SECURITY.md) · [Apache 2.0](LICENSE) · [Attribution](NOTICE)

@@ -2,11 +2,11 @@
 
 ## Technical overview and architecture
 
-DAC controls owner and mode, capabilities divide authority, namespaces delimit vision, cgroups regulate resources and secimp restricts syscalls. LSM applies additional policy.
+DAC controls owner and mode, capabilities divide authority, namespaces delimit vision, cgroups regulate resources and seccomp restricts syscalls. LSM applies additional policy.
 
 ## Prerequisites
 
-Collect kernel, distro, supervisor, UID/GID, capabilities, namesspaces, secump, LSM, mounts and logs.
+Collect kernel, distro, supervisor, UID/GID, capabilities, namespaces, seccomp, LSM, mounts and logs.
 
 ## Invariants and trust boundaries
 
@@ -22,7 +22,7 @@ Study systemd unit and fixtures of events. Confirm effective UIDs, sets of capab
 
 ## Mitigation, contextual impact, and retesting
 
-Combine filesystem isolation, dedicated identities, secconmp, LSM and updates. Clean boot retest, recharge, rotation and legitimate data persistence paths. Evaluate the impact by the asset, effective authority, and the observable condition described in the analysis.
+Combine filesystem isolation, dedicated identities, seccomp, LSM and updates. Clean boot retest, recharge, rotation and legitimate data persistence paths. Evaluate the impact by the asset, effective authority, and the observable condition described in the analysis.
 
 ## Limitations and open questions
 

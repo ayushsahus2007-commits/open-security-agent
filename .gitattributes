@@ -1,0 +1,9 @@
+# Note and example hashes are computed over the committed bytes, so every platform
+# must check the text files out with the same line endings.
+* text=auto eol=lf
+*.sqlite binary
+*.jpg binary
+*.png binary
+*.webp binary
+*.ico binary
+*.pdf binary
