@@ -242,14 +242,31 @@
     });
   }
 
-  /* ---------- marquee: duplicate the list so the -50% loop is seamless ---------- */
+  /* ---------- marquee: pixel loop that never stops ----------
+     The list is duplicated; the loop period is measured every frame as the
+     offset of the first copied item, so when a hovered logo opens its name
+     and pushes the others aside, the wrap point follows and nothing jumps. */
   const track = $(".marquee-track");
   if (track) {
-    [...track.children].forEach((li) => {
+    const originals = [...track.children];
+    originals.forEach((li) => {
       const copy = li.cloneNode(true);
       copy.setAttribute("aria-hidden", "true");
       track.append(copy);
     });
+    const firstCopy = track.children[originals.length];
+    const SPEED = 24; // px per second
+    let x = 0, prev = performance.now();
+    const step = (now) => {
+      const dt = Math.min(now - prev, 64) / 1000; // clamp after tab switches
+      prev = now;
+      const period = firstCopy.offsetLeft;
+      x -= SPEED * dt;
+      if (period > 0) while (-x >= period) x += period;
+      track.style.transform = `translate3d(${x}px,0,0)`;
+      requestAnimationFrame(step);
+    };
+    requestAnimationFrame(step);
   }
 
   /* ---------- reveal / stagger / workflow line ---------- */

@@ -155,19 +155,15 @@ em { color: var(--lime); font-style: normal; }
 /* Same spot as before (beside the heading), bigger logos, and the loop
    never stops: no pause on hover, and it keeps running under reduced motion. */
 .marquee { padding-block: 14px; }
-/* Logos only. Spacing is a margin on each item (not flex gap) so the -50%
-   loop lands exactly on the copy. On hover the logo grows into a pill that
-   reveals the name; the pill is absolutely positioned, so it floats over the
-   neighbours and never changes the track width (no jump in the loop). */
-.marquee-track { display: flex; width: max-content; list-style: none; padding: 0; margin: 0; animation: marquee 30s linear infinite !important; }
-.marquee-track li { position: relative; flex: 0 0 auto; width: 58px; height: 58px; margin-right: 52px; }
-.marquee-track li:hover { z-index: 3; }
-.chip { position: absolute; top: -10px; left: -10px; display: flex; align-items: center; padding: 10px; border-radius: 999px; white-space: nowrap; background: transparent; transition: background .35s var(--ease), box-shadow .35s var(--ease); }
-.chip img, .chip .plus { width: 58px; height: 58px; flex: 0 0 58px; object-fit: contain; transition: transform .35s var(--ease); }
-.agent-name { max-width: 0; overflow: hidden; opacity: 0; margin-left: 0; font-size: 1.12rem; font-weight: 500; letter-spacing: -.015em; color: var(--text); transition: max-width .4s var(--ease), opacity .3s, margin-left .4s var(--ease), padding-right .4s var(--ease); }
-.marquee-track li:hover .chip { background: var(--panel-2); box-shadow: 0 0 0 1px rgba(163,230,53,.35), 0 10px 30px rgba(0,0,0,.45); }
-.marquee-track li:hover .chip img { transform: scale(.9); }
-.marquee-track li:hover .agent-name { max-width: 220px; opacity: 1; margin-left: 12px; padding-right: 14px; }
+/* Logos only, moved by site.js (pixel loop measured every frame), so a
+   name can open up and push its neighbours aside without the loop jumping.
+   Hover shows just the name: no border, no background. */
+.marquee-track { display: flex; align-items: center; width: max-content; list-style: none; padding: 0; margin: 0; will-change: transform; }
+.marquee-track li { display: flex; align-items: center; flex: 0 0 auto; height: 58px; margin-right: 52px; white-space: nowrap; }
+.chip { display: flex; align-items: center; }
+.chip img, .chip .plus { width: 58px; height: 58px; flex: 0 0 58px; object-fit: contain; }
+.agent-name { display: block; max-width: 0; overflow: hidden; opacity: 0; margin-left: 0; font-size: 1.15rem; font-weight: 500; letter-spacing: -.015em; color: var(--text); transition: max-width .45s var(--ease), margin-left .45s var(--ease), opacity .3s; }
+.marquee-track li:hover .agent-name { max-width: 220px; margin-left: 14px; opacity: 1; }
 .plus { display: grid; place-items: center; color: var(--lime); font: 600 2.6rem/1 var(--mono); }
 
 /* ---------- sections ---------- */
@@ -282,7 +278,6 @@ em { color: var(--lime); font-style: normal; }
 @keyframes pulse { 50% { opacity: .35; transform: scale(.7); } }
 @keyframes spin { to { rotate: 360deg; } }
 @keyframes scan { 0% { top: -30%; } 60%, 100% { top: 100%; } }
-@keyframes marquee { to { transform: translateX(-50%); } }
 @keyframes nudge { 50% { transform: translateX(-4px); } }
 
 /* ---------- responsive ---------- */
