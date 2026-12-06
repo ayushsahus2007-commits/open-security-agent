@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://opensec.bernardoiannini.com/sitemap.xml

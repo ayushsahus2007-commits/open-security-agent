@@ -1,0 +1,21 @@
+# Open Security Agent
+
+> Open-source cybersecurity toolkit for AI coding agents, created and maintained by Bernardo Iannini (https://www.bernardoiannini.com). It gives any coding agent eight security teams to review code and cloud evidence, challenge findings, retest fixes and check post-quantum readiness.
+
+- Author: [Bernardo Iannini](https://www.bernardoiannini.com/), Full Stack Developer & AI Designer
+- Source code: https://github.com/iannini25/open-security-agent (Apache 2.0)
+- Portfolio page: https://www.bernardoiannini.com/projetos/open-security-agent.html
+
+## What it does
+
+- Eight review roles: Red, Blue, Yellow, Purple, Orange, Green, White and Teal teams.
+- 112 local security notes with primary sources (OWASP, CWE, NIST), searchable offline.
+- Evidence-backed findings with file pointers and input hashes, independent review and before/after retesting.
+- Post-quantum readiness as a baseline: a crypto-inventory command classes RSA, ECDSA, ECDH, MD5, SHA-1 and ML-KEM use, and the agents treat classical-only key exchange for long-lived data as a finding.
+- Works with Claude Code, Codex, Antigravity, Gemini CLI, Cursor, Windsurf, GitHub Copilot, OpenCode and DeepSeek, as a plugin or a local MCP server.
+
+## Docs
+
+- [README](https://github.com/iannini25/open-security-agent#readme)
+- [Post-quantum migration note](https://github.com/iannini25/open-security-agent/blob/main/knowledge/cryptography/post-quantum-migration.md)
+- [Security review, December 2026](https://github.com/iannini25/open-security-agent/blob/main/docs/security-review-2026-12.md)
