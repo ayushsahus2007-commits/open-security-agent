@@ -2,7 +2,7 @@
 
 ## Technical overview and architecture
 
-TLS authenticates endpoints and derives keys per session. QUIC integrates the TLS handleshake and protects transport over UDP. The edge certificate identifies a distinct boundary from the edge→origin stretch.
+TLS authenticates endpoints and derives keys per session. QUIC integrates the TLS handshake and protects transport over UDP. The edge certificate identifies a distinct boundary from the edge→origin stretch.
 
 ## Prerequisites
 

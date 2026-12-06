@@ -1,0 +1,9 @@
+# Synthetic configuration for the crypto-inventory example. Not a real service.
+ssl_protocols TLSv1.2 TLSv1.3;
+ssl_ecdh_curve X25519MLKEM768:X25519:secp384r1;
+ssl_ciphers ECDHE-RSA-AES256-GCM-SHA384:DES-CBC3-SHA;
+KexAlgorithms mlkem768x25519-sha256,curve25519-sha256,diffie-hellman-group14-sha256
+HostKeyAlgorithms ssh-ed25519,rsa-sha2-512
+jwt_algorithm = "RS256"
+legacy_checksum = "md5"
+release = "2.4.0-rc2"
