@@ -165,15 +165,80 @@
       { name: "Teal Team", color: "#65dacf", file: "builder" },
     ];
     const src = (t) => `assets/mascots/cutout/${t.file}.webp`;
+    const art = (t) => `url("${new URL(src(t), document.baseURI).href}")`;
     TEAMS.forEach((t) => { const im = new Image(); im.src = src(t); }); // preload
     const NOISE = "01<>/{}[]#$%&*+=;:_|\\~^ABCDEF0123456789";
     const slots = $$(".slot", lineup);
     const state = slots.map((s) => TEAMS.find((t) => t.name === $(".slot-name", s).textContent));
     let lastSlot = -1, busy = false, timer = null, visible = true;
 
+    // The code noise, scan line and glitch shards all take the mascot's own
+    // shape: shards draw the cutout itself, noise and scan are masked by it.
+    const paint = (slot, t) => {
+      slot.style.setProperty("--role", t.color);
+      $$(".slot-shard", slot).forEach((el) => { el.style.backgroundImage = art(t); });
+      [$(".slot-noise", slot), $(".slot-scan", slot)].forEach((el) => { el.style.webkitMaskImage = el.style.maskImage = art(t); });
+    };
+    slots.forEach((slot, i) => {
+      const img = $("img", slot);
+      for (let k = 0; k < 3; k++) {
+        const shard = document.createElement("span");
+        shard.className = "slot-shard";
+        shard.setAttribute("aria-hidden", "true");
+        img.after(shard);
+      }
+      paint(slot, state[i]);
+    });
+
+    const rnd = (a, b) => a + Math.random() * (b - a);
+    const px = (n) => `${n.toFixed(1)}px`;
+    const pct = (n) => `${Math.max(0, n).toFixed(1)}%`;
+    const band = (min, max) => { const h = rnd(min, max), top = rnd(0, 100 - h); return `inset(${pct(top)} 0% ${pct(100 - top - h)} 0%)`; };
+    const split = (d) => `drop-shadow(${px(d)} 0px 0px rgba(255,46,99,.75)) drop-shadow(${px(-d)} 0px 0px rgba(0,229,255,.7))`;
+    const ease = () => (Math.random() < .55 ? "steps(1, end)" : "ease-out");
+    const frames = (n) => Array.from({ length: n + 1 }, (_, k) => k / n);
+
+    // the mascot itself: torn bands, colour split, a sideways skew; `out` breaks it apart, otherwise it reassembles
+    const bodyFrames = (out, amp) => frames(6 + ((Math.random() * 4) | 0)).map((p, k, all) => {
+      const life = out ? 1 - p : p;
+      if (life === 1) return { offset: p, clipPath: "inset(0% 0% 0% 0%)", transform: "translateX(0px) skewX(0deg)", filter: `${split(0)} brightness(1)`, opacity: 1, easing: "ease-out" };
+      const torn = 1.15 - life;
+      return {
+        offset: p, easing: ease(),
+        clipPath: Math.random() < .6 ? band(25 + life * 55, 45 + life * 55) : "inset(0% 0% 0% 0%)",
+        transform: `translateX(${px(rnd(-1, 1) * amp * .5 * torn)}) skewX(${rnd(-10, 10).toFixed(1)}deg)`,
+        filter: `${split(rnd(2, 6) * torn)} brightness(${rnd(1, 1.7).toFixed(2)})`,
+        opacity: k === 0 || k === all.length - 1 ? life : Math.min(1, life * rnd(.8, 1.4)),
+      };
+    });
+    // three thin slices of the cutout jump sideways with a hue shift
+    const shardFrames = (amp) => frames(4 + ((Math.random() * 4) | 0)).map((p, k, all) => (k === 0 || k === all.length - 1
+      ? { offset: p, opacity: 0, clipPath: "inset(50% 0% 50% 0%)", transform: "translateX(0px)", filter: "hue-rotate(0deg) brightness(1)" }
+      : { offset: p, easing: "steps(1, end)", opacity: Math.random() < .8 ? rnd(.7, 1) : 0, clipPath: band(3, 16), transform: `translateX(${px(rnd(-1, 1) * amp)})`, filter: `hue-rotate(${rnd(-120, 120) | 0}deg) brightness(${rnd(1.1, 1.8).toFixed(2)})` }));
+    // code fills the silhouette from a random side (out) or drains away (in)
+    const noiseFrames = (out) => {
+      const fromTop = Math.random() < .5;
+      return frames(5 + ((Math.random() * 3) | 0)).map((p, k, all) => {
+        const edge = k === 0 || k === all.length - 1;
+        const c = edge ? (out ? p : 1 - p) : Math.min(1, Math.max(0, (out ? p : 1 - p) + rnd(-.15, .15)));
+        const gap = pct((1 - c) * 100);
+        return {
+          offset: p, easing: ease(),
+          clipPath: fromTop ? `inset(0% 0% ${gap} 0%)` : `inset(${gap} 0% 0% 0%)`,
+          transform: `translateX(${px(edge ? 0 : rnd(-3, 3))})`,
+          opacity: c === 0 ? 0 : edge ? 1 : Math.min(1, .45 + c * rnd(.5, .9)),
+        };
+      });
+    };
+    // the whole figure jolts a few times
+    const joltFrames = (amp) => frames(8).map((p, k, all) => ({
+      offset: p, easing: "steps(1, end)",
+      transform: k === 0 || k === all.length - 1 || Math.random() < .45 ? "translate(0px, 0px) skewX(0deg)" : `translate(${px(rnd(-1, 1) * amp * .18)}, ${px(rnd(-1, 1) * amp * .06)}) skewX(${rnd(-4, 4).toFixed(1)}deg)`,
+    }));
+
     const noiseText = (el) => {
-      const cols = Math.max(6, Math.floor(el.clientWidth / 7.2));
-      const rows = Math.max(6, Math.ceil(el.clientHeight / 13));
+      const cols = Math.max(6, Math.ceil(el.clientWidth / 5.6));
+      const rows = Math.max(6, Math.ceil(el.clientHeight / 9));
       let out = "";
       for (let r = 0; r < rows; r++) {
         for (let c = 0; c < cols; c++) out += Math.random() < .16 ? " " : NOISE[(Math.random() * NOISE.length) | 0];
@@ -207,28 +272,41 @@
       const next = pool[(Math.random() * pool.length) | 0];
       const img = $("img", slot), name = $(".slot-name", slot), noise = $(".slot-noise", slot);
       if (reduced) {
-        img.src = src(next); slot.style.setProperty("--role", next.color); name.textContent = next.name;
+        img.src = src(next); paint(slot, next); name.textContent = next.name;
         slot.setAttribute("aria-label", `${next.name}. Decrypt another team`); state[i] = next; busy = false; return;
       }
-      let noiseTimer = setInterval(() => { noise.textContent = noiseText(noise); }, 60);
+      const shards = $$(".slot-shard", slot);
+      const amp = Math.max(10, slot.clientWidth / 9);
+      const ENC = rnd(440, 560) | 0, DEC = rnd(640, 820) | 0;
+      const running = [];
+      const play = (el, kf, duration, delay = 0) => running.push(el.animate(kf, { duration, delay, fill: "both" }));
+      const noiseTimer = setInterval(() => { noise.textContent = noiseText(noise); }, 60);
       noise.textContent = noiseText(noise);
-      slot.classList.add("is-noise", "is-enc");
-      scrambleTo(name, state[i].name, state[i].name.replace(/\S/g, "#"), 420);
+      slot.classList.add("is-glitch");
+      play($(".slot-art", slot), joltFrames(amp), ENC + DEC);
+      play(img, bodyFrames(true, amp), ENC);
+      play(noise, noiseFrames(true), ENC);
+      shards.forEach((s) => play(s, shardFrames(amp), ENC * rnd(.6, .9), rnd(0, ENC * .3)));
+      scrambleTo(name, state[i].name, state[i].name.replace(/\S/g, "#"), ENC * .9);
       setTimeout(() => {
         img.src = src(next);
-        slot.style.setProperty("--role", next.color);
+        paint(slot, next);
         slot.setAttribute("aria-label", `${next.name}. Decrypt another team`);
         state[i] = next;
-        slot.classList.remove("is-enc");
-        slot.classList.add("is-dec");
-        scrambleTo(name, name.textContent, next.name, 620);
-        setTimeout(() => slot.classList.remove("is-noise"), 320);
-        setTimeout(() => {
-          slot.classList.remove("is-dec");
-          clearInterval(noiseTimer);
-          busy = false;
-        }, 900);
-      }, 450);
+        const decrypt = () => {
+          play(img, bodyFrames(false, amp), DEC);
+          play(noise, noiseFrames(false), DEC * .85);
+          shards.forEach((s) => play(s, shardFrames(amp), DEC * rnd(.5, .8), rnd(0, DEC * .25)));
+          scrambleTo(name, name.textContent, next.name, 620);
+          setTimeout(() => {
+            slot.classList.remove("is-glitch");
+            clearInterval(noiseTimer);
+            running.forEach((a) => a.cancel());
+            busy = false;
+          }, DEC + 40);
+        };
+        (img.decode ? img.decode() : Promise.resolve()).catch(() => {}).then(decrypt);
+      }, ENC);
     };
     const randomSwap = () => {
       if (!visible || document.hidden) return;
