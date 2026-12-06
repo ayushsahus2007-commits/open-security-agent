@@ -53,24 +53,45 @@
   }
 
   /* ---------- decrypting headline word ---------- */
-  const GLYPHS = "!<>-_\\/[]{}=+*^?#01ABCDEF";
-  const scramble = (el, duration = 1100) => {
-    const final = el.textContent;
-    const start = performance.now();
-    const tick = (now) => {
-      const p = Math.min(1, (now - start) / duration);
-      const settled = Math.floor(p * final.length);
-      el.textContent = final.split("").map((ch, i) =>
-        i < settled || ch === " " ? ch : GLYPHS[(Math.random() * GLYPHS.length) | 0]).join("");
-      if (p < 1) requestAnimationFrame(tick); else el.textContent = final;
-    };
-    requestAnimationFrame(tick);
-  };
+  /* The real word never changes, so the line never reflows or wraps: the
+     random glyphs live in an absolutely positioned overlay on top of it,
+     and the real text is only hidden (visibility) while the overlay runs.
+     Glyphs change every ~55ms instead of every frame. */
+  const GLYPHS = "!<>-_/[]{}=+*^?#01";
   const scrambled = $("[data-scramble]");
   if (scrambled && !reduced) {
-    scrambled.style.minWidth = scrambled.offsetWidth + "px";
-    setTimeout(() => scramble(scrambled), 350);
-    scrambled.addEventListener("mouseenter", () => scramble(scrambled, 600));
+    const final = scrambled.textContent;
+    scrambled.textContent = "";
+    const real = document.createElement("span");
+    real.className = "scramble-real";
+    real.textContent = final;
+    const overlay = document.createElement("span");
+    overlay.className = "scramble-fx";
+    overlay.setAttribute("aria-hidden", "true");
+    scrambled.append(real, overlay);
+    let running = false;
+    const scramble = (duration) => {
+      if (running) return;
+      running = true;
+      scrambled.classList.add("is-scrambling");
+      const start = performance.now();
+      let lastSwap = 0;
+      const tick = (now) => {
+        const p = Math.min(1, (now - start) / duration);
+        if (now - lastSwap > 55 || p === 1) {
+          lastSwap = now;
+          const settled = Math.floor(p * final.length);
+          overlay.textContent = final.split("").map((ch, i) =>
+            i < settled ? ch : GLYPHS[(Math.random() * GLYPHS.length) | 0]).join("");
+        }
+        if (p < 1) return requestAnimationFrame(tick);
+        scrambled.classList.remove("is-scrambling");
+        running = false;
+      };
+      requestAnimationFrame(tick);
+    };
+    setTimeout(() => scramble(900), 700);
+    scrambled.addEventListener("mouseenter", () => scramble(550));
   }
 
   /* ---------- code rain in the hero (light: ~24fps, paused off-screen) ---------- */
@@ -101,11 +122,20 @@
         cols[i] = y * size > h && Math.random() > .975 ? 0 : y + 1;
       });
     };
-    resize();
-    addEventListener("resize", resize);
-    new IntersectionObserver(([e]) => { visible = e.isIntersecting; }).observe(canvas);
-    document.addEventListener("visibilitychange", () => { visible = !document.hidden; });
-    requestAnimationFrame(draw);
+    /* start only after the page has settled, so the first paint and the
+       headline animation never compete with the canvas */
+    const startRain = () => {
+      resize();
+      let rt;
+      addEventListener("resize", () => { clearTimeout(rt); rt = setTimeout(resize, 150); });
+      new IntersectionObserver(([e]) => { visible = e.isIntersecting; }).observe(canvas);
+      document.addEventListener("visibilitychange", () => { visible = !document.hidden; });
+      canvas.classList.add("is-on");
+      requestAnimationFrame(draw);
+    };
+    const whenIdle = window.requestIdleCallback || ((fn) => setTimeout(fn, 1));
+    const boot = () => setTimeout(() => whenIdle(startRain, { timeout: 1500 }), 1200);
+    if (document.readyState === "complete") boot(); else addEventListener("load", boot, { once: true });
   }
 
   /* ---------- draggable mascot deck ---------- */
