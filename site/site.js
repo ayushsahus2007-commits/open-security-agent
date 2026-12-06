@@ -151,78 +151,96 @@
     if (document.readyState === "complete") boot(); else addEventListener("load", boot, { once: true });
   }
 
-  /* ---------- draggable mascot deck ---------- */
-  const deck = $(".deck");
-  if (deck) {
-    const cards = $$(".deck-card", deck);
-    let order = cards.map((_, i) => i);
-    const layout = () => order.forEach((cardIndex, pos) => {
-      const c = cards[cardIndex];
-      c.style.setProperty("--i", Math.min(pos, 3));
-      c.dataset.pos = pos === 0 ? "0" : pos > 3 ? "hidden" : String(pos);
-      c.setAttribute("aria-hidden", pos === 0 ? "false" : "true");
-    });
-    const next = (dir = 1) => {
-      const front = cards[order[0]];
-      if (dir > 0) {
-        front.classList.add("is-flying");
-        front.style.transform = `translate(${reduced ? 0 : 140}px, -20px) rotate(18deg)`;
-        front.style.opacity = "0";
-        setTimeout(() => {
-          front.classList.remove("is-flying");
-          front.style.transform = ""; front.style.opacity = "";
-          order.push(order.shift());
-          layout();
-        }, reduced ? 0 : 260);
-      } else {
-        order.unshift(order.pop());
-        layout();
+  /* ---------- hero lineup: three teams, one slot re-encrypts at a time ---------- */
+  const lineup = $(".lineup");
+  if (lineup) {
+    const TEAMS = [
+      { name: "Red Team", color: "#fa7c6e", file: "red" },
+      { name: "Blue Team", color: "#83b7ff", file: "blue" },
+      { name: "Yellow Team", color: "#f4d36c", file: "yellow" },
+      { name: "Purple Team", color: "#c3a1f5", file: "purple" },
+      { name: "Orange Team", color: "#ffac69", file: "orange" },
+      { name: "Green Team", color: "#a3e635", file: "green" },
+      { name: "White Team", color: "#e7ece8", file: "review" },
+      { name: "Teal Team", color: "#65dacf", file: "builder" },
+    ];
+    const src = (t) => `assets/mascots/cutout/${t.file}.webp`;
+    TEAMS.forEach((t) => { const im = new Image(); im.src = src(t); }); // preload
+    const NOISE = "01<>/{}[]#$%&*+=;:_|\\~^ABCDEF0123456789";
+    const slots = $$(".slot", lineup);
+    const state = slots.map((s) => TEAMS.find((t) => t.name === $(".slot-name", s).textContent));
+    let lastSlot = -1, busy = false, timer = null, visible = true;
+
+    const noiseText = (el) => {
+      const cols = Math.max(6, Math.floor(el.clientWidth / 7.2));
+      const rows = Math.max(6, Math.ceil(el.clientHeight / 13));
+      let out = "";
+      for (let r = 0; r < rows; r++) {
+        for (let c = 0; c < cols; c++) out += Math.random() < .16 ? " " : NOISE[(Math.random() * NOISE.length) | 0];
+        out += "\n";
       }
+      return out;
     };
-    layout();
+    const scrambleTo = (el, from, to, ms, done) => {
+      const start = performance.now();
+      const len = Math.max(from.length, to.length);
+      const tick = (now) => {
+        const p = Math.min(1, (now - start) / ms);
+        const settled = Math.floor(p * to.length);
+        let txt = "";
+        for (let i = 0; i < len; i++) {
+          if (i < settled) txt += to[i] || "";
+          else if (i < to.length || p < .5) txt += to[i] === " " ? " " : NOISE[(Math.random() * NOISE.length) | 0];
+        }
+        el.textContent = txt;
+        if (p < 1) requestAnimationFrame(tick); else { el.textContent = to; done && done(); }
+      };
+      requestAnimationFrame(tick);
+    };
 
-    let startX = 0, dx = 0, dragging = false, moved = false;
-    deck.addEventListener("pointerdown", (e) => {
-      dragging = true; moved = false; startX = e.clientX; dx = 0;
-      deck.setPointerCapture(e.pointerId);
-      deck.classList.add("is-dragging");
-      cards[order[0]].style.transition = "none";
-    });
-    deck.addEventListener("pointermove", (e) => {
-      if (!dragging) return;
-      dx = e.clientX - startX;
-      if (Math.abs(dx) > 4) moved = true;
-      cards[order[0]].style.transform = `translateX(${dx}px) rotate(${dx / 14}deg)`;
-    });
-    const release = () => {
-      if (!dragging) return;
-      dragging = false;
-      deck.classList.remove("is-dragging");
-      const front = cards[order[0]];
-      front.style.transition = "";
-      if (!moved) { front.style.transform = ""; next(1); }
-      else if (Math.abs(dx) > 70) { front.style.transform = ""; dx > 0 ? next(1) : next(-1); }
-      else front.style.transform = "";
-      restartAuto();
+    const swap = (i) => {
+      if (busy) return;
+      busy = true;
+      const slot = slots[i];
+      const shown = new Set(state.map((t) => t.name));
+      const pool = TEAMS.filter((t) => !shown.has(t.name));
+      const next = pool[(Math.random() * pool.length) | 0];
+      const img = $("img", slot), name = $(".slot-name", slot), noise = $(".slot-noise", slot);
+      if (reduced) {
+        img.src = src(next); slot.style.setProperty("--role", next.color); name.textContent = next.name;
+        slot.setAttribute("aria-label", `${next.name}. Decrypt another team`); state[i] = next; busy = false; return;
+      }
+      let noiseTimer = setInterval(() => { noise.textContent = noiseText(noise); }, 60);
+      noise.textContent = noiseText(noise);
+      slot.classList.add("is-noise", "is-enc");
+      scrambleTo(name, state[i].name, state[i].name.replace(/\S/g, "#"), 420);
+      setTimeout(() => {
+        img.src = src(next);
+        slot.style.setProperty("--role", next.color);
+        slot.setAttribute("aria-label", `${next.name}. Decrypt another team`);
+        state[i] = next;
+        slot.classList.remove("is-enc");
+        slot.classList.add("is-dec");
+        scrambleTo(name, name.textContent, next.name, 620);
+        setTimeout(() => slot.classList.remove("is-noise"), 320);
+        setTimeout(() => {
+          slot.classList.remove("is-dec");
+          clearInterval(noiseTimer);
+          busy = false;
+        }, 900);
+      }, 450);
     };
-    deck.addEventListener("pointerup", release);
-    deck.addEventListener("pointercancel", release);
-    deck.addEventListener("keydown", (e) => {
-      if (e.key === "ArrowRight" || e.key === "Enter" || e.key === " ") { e.preventDefault(); next(1); restartAuto(); }
-      if (e.key === "ArrowLeft") { e.preventDefault(); next(-1); restartAuto(); }
-    });
-
-    let timer = null, hovering = false;
-    const restartAuto = () => {
-      clearInterval(timer);
-      if (reduced) return;
-      timer = setInterval(() => { if (!hovering && !document.hidden) next(1); }, 3400);
+    const randomSwap = () => {
+      if (!visible || document.hidden) return;
+      let i;
+      do { i = (Math.random() * slots.length) | 0; } while (i === lastSlot && slots.length > 1);
+      lastSlot = i;
+      swap(i);
     };
-    deck.addEventListener("mouseenter", () => { hovering = true; });
-    deck.addEventListener("mouseleave", () => { hovering = false; });
-    deck.addEventListener("focus", () => { hovering = true; });
-    deck.addEventListener("blur", () => { hovering = false; });
-    restartAuto();
+    const restart = () => { clearInterval(timer); timer = setInterval(randomSwap, reduced ? 5000 : 2600); };
+    slots.forEach((s, i) => s.addEventListener("click", () => { lastSlot = i; swap(i); restart(); }));
+    if ("IntersectionObserver" in window) new IntersectionObserver(([e]) => { visible = e.isIntersecting; }).observe(lineup);
+    restart();
   }
 
   /* ---------- team cards: colored outline follows the cursor ---------- */
