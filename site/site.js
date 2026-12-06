@@ -170,7 +170,9 @@
     const NOISE = "01<>/{}[]#$%&*+=;:_|\\~^ABCDEF0123456789";
     const slots = $$(".slot", lineup);
     const state = slots.map((s) => TEAMS.find((t) => t.name === $(".slot-name", s).textContent));
-    let lastSlot = -1, busy = false, timer = null, visible = true;
+    let lastSlot = -1, timer = null, visible = true;
+    // Swaps on different slots may overlap, so track them per slot and reserve the incoming team.
+    const busy = new Set(), incoming = new Set();
 
     // The code noise, scan line and glitch shards all take the mascot's own
     // shape: shards draw the cutout itself, noise and scan are masked by it.
@@ -264,16 +266,17 @@
     };
 
     const swap = (i) => {
-      if (busy) return;
-      busy = true;
+      if (busy.has(i)) return;
+      busy.add(i);
       const slot = slots[i];
-      const shown = new Set(state.map((t) => t.name));
+      const shown = new Set([...state.map((t) => t.name), ...incoming]);
       const pool = TEAMS.filter((t) => !shown.has(t.name));
       const next = pool[(Math.random() * pool.length) | 0];
+      incoming.add(next.name);
       const img = $("img", slot), name = $(".slot-name", slot), noise = $(".slot-noise", slot);
       if (reduced) {
         img.src = src(next); paint(slot, next); name.textContent = next.name;
-        slot.setAttribute("aria-label", `${next.name}. Decrypt another team`); state[i] = next; busy = false; return;
+        slot.setAttribute("aria-label", `${next.name}. Decrypt another team`); state[i] = next; busy.delete(i); incoming.delete(next.name); return;
       }
       const shards = $$(".slot-shard", slot);
       const amp = Math.max(10, slot.clientWidth / 9);
@@ -302,7 +305,8 @@
             slot.classList.remove("is-glitch");
             clearInterval(noiseTimer);
             running.forEach((a) => a.cancel());
-            busy = false;
+            busy.delete(i);
+            incoming.delete(next.name);
           }, DEC + 40);
         };
         (img.decode ? img.decode() : Promise.resolve()).catch(() => {}).then(decrypt);
@@ -311,11 +315,13 @@
     const randomSwap = () => {
       if (!visible || document.hidden) return;
       let i;
-      do { i = (Math.random() * slots.length) | 0; } while (i === lastSlot && slots.length > 1);
+      const free = slots.map((_, k) => k).filter((k) => k !== lastSlot && !busy.has(k));
+      if (!free.length) return;
+      i = free[(Math.random() * free.length) | 0];
       lastSlot = i;
       swap(i);
     };
-    const restart = () => { clearInterval(timer); timer = setInterval(randomSwap, reduced ? 5000 : 1700); };
+    const restart = () => { clearInterval(timer); timer = setInterval(randomSwap, reduced ? 5000 : 1000); };
     slots.forEach((s, i) => s.addEventListener("click", () => { lastSlot = i; swap(i); restart(); }));
     if ("IntersectionObserver" in window) new IntersectionObserver(([e]) => { visible = e.isIntersecting; }).observe(lineup);
     restart();
