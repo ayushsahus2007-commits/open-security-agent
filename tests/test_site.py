@@ -40,21 +40,32 @@ class ProjectSiteTest(unittest.TestCase):
                     self.assertEqual(page.locator("html").get_attribute("lang"), "en")
                     self.assertTrue(page.get_by_role("heading", name="Built for coding agents.").is_visible())
                     self.assertEqual(page.locator(".member").count(), 8)
-                    modes = page.get_by_role("list", name="Assessment modes")
-                    self.assertEqual(modes.get_by_role("listitem").count(), 3)
+                    self.assertEqual(page.locator(".lineup .slot").count(), 3)
+                    modes = page.get_by_role("tablist", name="Assessment modes")
+                    self.assertEqual(modes.get_by_role("tab").count(), 3)
+                    modes.get_by_role("tab", name="Gray-box").click()
+                    expect(page.get_by_role("tabpanel", name="Gray-box")).to_contain_text(
+                        "Roles, configuration, and telemetry."
+                    )
                     self.assertTrue(page.get_by_role("link", name="Compare the assessment modes").is_visible())
-                    self.assertEqual(page.locator(".nav-github img, .primary img").count(), 3)
+                    self.assertEqual(page.locator(".nav-github img, .btn-ic img").count(), 3)
                     for width in (320, 390, 768, 1024, 1440, 1920):
                         with self.subTest(width=width):
                             page.set_viewport_size({"width": width, "height": 900})
                             self.assertTrue(page.evaluate(
                                 "document.documentElement.scrollWidth <= innerWidth"
                             ))
+                    # The agent marquee never stops moving, so scroll with the DOM API
+                    # instead of Playwright's wait-until-stable helper.
                     for image in page.locator("img").all():
-                        image.scroll_into_view_if_needed()
-                        image.evaluate("(el) => el.decode()")
-                    self.assertEqual(page.locator(".portrait-center").evaluate(
-                        "(el) => getComputedStyle(el).animationName"
+                        image.evaluate("(el) => { el.scrollIntoView({block: 'center'}); return el.decode(); }")
+                    for selector in (".slot--center img", ".hero-facts .dot", ".prompt i"):
+                        with self.subTest(reduced_motion=selector):
+                            self.assertEqual(page.locator(selector).first.evaluate(
+                                "(el) => getComputedStyle(el).animationName"
+                            ), "none")
+                    self.assertEqual(page.locator(".rain").evaluate(
+                        "(el) => getComputedStyle(el).display"
                     ), "none")
                     page.get_by_role("button", name="Copy command").click()
                     expect(page.get_by_role("status")).to_have_text("Copied.")
