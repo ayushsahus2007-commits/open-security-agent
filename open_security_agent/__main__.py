@@ -8,7 +8,7 @@ import tempfile
 from contextlib import closing
 from pathlib import Path
 
-from . import assessment, catalog, coverage, finding, installer, secret_scan, telemetry
+from . import assessment, catalog, coverage, crypto_inventory, finding, installer, secret_scan, telemetry
 from .inputs import read_bounded, read_scoped
 from .aws import triage_aws
 from .review import PROFILES, audit, compare, retest_manifests
@@ -109,6 +109,9 @@ def main():
     alerts.add_argument("source", choices=telemetry.SOURCES)
     alerts.add_argument("report")
     alerts.add_argument("--scope", type=Path, required=True)
+    crypto = commands.add_parser("crypto-inventory", help="list cryptographic algorithm names in a scoped text file")
+    crypto.add_argument("source")
+    crypto.add_argument("--scope", type=Path, required=True)
     inst = commands.add_parser("install", help="install Open Security Agent plugin files into a project")
     inst.add_argument("--client", choices=installer.SUPPORTED_CLIENTS, default="all")
     inst.add_argument("--project", type=Path, default=Path.cwd())
@@ -163,6 +166,9 @@ def main():
         data = assessment.verify_evidence(read_scoped(args.scope, args.inventory), artifacts)
     elif args.command == "telemetry-summary":
         data = telemetry.summarize(args.source, read_scoped(args.scope, args.report, limit=telemetry.MAX_BYTES))
+    elif args.command == "crypto-inventory":
+        data = crypto_inventory.inventory(
+            read_scoped(args.scope, args.source, limit=crypto_inventory.MAX_BYTES), args.source)
     elif args.command == "install":
         data = installer.install_plugin(args.client, args.project, args.force)
     elif args.command == "replay-demo":
