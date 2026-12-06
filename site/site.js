@@ -242,6 +242,16 @@
     });
   }
 
+  /* ---------- marquee: duplicate the list so the -50% loop is seamless ---------- */
+  const track = $(".marquee-track");
+  if (track && !reduced) {
+    [...track.children].forEach((li) => {
+      const copy = li.cloneNode(true);
+      copy.setAttribute("aria-hidden", "true");
+      track.append(copy);
+    });
+  }
+
   /* ---------- reveal / stagger / workflow line ---------- */
   $$("[data-stagger]").forEach((g) => [...g.children].forEach((c, k) => c.style.setProperty("--k", k % 4)));
   $$(".flow-step").forEach((s, k) => s.style.setProperty("--k", k));
