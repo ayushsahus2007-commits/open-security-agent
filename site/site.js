@@ -315,7 +315,7 @@
       lastSlot = i;
       swap(i);
     };
-    const restart = () => { clearInterval(timer); timer = setInterval(randomSwap, reduced ? 5000 : 2600); };
+    const restart = () => { clearInterval(timer); timer = setInterval(randomSwap, reduced ? 5000 : 1700); };
     slots.forEach((s, i) => s.addEventListener("click", () => { lastSlot = i; swap(i); restart(); }));
     if ("IntersectionObserver" in window) new IntersectionObserver(([e]) => { visible = e.isIntersecting; }).observe(lineup);
     restart();
