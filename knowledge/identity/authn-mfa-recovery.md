@@ -9,6 +9,9 @@ content_type: "synthesis"
 language: "en"
 review_status: "editorial"
 cwe_ids: ["CWE-287", "CWE-306", "CWE-307", "CWE-640", "CWE-916"]
+owasp_ids: ["A04:2025", "A07:2025"]
+asvs_chapters: ["V6", "V7"]
+attack_ids: ["T1110"]
 related_ids: ["apis-oauth-oidc", "web-sessions-and-origins"]
 ---
 # Application authentication, password hashing, MFA and account recovery

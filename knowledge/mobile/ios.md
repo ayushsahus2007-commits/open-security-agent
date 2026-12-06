@@ -1,56 +1,53 @@
 ---
 id: "mobile-ios"
-title: "iOS, Entitlements, Keychain and Transport"
 domain: "mobile"
-subdomain: "ios"
-source_id: "apple"
-source_url: "https://support.apple.com/guide/security/welcome/web"
-source_version: null
-published_at: null
-retrieved_at: "2026-11-28T17:11:00.585629+00:00"
-license: "Original project synthesis"
+title: "iOS: entitlements, Keychain, App Transport Security, universal links and WKWebView"
+source_url: "https://mas.owasp.org/MASVS/"
+source_version: "OWASP MASVS v2 (STORAGE, NETWORK, PLATFORM) / OWASP Mobile Top 10 2024 / Apple Developer Documentation / Apple Platform Security"
+retrieved_at: "2026-12-06"
 content_type: "synthesis"
-review_status: "editorial"
-related_ids: ["mobile-android"]
-cwe_ids: ["CWE-922"]
-attack_ids: []
 language: "en"
-sha256: "86ea2f704a6636f1ea33b1fc47e5bdaabcf67275314c1da5d33d990e261a761e"
+review_status: "editorial"
+cwe_ids: ["CWE-922", "CWE-939", "CWE-295", "CWE-319", "CWE-749"]
+owasp_ids: ["A02:2025", "A04:2025", "A01:2025"]
+asvs_chapters: ["V12", "V13", "V14"]
+attack_ids: []
+related_ids: ["mobile-android", "data-secrets-management", "networking-tls-quic", "web-sessions-and-origins"]
 ---
-# iOS, Entitlements, Keychain and Transport
+# iOS: entitlements, Keychain, App Transport Security, universal links and WKWebView
 
-## Technical overview and architecture
+## Control objective
 
-Signature, sandbox and entitlements delimit capabilities. Data Protection and Keychain depend on the accessibility class and device status. Extensions cross data boundaries.
+On iOS, code signing, the sandbox and entitlements define what an app can reach, and Data Protection ties file and Keychain availability to the lock state. Findings concentrate where the app weakens a default or accepts outside input: Keychain accessibility classes, App Transport Security (ATS) exceptions, URL handlers, web views and backups. These map to MASVS-STORAGE, MASVS-NETWORK and MASVS-PLATFORM and to Mobile Top 10 2024 M9 Insecure Data Storage, M5 Insecure Communication, M8 Security Misconfiguration and M1 Improper Credential Usage. Review the signed release binary: entitlements and `Info.plist` can differ from the Xcode project.
 
-## Prerequisites
+## Architecture and review signals
 
-Get signed binary entries, App Groups, Keychain access groups, ATS, extensions, and backup policy.
+- Credentials or tokens in `UserDefaults`, plist files, Core Data or the app container instead of the Keychain; Keychain items stored with `kSecAttrAccessibleAlways` (deprecated).
+- `kSecAttrSynchronizable` set on secrets that must not leave the device, and Keychain access groups shared with extensions that do not need the item.
+- `NSAppTransportSecurity` with `NSAllowsArbitraryLoads`, or `NSExceptionDomains` entries that set `NSExceptionAllowsInsecureHTTPLoads`.
+- A `URLSessionDelegate` that answers `urlSession(_:didReceive:completionHandler:)` with `.useCredential` without evaluating the `SecTrust` object.
+- Custom URL schemes in `CFBundleURLTypes` used for login callbacks or state-changing actions. Another app can claim the same scheme.
+- `WKWebView` that loads remote content while exposing `WKScriptMessageHandler` bridges, and any remaining `UIWebView` use.
+- `get-task-allow` set to true in a distribution build, and sensitive screens with no cover view when the app moves to the background (app switcher snapshot).
 
-## Invariants and trust boundaries
+## Defensive pattern
 
-Access to items needs to respect lock/unlock availability, synchronization and group identity. ATS exceptions need explicit scope.
+Store secrets in the Keychain with the narrowest class that works: `kSecAttrAccessibleWhenUnlockedThisDeviceOnly` for foreground use, `kSecAttrAccessibleAfterFirstUnlockThisDeviceOnly` for background refresh. `ThisDeviceOnly` items are not restored to a different device. For high-value keys, generate them in the Secure Enclave and bind use to `SecAccessControl` with `.biometryCurrentSet` or `.userPresence`. Use `NSFileProtectionComplete` for files and mark caches `isExcludedFromBackup`.
 
-## Failure classes, evidence, and false positives
+Keep ATS defaults and scope any exception to a named domain with a written reason. Use universal links (the `com.apple.developer.associated-domains` entitlement with `applinks:` and an `apple-app-site-association` file) for authentication callbacks, and validate every parameter in the handler. Certificate pinning with `NSPinnedDomains` in `Info.plist` narrows trust to chosen CA or leaf keys, at the cost of an outage if a pinned key rotates without a shipped backup pin, so pin at least two keys. Hide sensitive views in `sceneWillResignActive`.
 
-Distribution Entitlements differ from the project. Migration, iCloud and re-entry may change availability. Absence of TLS error in the simulator has limited scope.
+## Verification
 
-## Authorized assessment and evidence interpretation
-
-Compare signature and entries release with expected ones. Use fictitious items and locked/unlocked access test, restor and extension.
-
-## Mitigation, contextual impact, and retesting
-
-Reduce shared groups, use appropriate classes, restrict ATS exceptions and retest update and identity exchange. Evaluate the impact by the asset, effective authority and observable condition described in the analysis.
-
-## Limitations and open questions
-
-Some behaviors require real hardware. Availability and persistence vary with the selected class.
+On a test device or simulator with a release-configuration build, run `codesign -d --entitlements - <App>.app` and compare with the approved list. Print the ATS and URL scheme keys with `plutil -p <App>.app/Info.plist`. With a fixture account, inspect the app container for tokens in plist and SQLite files. Proxy the app through a CA that is not in the system trust store and expect every connection to fail. Open crafted test links with `xcrun simctl openurl booted "<url>"` and confirm that state-changing actions require an authenticated session. Keychain lock-state behaviour needs a physical device with a passcode.
 
 ## Primary references
 
-- [Primary reference](https://support.apple.com/guide/security/welcome/web)
-
-## Related article
-
-- [Android, IPC, sandbox and storage](android.md)
+- [OWASP MASVS](https://mas.owasp.org/MASVS/)
+- [OWASP Mobile Top 10 2024](https://owasp.org/www-project-mobile-top-10/2023-risks/)
+- [OWASP MASTG](https://mas.owasp.org/MASTG/)
+- [Restricting keychain item accessibility, Apple Developer](https://developer.apple.com/documentation/security/restricting-keychain-item-accessibility)
+- [NSAppTransportSecurity, Apple Developer](https://developer.apple.com/documentation/bundleresources/information-property-list/nsapptransportsecurity)
+- [Identity Pinning: How to configure server certificates for your app, Apple Developer](https://developer.apple.com/news/?id=g9ejcf8y)
+- [Supporting associated domains, Apple Developer](https://developer.apple.com/documentation/xcode/supporting-associated-domains)
+- [Defining a custom URL scheme for your app, Apple Developer](https://developer.apple.com/documentation/xcode/defining-a-custom-url-scheme-for-your-app)
+- [Apple Platform Security](https://support.apple.com/guide/security/welcome/web)

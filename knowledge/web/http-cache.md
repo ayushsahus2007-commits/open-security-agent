@@ -1,58 +1,48 @@
 ---
 id: "web-http-cache"
-title: "HTTP Consistency, parsers and shared cache"
 domain: "web"
-subdomain: "http-cache"
-source_id: "ietf"
+title: "HTTP shared cache: cache poisoning, web cache deception and cache keys"
 source_url: "https://www.rfc-editor.org/rfc/rfc9111.html"
-source_version: null
-published_at: null
-retrieved_at: "2026-11-28T17:11:00.585629+00:00"
-license: "Original project synthesis"
+source_version: "RFC 9111 (HTTP Caching) / RFC 9110 / PortSwigger Research on web cache poisoning and web cache deception / ASVS 5.0 V14"
+retrieved_at: "2026-12-06"
 content_type: "synthesis"
-review_status: "editorial"
-related_ids: ["web-sessions-and-origins"]
-cwe_ids: ["CWE-444", "CWE-525"]
-attack_ids: []
 language: "en"
-sha256: "09922317819506bd77fde3388dd74083c50d07e23c11ffbd04f63e54af6efc53"
+review_status: "editorial"
+cwe_ids: ["CWE-349", "CWE-524", "CWE-436"]
+owasp_ids: ["A02:2025", "A06:2025"]
+asvs_chapters: ["V4", "V13", "V14"]
+attack_ids: []
+related_ids: ["web-request-smuggling", "web-xss", "web-open-redirect-url-parsing", "cloud-iac-serverless-edge"]
 ---
-# HTTP Consistency, parsers and shared cache
+# HTTP shared cache: cache poisoning, web cache deception and cache keys
 
-## Technical overview and architecture
+## Control objective
 
-The chain converts method, URI, authority, headers and frame. The cache has key, variants, storage policy, freshness and revalidation.
+A shared cache (CDN, reverse proxy, API gateway) decides whether two requests are the same by comparing a cache key, usually method, host and path with some or all of the query string. In cache poisoning, an input that is not part of the key (an unkeyed header, cookie or parameter) changes the response, the altered response is stored, and every later visitor receives it. In web cache deception, the cache and the origin disagree about what a URL means, so a private, per-user response is stored under a URL the cache treats as a public static file, and an attacker fetches it. Inventory every caching layer, its key, its cacheability rules, and which origin responses vary by user.
 
-## Prerequisites
+## Architecture and review signals
 
-List CDN, reverse proxies, backgrounds, HTTP versions, redirects and cache key rules. Separate configured, published and observed.
+- Origin code that reflects or acts on headers the cache does not key: `X-Forwarded-Host`, `X-Forwarded-Scheme`, `X-Forwarded-Proto`, `X-Original-URL`, `X-Rewrite-URL`, `X-HTTP-Method-Override`.
+- Query parameters excluded from the key (tracking parameters such as `utm_content`) that the origin still reads.
+- A response that depends on a request header without listing it in `Vary`, or a cache configured to ignore `Vary`.
+- Cache rules based on file extension or path prefix (`*.css`, `*.js`, `/static/*`) applied to URLs that the origin routes to dynamic handlers, for example `/account/profile.css` or `/account;x.js`.
+- Disagreement on delimiters and normalisation between cache and origin: `;`, encoded `%2f`, `%23`, `%3f`, dot segments, trailing slashes, case.
+- Authenticated or personalised responses sent without `Cache-Control: no-store` or `private`, or with `Set-Cookie` and a public cache lifetime.
 
-## Invariants and trust boundaries
+## Defensive pattern
 
-Access decision and routing should use consistent canonical interpretation. A personalized response requires explicit policy on sharing and variation. Identity verified in the edge needs to link to the identity of the origin.
+Make the key cover every input that changes the response, or remove the input. Strip unneeded forwarding and override headers at the edge, and build absolute URLs from configuration, not from request headers. Where a header must vary the response, add it to the key or to `Vary`. For any response that depends on the session, send `Cache-Control: no-store` from the origin, and configure the cache to honour origin directives instead of overriding them by extension. Cache static assets only under a dedicated host or prefix that serves no dynamic content. Make the origin strict: unknown path suffixes return 404 instead of falling back to the parent route.
 
-## Failure classes, evidence, and false positives
+## Verification
 
-Influenced key heads, divergence of normalization and conflicted cache rules may cause exposure or inconsistency. Stale and revalidation explain legitimate divergence.
-
-## Authorized assessment and evidence interpretation
-
-Use local fixtures with two fictional profiles and represent each decision as key, source, version and result. Compare traces of public and private objects without offensive payloads.
-
-## Mitigation, contextual impact, and retesting
-
-Define explicit policy for private responses, align normalization and reject ambiguous entries by default in parser. Retest variants, revalidation, miss cache and session change. Evaluate the impact by the asset, effective authority and the observable condition described in the analysis.
-
-## Limitations and open questions
-
-Heads Age and Vary need joint analysis with the CDN. Exposure proof requires evidence of content and context. See RFC 9110 and 9112.
+On a test deployment, add a unique cache-buster query parameter, send a request with a canary value in each candidate unkeyed header and parameter, then repeat without it. If the canary appears in the second response, the input is unkeyed and reflected. Read `Age`, `X-Cache`, `CF-Cache-Status` or `Cache-Status` to confirm hits and misses. For deception, sign in as a test user, request private pages with static suffixes and delimiters appended (`/account/x.css`, `/account;x.css`), then fetch the same URLs without cookies and expect no user data and no cache hit. Assert in an automated test that every authenticated route returns `Cache-Control: no-store` or `private`.
 
 ## Primary references
 
-- [Primary reference](https://www.rfc-editor.org/rfc/rfc9111.html)
-- [Additional reference](https://www.rfc-editor.org/rfc/rfc9110.html)
-- [Additional reference](https://www.rfc-editor.org/rfc/rfc6265.html)
-
-## Related article
-
-- [Sessions, origin and browser-server trust boundaries](sessions-and-origins.md)
+- [RFC 9111, HTTP Caching](https://www.rfc-editor.org/rfc/rfc9111.html)
+- [RFC 9110, HTTP Semantics](https://www.rfc-editor.org/rfc/rfc9110.html)
+- [PortSwigger Research, Practical Web Cache Poisoning](https://portswigger.net/research/practical-web-cache-poisoning)
+- [PortSwigger Web Security Academy, Web cache deception](https://portswigger.net/web-security/web-cache-deception)
+- [PortSwigger Research, Gotta cache 'em all: bending the rules of web cache exploitation](https://portswigger.net/research/gotta-cache-em-all)
+- [MDN, Cache-Control header](https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/Cache-Control)
+- [MITRE CWE-524](https://cwe.mitre.org/data/definitions/524.html)

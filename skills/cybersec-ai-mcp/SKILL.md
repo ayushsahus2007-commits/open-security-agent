@@ -11,6 +11,11 @@ description: "Review agent authority, prompt provenance and tool isolation."
 
 ## Reference material
 
-- [Agent trust and provenance](references/ai-agent-trust.md)
-- [Retrieval integrity](references/ai-rag-injection.md)
-- [MCP authorization](references/ai-mcp-agents.md)
+- [Authorisation and provenance at the boundary of agents with RAG and MCP](references/ai-agent-trust.md)
+- [RAG, poisoning, data provenance and isolation](references/ai-rag-injection.md)
+- [MCP, tool authorisation and defensive agent](references/ai-mcp-agents.md)
+- [Prompt injection and agent authority](references/ai-prompt-injection.md)
+- [LLM output handling, excessive agency, data leakage and unbounded consumption](references/ai-llm-output-agency-consumption.md)
+- [MCP tool poisoning, server trust and token handling](references/ai-mcp-tool-poisoning-server-trust.md)
+- [Agent memory poisoning and data exfiltration channels](references/ai-agent-memory-poisoning-exfiltration.md)
+- [Model supply chain: provenance, unsafe serialization and poisoned artifacts](references/ai-model-supply-chain.md)

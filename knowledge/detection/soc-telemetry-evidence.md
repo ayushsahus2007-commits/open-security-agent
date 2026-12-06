@@ -5,6 +5,9 @@ title: "Wazuh and Suricata SOC telemetry evidence"
 source_url: "https://documentation.wazuh.com/current/user-manual/manager/alert-management.html"
 language: "en"
 cwe_ids: []
+owasp_ids: ["A09:2025"]
+asvs_chapters: []
+attack_ids: []
 review_status: "editorial"
 sha256: "8ce0aa608b92d4cf677484b6148ccef3297eb8704081dc53ef41f8cbc867db5a"
 ---

@@ -9,6 +9,9 @@ content_type: "synthesis"
 language: "en"
 review_status: "editorial"
 cwe_ids: ["CWE-16", "CWE-732", "CWE-269", "CWE-918"]
+owasp_ids: ["A01:2025", "A02:2025"]
+asvs_chapters: ["V13"]
+attack_ids: ["T1552.005", "T1530"]
 related_ids: ["cloud-iam-multicloud", "cloud-storage-keys-and-data", "web-ssrf"]
 ---
 # IaC drift, cloud metadata, serverless functions and edge runtimes

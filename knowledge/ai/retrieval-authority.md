@@ -6,6 +6,9 @@ source_url: "https://cheatsheetseries.owasp.org/cheatsheets/LLM_Prompt_Injection
 language: "en"
 review_status: "editorial"
 cwe_ids: ["CWE-862", "CWE-1427"]
+owasp_ids: ["A01:2025", "A08:2025"]
+asvs_chapters: ["V8"]
+attack_ids: []
 sha256: "e56a0db22528943cbbb8869a8bce29cf725c7d4bc3158cb1f7e064565e46f7fa"
 ---
 # Retrieval authorization, citation integrity, and context boundaries

@@ -9,6 +9,9 @@ content_type: "synthesis"
 language: "en"
 review_status: "editorial"
 cwe_ids: ["CWE-22", "CWE-73", "CWE-434"]
+owasp_ids: ["A01:2025", "A06:2025"]
+asvs_chapters: ["V5"]
+attack_ids: ["T1190", "T1505.003"]
 related_ids: ["web-xss", "systems-linux-confinement"]
 ---
 # Path traversal, archive extraction and file upload boundaries

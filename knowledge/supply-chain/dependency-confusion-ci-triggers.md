@@ -9,6 +9,9 @@ content_type: "synthesis"
 language: "en"
 review_status: "editorial"
 cwe_ids: ["CWE-427", "CWE-829", "CWE-1357"]
+owasp_ids: ["A03:2025", "A08:2025"]
+asvs_chapters: ["V15"]
+attack_ids: ["T1195.001"]
 related_ids: ["supply-chain-ci-secrets", "supply-chain-provenance-sbom"]
 ---
 # Dependency confusion, lockfile integrity and CI trigger injection

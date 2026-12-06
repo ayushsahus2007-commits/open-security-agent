@@ -176,14 +176,19 @@ def pod_level_checks(rows, resource, security_pointer, pod_security, pod_meta, m
 def audit(raw, profile="legacy"):
     if profile not in PROFILES:
         raise ValueError("Unsupported Kubernetes review profile")
-    obj = mapping(json.loads(raw))
+    try:
+        obj = mapping(json.loads(raw))
+    except json.JSONDecodeError:
+        raise ValueError("Expected one Kubernetes object as JSON. YAML is not read directly: convert it first, "
+                         "for example with `kubectl apply --dry-run=client -o json -f <file>`") from None
     kind = obj.get("kind")
     if not isinstance(kind, str):
         raise ValueError("Expected a Kubernetes kind")
     versions = {"Pod": "v1", "Job": "batch/v1", "CronJob": "batch/v1",
                 **dict.fromkeys(TEMPLATES - {"Job"}, "apps/v1")}
     if kind not in versions or obj.get("apiVersion") != versions[kind]:
-        raise ValueError("Unsupported Kubernetes kind or apiVersion")
+        raise ValueError("Unsupported Kubernetes kind or apiVersion. Supported: Pod, Deployment, StatefulSet, "
+                         "DaemonSet, ReplicaSet, Job and CronJob, one object per file")
     meta = mapping(obj.get("metadata"))
     resource = "/".join([name(meta.get("namespace", "default")), str(kind), name(meta.get("name"))])
     pointer = "/spec"

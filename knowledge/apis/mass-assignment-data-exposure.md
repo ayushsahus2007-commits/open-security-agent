@@ -9,6 +9,9 @@ content_type: "synthesis"
 language: "en"
 review_status: "editorial"
 cwe_ids: ["CWE-915", "CWE-200", "CWE-639", "CWE-862"]
+owasp_ids: ["A01:2025", "A08:2025"]
+asvs_chapters: ["V8", "V15"]
+attack_ids: []
 related_ids: ["apis-object-and-function-authorization", "web-deserialization-prototype-pollution"]
 ---
 # Mass assignment, excessive data exposure and API inventory drift

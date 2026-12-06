@@ -1,37 +1,34 @@
 # Detection contract for portable SIEM rules
 
-## Technical overview and architecture
+## Control objective
 
-Treat a rule as a function of normalized events and time window. To play the result, register field mapping, parser and backend versions, clock and deduplication. SOC needs metrics for acquisition, processing, decision and sorting, because a correct rule does not compensate for loss of events prior to the mechanism.
+A detection rule is portable only when its dependencies are written down: which log source must be collected, which fields must exist with what names and types, how values are normalised, how late events may arrive, and what happens when the source goes silent. When this contract is implicit, a rule converted to another SIEM runs without error and matches nothing, and nobody notices until an incident shows the gap. Inventory every production rule with its log source, required fields, owner and last successful test, and every telemetry source with its health signal.
 
-## Prerequisites
+## Architecture and review signals
 
-Get a synthetic batch with host IDs, boot and event, font, sequence, moment of occurrence and ingestion. Declare time accuracy, timezone, origin of each clock and duration of the UTC window.
+- Sigma rules whose `logsource` (`category`, `product`, `service`) has no mapped index, table or data stream in the target backend, or rules converted without a processing pipeline, so Sigma field names such as `CommandLine` or `Image` never match the stored schema.
+- Rules that depend on fields the collector does not emit: command-line auditing disabled for Security event 4688, no Sysmon configuration for the event ID used, or DNS query logging off.
+- Case, path and encoding assumptions that differ per backend: case sensitivity, backslash escaping, regular expression dialect.
+- No detection for missing telemetry. A stopped agent or a cleared event log (ATT&CK T1685 Disable or Modify Tools, T1685.001, T1685.005) produces silence, which no content rule can match.
+- ATT&CK tags without a version. In ATT&CK v19 the former T1562.001 redirects to T1685, so coverage reports built on old tags undercount.
+- Rules, pipelines and field mappings edited in the SIEM console with no source control or test record, and third-party rules and pipelines imported without review.
 
-## Invariants, boundaries and hypotheses
+## Defensive pattern
 
-- The conversion of Sigma needs to preserve the applicable predicates including absence of field and type of value.
-- Late events enter according to event time policy and watermark. Delay after retention generates partial coverage and precise counting.
-- The backend may have different case sensitivity and scaping semantics. Compare results per event with the reference implementation.
-- A duplicate event can be collected twice or have ID reused by boot. Link dedup to the uniqueness domain.
-- Separate alert delivered, alert screened and cause confirmed.
+Store each detection as code with a contract block beside the logic: the behaviour detected, `logsource`, required fields with example values, the schema mapping (for example ECS or OCSF field names), known false positives, maximum tolerated ingestion delay, `level`, `status`, ATT&CK technique with version, owner and response playbook. Keep conversion reproducible: pin the pySigma backend and pipeline versions and generate backend queries in CI with `sigma convert -t <backend> -p <pipeline>`.
 
-## Authorised evaluation
+Pair every content rule with a health rule for its source: alert when an expected source, host or field has produced no events for longer than its normal interval, and when parse-failure counts rise. Ship positive and negative test events with each rule and replay them through the real ingestion path.
 
-Set up an independent reference with at least five categories: full positive event, negative legitimate activity, missing fields, delayed and duplicated event. Register which would be eligible before sending to the collector. Compare the reference label, offline predicate evaluation, backend result and screening output. If the expected positive label was left unwarned, investigate first loss of input, parser or schema, then window, rule and delivery.
+## Verification
 
-## False positives, impact, mitigation and retest
-
-A true alert according to the rule may be false according to operational use. Set the semantic target before measuring. With rare positive class, the observed false positive rate needs to be dealt with along with the prevalence and the screening load. Keep detection where observability has coverage and explain sensor gaps. Retest with independent corpus and threaten controlled represented by synthetic events. Limit the validity for the period, version and population.
-
-## Limitations
-
-The formula recall = TP / (TP + FN) depends on labels, coverage and eligibility. If there are no positives, enter undefined metric. A small sample does not support inference of production performance.
+In a test tenant, for each rule: run `sigma check` on the rule file and expect no errors; convert it with the pinned pipeline; ingest a synthetic matching event through the production parser and confirm one alert with the expected fields; ingest a near-miss benign event and confirm none. Then stop the test collector and confirm the health rule fires within its threshold. Rename one required field in the fixture and confirm the test fails.
 
 ## Primary references
 
-- [Sigma Specification](https://github.com/SigmaHQ/sigma-specification)
-- [NIST SP 800-61 Rev. 3](https://csrc.nist.gov/pubs/sp/800/61/r3/final)
-- [Telemetry quality](detection-sigma-quality.md)
-
-Origin in CyberSec 2.0.2: `detection-detection-contract`. The primary source and applicable versions are in the text. SHA-256 of the original body: `dc790bde8b4879911705da13ab71db81b0ab3f3a9271df5b7e1bb009fda53900`.
+- [Sigma specification](https://github.com/SigmaHQ/sigma-specification)
+- [Sigma rules specification](https://github.com/SigmaHQ/sigma-specification/blob/main/specification/sigma-rules-specification.md)
+- [Sigma processing pipelines](https://sigmahq.io/docs/digging-deeper/pipelines.html)
+- [sigma-cli](https://github.com/SigmaHQ/sigma-cli)
+- [Open Cybersecurity Schema Framework (OCSF)](https://schema.ocsf.io/)
+- [Elastic Common Schema reference](https://www.elastic.co/docs/reference/ecs)
+- [MITRE ATT&CK T1685 Disable or Modify Tools](https://attack.mitre.org/techniques/T1685/)

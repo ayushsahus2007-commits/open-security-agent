@@ -9,6 +9,9 @@ content_type: "synthesis"
 language: "en"
 review_status: "editorial"
 cwe_ids: ["CWE-943", "CWE-90", "CWE-89"]
+owasp_ids: ["A05:2025"]
+asvs_chapters: ["V1"]
+attack_ids: ["T1190"]
 related_ids: ["web-sql-injection", "apis-tenant-isolation"]
 ---
 # NoSQL, LDAP and ORM query-builder injection

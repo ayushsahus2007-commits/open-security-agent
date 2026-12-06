@@ -44,7 +44,7 @@
     "networking-dns-segmentation"
   ],
   [
-    "sigma",
+    "sigma rule quality",
     "detection-sigma-quality"
   ],
   [
@@ -190,5 +190,61 @@
   [
     "request smuggling",
     "web-request-smuggling"
+  ],
+  [
+    "TLS certificate lifecycle",
+    "cryptography-tls-configuration-certificate-lifecycle"
+  ],
+  [
+    "KMS envelope encryption",
+    "cryptography-key-management-kms-hsm"
+  ],
+  [
+    "secrets management",
+    "data-secrets-management"
+  ],
+  [
+    "passkeys WebAuthn",
+    "identity-passkeys-webauthn-sessions"
+  ],
+  [
+    "PassRole privilege escalation",
+    "cloud-iam-privilege-escalation-paths"
+  ],
+  [
+    "container escape",
+    "containers-container-escape-runtime-hardening"
+  ],
+  [
+    "model supply chain",
+    "ai-model-supply-chain"
+  ],
+  [
+    "ransomware backups",
+    "detection-ransomware-resilience-incident-response"
+  ],
+  [
+    "LGPD",
+    "governance-privacy-lgpd-gdpr"
+  ],
+  [
+    "timing side channel",
+    "foundations-side-channels"
+  ],
+  [
+    "Kerberoasting",
+    "identity-ad-privilege-graph"
+  ],
+  [
+    "seccomp",
+    "systems-linux-confinement"
+  ],
+  [
+    "CVSS EPSS",
+    "governance-cve-prioritization"
+  ],
+  [
+    "ASLR",
+    "binaries-binary-mitigations"
   ]
 ]

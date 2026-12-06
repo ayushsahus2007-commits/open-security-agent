@@ -9,6 +9,9 @@ content_type: "synthesis"
 language: "en"
 review_status: "editorial"
 cwe_ids: ["CWE-601", "CWE-20", "CWE-436"]
+owasp_ids: ["A01:2025"]
+asvs_chapters: ["V3", "V10"]
+attack_ids: ["T1566.002"]
 related_ids: ["apis-oauth-oidc", "web-ssrf"]
 ---
 # Open redirects, URL parser differentials and host header trust

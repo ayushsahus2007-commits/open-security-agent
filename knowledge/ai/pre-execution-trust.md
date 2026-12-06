@@ -5,6 +5,9 @@ title: "Agent pre-execution authorization and plugin trust"
 source_url: "https://cheatsheetseries.owasp.org/cheatsheets/LLM_Prompt_Injection_Prevention_Cheat_Sheet.html"
 language: "en"
 cwe_ids: ["CWE-862", "CWE-494"]
+owasp_ids: ["A01:2025", "A08:2025"]
+asvs_chapters: ["V8", "V15"]
+attack_ids: []
 review_status: "editorial"
 sha256: "452e9821d97eb6167a81430c2fe9ca9339c935979c30aec9786262e0e10e169d"
 ---

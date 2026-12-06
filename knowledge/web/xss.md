@@ -9,6 +9,9 @@ content_type: "synthesis"
 language: "en"
 review_status: "editorial"
 cwe_ids: ["CWE-79"]
+owasp_ids: ["A05:2025"]
+asvs_chapters: ["V1", "V3"]
+attack_ids: ["T1189"]
 related_ids: ["web-sessions-and-origins"]
 sha256: "c74bff35abcf50b5250e9d2d88b79fb121d77a3016c9dadea3a6a740e8151fdc"
 ---

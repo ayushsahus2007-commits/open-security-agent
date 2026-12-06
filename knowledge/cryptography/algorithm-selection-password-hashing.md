@@ -9,6 +9,9 @@ content_type: "synthesis"
 language: "en"
 review_status: "editorial"
 cwe_ids: ["CWE-327", "CWE-328", "CWE-916", "CWE-323", "CWE-338", "CWE-208"]
+owasp_ids: ["A04:2025"]
+asvs_chapters: ["V9", "V11"]
+attack_ids: ["T1110.002"]
 related_ids: ["cryptography-aead-kdf", "cryptography-crypto-state", "cryptography-post-quantum-migration", "identity-authn-mfa-recovery"]
 ---
 # Algorithm selection, nonce limits and password hashing

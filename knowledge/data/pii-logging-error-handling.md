@@ -9,6 +9,9 @@ content_type: "synthesis"
 language: "en"
 review_status: "editorial"
 cwe_ids: ["CWE-532", "CWE-209", "CWE-359", "CWE-200"]
+owasp_ids: ["A02:2025", "A09:2025", "A10:2025"]
+asvs_chapters: ["V13", "V14", "V16"]
+attack_ids: []
 related_ids: ["detection-detection-contract", "supply-chain-ci-secrets"]
 ---
 # PII protection, logging hygiene, error handling and debug exposure

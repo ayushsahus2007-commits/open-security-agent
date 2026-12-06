@@ -9,6 +9,9 @@ content_type: "synthesis"
 language: "en"
 review_status: "editorial"
 cwe_ids: ["CWE-89"]
+owasp_ids: ["A05:2025"]
+asvs_chapters: ["V1"]
+attack_ids: ["T1190"]
 related_ids: ["apis-tenant-isolation"]
 sha256: "9c6f2b423db6f81b2c46eef393e7ff52a63c0d2aacf11d755fcf82575d59f74d"
 ---

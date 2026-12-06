@@ -9,6 +9,9 @@ content_type: "synthesis"
 language: "en"
 review_status: "editorial"
 cwe_ids: ["CWE-327", "CWE-757", "CWE-1240"]
+owasp_ids: ["A04:2025"]
+asvs_chapters: ["V11"]
+attack_ids: []
 related_ids: ["cryptography-post-quantum-migration", "cryptography-algorithm-selection-password-hashing", "cryptography-pki-rotation", "supply-chain-provenance-sbom"]
 ---
 # Cryptographic inventory (CBOM) and crypto-agility

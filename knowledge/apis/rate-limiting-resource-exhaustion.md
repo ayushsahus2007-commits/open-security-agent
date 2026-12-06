@@ -9,6 +9,9 @@ content_type: "synthesis"
 language: "en"
 review_status: "editorial"
 cwe_ids: ["CWE-770", "CWE-400", "CWE-1333", "CWE-799"]
+owasp_ids: ["A06:2025"]
+asvs_chapters: ["V1", "V2", "V6"]
+attack_ids: ["T1499.003", "T1110", "T1496.003"]
 related_ids: ["apis-graphql-grpc-websockets", "ai-llm-output-agency-consumption"]
 ---
 # Rate limiting, pagination bounds, ReDoS and resource exhaustion

@@ -9,6 +9,9 @@ content_type: "synthesis"
 language: "en"
 review_status: "editorial"
 cwe_ids: ["CWE-1008", "CWE-657"]
+owasp_ids: ["A06:2025"]
+asvs_chapters: ["V15"]
+attack_ids: []
 related_ids: ["architecture-policy-adapters", "architecture-tenant-jobs", "architecture-adaptive-assessment-workflow"]
 ---
 # Threat modeling (STRIDE), trust boundaries and architectural anti-patterns

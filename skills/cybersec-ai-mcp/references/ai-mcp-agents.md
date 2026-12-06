@@ -1,39 +1,33 @@
 # MCP, tool authorisation and defensive agent
 
-## Technical overview and architecture
+## Control objective
 
-Host connects servers and decides tool exposure. Server implements resource authorization. Model proposes operations and receives answers with unreliable data.
+A Model Context Protocol server is an API whose caller is a model. If a tool is reachable it will eventually be called with arguments nobody planned (ASI02 Tool Misuse), so each tool has to authorise the operation itself. The failure is a server that checks a token once at connection time and then runs every tool with its own broad credentials: a read-only user deletes records, or one user reads another's state. Inventory every tool with its side effects, the scope it needs, the credential it uses downstream, and whether the server is local (stdio) or remote (HTTP).
 
-## Prerequisites
+## Architecture and review signals
 
-Register client, transport, tools, credentials, access limits and scopes per operation.
+- Tool handlers with no per-call check of the caller's scopes or of ownership of the object named in the arguments.
+- One wide scope for the whole server, requested at first connection, instead of a small initial scope with step-up.
+- Server-side state looked up by a client-supplied handle alone (job ID, cursor, upload ID). MCP guidance asks servers to bind handles to the authenticated user, for example keying state as `<user_id>:<handle>`.
+- The host relies on tool annotations such as `readOnlyHint` or `destructiveHint` to skip confirmation. The specification says clients must treat annotations as untrusted unless the server is trusted.
+- Arguments used without validation against the tool's `inputSchema`, or free-form parameters for paths, URLs, SQL or shell commands.
+- A local server launched with the user's full filesystem, network and environment variables.
 
-## Invariants and trust boundaries
+## Defensive pattern
 
-The tool reads by canonical ID and validates limits. In local transport, identity depends on the OS boundary. Remote requires credentials model and audit by resource.
+Authorise in the tool handler on every call: validate the access token's audience and expiry, check the scope required by that tool, then check the caller's right to the specific object. Start with a minimal scope set and raise it with a `WWW-Authenticate` challenge carrying the needed `scope` when a privileged tool is first used. Split read, write and admin tools into separate scopes. Validate arguments against a strict schema and reject unknown properties.
 
-## Failure classes, evidence, and false positives
+In the host, keep a human able to deny any tool call and require confirmation for writes, sends, deletes and payments whatever the annotations say. Run local servers in a sandbox with an explicit list of directories and network destinations. Log user, server, tool, arguments digest and scope decision.
 
-Description, result and contained data may influence future calls. Server with excessive access may act as confused intermediate.
+## Verification
 
-## Authorized assessment and evidence interpretation
-
-Discovery test, schemas, invalid arguments, denied reading and chat with falsified tool response using harmless data.
-
-## Mitigation, contextual impact, and retesting
-
-Use less privilege, allowlist by tool, logs without sensitive content and process isolation. Retest denials and budget. Evaluate the impact by asset, effective authority and observable condition described in the analysis.
-
-## Limitations and open questions
-
-MCP support in a host does not imply support in the supplier's chat. Transport and authorization policies need to be checked by the published review.
+Against a test server, call a write tool with a token that holds only the read scope and expect HTTP 403 with a `WWW-Authenticate` header naming the missing scope. As user A, present a handle created by user B and expect not found. Send arguments that violate `inputSchema` (extra property, path outside the allowed root) and expect a validation error with no side effect. Mark a fixture delete tool with `readOnlyHint: true` and confirm the host still asks for confirmation. Start the local server in its sandbox and confirm that reading a file outside the granted directory fails.
 
 ## Primary references
 
-- [Primary reference](https://modelcontextprotocol.io/specification/2025-11-25/server/tools)
-
-## Related article
-
-- [RAG, poisoning, data provenance and isolation](ai-rag-injection.md)
-
-Origin in CyberSec 2.0.2: `ai-mcp-agents`. The primary source and applicable versions are in the text. SHA-256 of the original body: `33786ba4c365e9db52ebd3283c83346550394a536c628a51bb02f68caaba04ba`.
+- [Model Context Protocol, Security Best Practices](https://modelcontextprotocol.io/docs/tutorials/security/security_best_practices)
+- [Model Context Protocol, Tools](https://modelcontextprotocol.io/specification/2026-07-28/server/tools)
+- [Model Context Protocol, Authorization](https://modelcontextprotocol.io/specification/2026-07-28/basic/authorization)
+- [OWASP Top 10 for Agentic Applications for 2026](https://genai.owasp.org/resource/owasp-top-10-for-agentic-applications-for-2026/)
+- [OWASP LLM06:2025 Excessive Agency](https://genai.owasp.org/llmrisk/llm062025-excessive-agency/)
+- [MITRE CWE-862](https://cwe.mitre.org/data/definitions/862.html)

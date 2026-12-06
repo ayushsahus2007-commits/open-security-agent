@@ -113,6 +113,8 @@ def main():
     crypto.add_argument("source", nargs="?", help="relative file path inside --scope; omit to scan the whole scoped directory")
     crypto.add_argument("--scope", type=Path, required=True)
     crypto.add_argument("--format", choices=("json", "cbom"), default="json")
+    crypto.add_argument("--max-files", type=int, default=crypto_inventory.MAX_SCAN_FILES,
+                        help="stop a directory scan after this many text files")
     crypto_diff = commands.add_parser("compare-crypto-inventory", help="compare two crypto-inventory reports for PQC progress or regressions")
     crypto_diff.add_argument("before")
     crypto_diff.add_argument("after")
@@ -183,7 +185,11 @@ def main():
         data = telemetry.summarize(args.source, read_scoped(args.scope, args.report, limit=telemetry.MAX_BYTES))
     elif args.command == "crypto-inventory":
         if args.source is None:
-            data = crypto_inventory.inventory_directory(args.scope)
+            data = crypto_inventory.inventory_directory(args.scope, max_files=args.max_files)
+            if not data["complete"]:
+                print(f"Incomplete inventory: stopped after {data['files_scanned']} files, "
+                      f"{data['files_skipped']['limit-reached']} not read. Narrow --scope or raise --max-files.",
+                      file=sys.stderr)
         else:
             data = crypto_inventory.inventory(
                 read_scoped(args.scope, args.source, limit=crypto_inventory.MAX_BYTES), args.source)

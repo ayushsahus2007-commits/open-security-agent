@@ -5,6 +5,9 @@ title: "OWASP WSTG control coverage and evidence"
 source_url: "https://wstg.owasp.org/v4.2/"
 language: "en"
 cwe_ids: []
+owasp_ids: []
+asvs_chapters: []
+attack_ids: []
 review_status: "editorial"
 sha256: "9ede5540a85d031c7d71b54376790f47f45d94a34de14afb5558a2d198a714aa"
 ---

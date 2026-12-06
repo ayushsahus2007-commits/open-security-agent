@@ -46,7 +46,7 @@ class CryptoInventoryTest(unittest.TestCase):
     def test_limits_and_paths(self):
         with self.assertRaisesRegex(ValueError, "512 KiB"):
             inventory(b"a" * (MAX_BYTES + 1))
-        with self.assertRaisesRegex(ValueError, "512 KiB"):
+        with self.assertRaisesRegex(ValueError, "binary"):
             inventory(b"rsa\x00")
         with self.assertRaisesRegex(ValueError, "relative source path"):
             inventory(b"rsa", "../outside.py")

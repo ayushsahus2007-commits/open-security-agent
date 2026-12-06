@@ -9,6 +9,9 @@ content_type: "synthesis"
 language: "en"
 review_status: "editorial"
 cwe_ids: ["CWE-1427", "CWE-200", "CWE-918", "CWE-345"]
+owasp_ids: ["A01:2025", "A08:2025"]
+asvs_chapters: ["V14", "V15"]
+attack_ids: ["T1567"]
 related_ids: ["ai-prompt-injection", "ai-mcp-tool-poisoning-server-trust", "ai-rag-injection", "ai-agent-trust", "ai-retrieval-authority"]
 ---
 # Agent memory poisoning and data exfiltration channels

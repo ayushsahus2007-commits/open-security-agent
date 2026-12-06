@@ -1,42 +1,31 @@
-# Authorization by object, function and tenant in APIs
+# Authorization by object, function and tenant in APIs: BOLA, IDOR and BFLA
 
-## Technical overview and architecture
+## Control objective
 
-The gateway authenticates, the application decides by action and object, and the storage needs to maintain the scope in joins, caches, connections, and jobs. Subscriptions keep session beyond a request.
+Two failures account for most API data breaches found in review. Broken Object Level Authorization (BOLA, API1:2023, also called Insecure Direct Object Reference or IDOR) is an endpoint that takes an object identifier from the request and returns or changes the object without checking that the caller may access that specific object. Broken Function Level Authorization (BFLA, API5:2023) is an endpoint or method meant for one role that any authenticated caller can invoke. Inventory every route and method, every parameter that names an object (path, query, body, header, nested JSON), the owner of each object type, and the role required for each function.
 
-## Prerequisites
+## Architecture and review signals
 
-Collect the REST, GraphQL, gRPC or WebSocket scheme, roles, resolvers, queues and isolation rules. Identify synchronous and asynchronous paths.
+- Handlers that load by primary key alone, such as `Order.findById(req.params.id)`, with no owner or tenant predicate in the query and no policy call after loading.
+- The acting user or tenant taken from the request (`userId` in the body, an `X-Tenant-Id` header, a query parameter) instead of from the verified session or token.
+- Checks present on `GET` but missing on `PUT`, `PATCH`, `DELETE` or bulk and export variants of the same resource.
+- Child resources checked only at the parent: `/accounts/{a}/invoices/{i}` verifies access to `a` and never verifies that invoice `i` belongs to `a`.
+- Admin routes protected by the user interface hiding them, by an unguessable path, or by a gateway rule that the internal service does not repeat.
+- Role checks added per handler by hand, so new routes ship with none: look for routes missing the authorization decorator or middleware.
+- Reliance on UUIDs as the control. Identifiers leak through logs, referrers, other endpoints and shared links.
 
-## Invariants and trust boundaries
+## Defensive pattern
 
-The effective key is main × tenant × action × object. The tenant derives from verified context. Idempotence needs to be linked to actor, operation and scope. Sensitive fields have specific authorization.
+Deny by default: a route with no declared policy fails closed at startup or in CI. Put the object check in one place, either a policy function called with (subject, action, resource) after the resource is loaded, or a data access layer that always scopes queries by tenant and owner taken from the session. Return 404 for objects outside the caller's scope where disclosing existence matters, otherwise 403. Declare the required permission next to each route. Apply the same policy to every method, to batch and export endpoints, and to background jobs.
 
-## Failure classes, evidence, and false positives
+## Verification
 
-Solving, loaders, alternative methods, batch and connection reuse can ignore scope. IP-only quota distorts abuse behind NAT. A 404 can mask desired policy.
-
-## Authorized assessment and evidence interpretation
-
-Mount offline matrix of two tenants and papers with fixtures. Compare non-existence, lack of permission, partial update and export. Correlate query, policy decision and result without real data.
-
-## Mitigation, contextual impact, and retesting
-
-Use central authorization with per-object policies, scope cache key, storage restrictions and quota for appropriate dimensions. Invalide subscriptions after change of authorization. Evaluate the impact by the asset, effective authority, and observable condition described in the analysis.
-
-## Limitations and open questions
-
-The isolated HTTP response little informs about asynchronous effects. Deduplication depends on the storage and semantics of the contract.
+Create two tenants with two users each and a fixture object per user in a test environment. For every route that takes an identifier, replay user A's request with user B's identifier, across tenants and within a tenant, for every HTTP method, and expect 403 or 404 with no data and no state change. Replay each admin request with a normal user's token, then with no token. Substitute the tenant identifier in headers and body while keeping A's token. Add a test that enumerates registered routes and fails when one has no policy.
 
 ## Primary references
 
-- [Primary reference](https://owasp.org/API-Security/)
-- [Additional reference](https://www.rfc-editor.org/rfc/rfc8725.html)
-- [Additional reference](https://www.rfc-editor.org/rfc/rfc8705.html)
-- [Additional reference](https://openid.net/specs/openid-connect-core-1_0.html)
-
-## Related article
-
-- [OAuth 2.0, OIDC, JWT and token link](apis-oauth-oidc.md)
-
-Origin in CyberSec 2.0.2: `apis-object-and-function-authorization`. The primary source and applicable versions are in the text. SHA-256 of the original body: `04dc5d015ec247042be73a2262dc41ced7992eb85c651e488514c6a5fe4c457e`.
+- [OWASP API1:2023 Broken Object Level Authorization](https://owasp.org/API-Security/editions/2023/en/0xa1-broken-object-level-authorization/)
+- [OWASP API5:2023 Broken Function Level Authorization](https://owasp.org/API-Security/editions/2023/en/0xa5-broken-function-level-authorization/)
+- [OWASP Authorization Cheat Sheet](https://cheatsheetseries.owasp.org/cheatsheets/Authorization_Cheat_Sheet.html)
+- [OWASP Insecure Direct Object Reference Prevention Cheat Sheet](https://cheatsheetseries.owasp.org/cheatsheets/Insecure_Direct_Object_Reference_Prevention_Cheat_Sheet.html)
+- [MITRE CWE-639](https://cwe.mitre.org/data/definitions/639.html)

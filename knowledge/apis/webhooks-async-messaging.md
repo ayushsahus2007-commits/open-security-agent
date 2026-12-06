@@ -9,6 +9,9 @@ content_type: "synthesis"
 language: "en"
 review_status: "editorial"
 cwe_ids: ["CWE-345", "CWE-294", "CWE-347", "CWE-918"]
+owasp_ids: ["A01:2025", "A08:2025"]
+asvs_chapters: ["V1", "V11"]
+attack_ids: []
 related_ids: ["web-ssrf", "architecture-tenant-jobs"]
 ---
 # Inbound and outbound webhooks, event authenticity and replay windows

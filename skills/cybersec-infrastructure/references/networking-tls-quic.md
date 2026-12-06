@@ -1,43 +1,35 @@
-# TLS 1.3, QUIC and confidence in proxies
+# TLS 1.3, QUIC and trust in proxies
 
-## Technical overview and architecture
+## Control objective
 
-TLS authenticates endpoints and derives keys per session. QUIC integrates the TLS handshake and protects transport over UDP. The edge certificate identifies a distinct boundary from the edge→origin stretch.
+A padlock at the edge says nothing about the hops behind it. Traffic is decrypted at a CDN or load balancer and may continue to the origin in clear text or over TLS that validates nothing; the origin then trusts headers any client can set. TLS 1.3 early data and QUIC also change replay and filtering assumptions. Inventory every TCP 443 and UDP 443 listener, each hop that terminates TLS, its protocol versions and certificate checks, and the headers the application uses for client identity.
 
-## Prerequisites
+## Architecture and review signals
 
-Inventory listers TCP/UDP, versions, TLS tickets, certificates and hops ending TLS. Separate passive capture, edge metrics and service events.
+- Edge-to-origin connections over plain HTTP, or over TLS with verification disabled (`proxy_ssl_verify off`, `InsecureSkipVerify: true`, `verify=False`).
+- An origin reachable directly from the internet, so the edge controls (WAF, authentication, rate limits) can be bypassed.
+- Application logic that reads `X-Forwarded-For`, `Forwarded` or `X-Forwarded-Proto` from any peer instead of only from a configured list of trusted proxy addresses.
+- TLS 1.3 0-RTT enabled for requests that change state. RFC 8446 gives early data no built-in replay protection.
+- TLS 1.0 or 1.1 still offered, or mutual TLS that validates the chain but never checks the client certificate name.
+- HTTP/3 advertised by `Alt-Svc` while firewall, logging and inspection rules cover only TCP. QUIC runs over UDP and carries its own TLS 1.3 handshake (RFC 9001).
+- Inspection that relies on reading QUIC Initial packets. Their keys derive from public values, and the rest of the connection is opaque.
 
-## Invariants and trust boundaries
+## Defensive pattern
 
-ALPN must be compatible in each hop. 0-RTT depends on anti-replay policy and secure semantics. mTLS needs to validate chain, name and key purpose at the point it authorizes.
+Use TLS 1.3 on every hop including edge to origin, with 1.2 only for documented clients. The edge must validate the origin certificate chain and name; the origin should accept connections only from the edge, by network allow list and by mutual TLS with a pinned client identity. Rebuild forwarding headers at the first trusted proxy, strip client-supplied copies, and configure the framework's trusted proxy list.
 
-## Failure classes, evidence, and false positives
+Disable 0-RTT by default; if it is needed, accept early data only for idempotent requests, forward the `Early-Data: 1` header from the edge, and let the origin answer `425 Too Early` (RFC 8470). For QUIC, keep address validation and Retry enabled; RFC 9000 limits a server to three times the bytes received before the client address is validated. Apply the same logging and rate limits to UDP 443 as to TCP 443. Against later decryption of recorded traffic, plan hybrid key exchange (the `X25519MLKEM768` group); see the cryptography note on quantum-resistant migration.
 
-Resumption session, fallback to TCP, corporate interception and packet loss can produce different traits. Lack of complete handshake in capture can be resumption. NAT can change the tuple without changing the QUIC connection.
+## Verification
 
-## Authorized assessment and evidence interpretation
-
-Correlate negotiation, ALPN, session resumption and request ID in both hops. In your own environment, use an idempotent read transaction and check the chosen path without modifying the service.
-
-## Mitigation, contextual impact, and retesting
-
-Disable early data for operations in effect, protect the channel to the origin and monitor certificate age. Retest new and resumed connections and confirm the observed configuration on each side. Evaluate the impact by the asset, effective authority and observable condition described in the analysis.
-
-## Limitations and open questions
-
-Filtered UDP/443 may look like TLS regression. Transport encryption limits what a capture reveals. See also RFC 9000 and RFC 9001.
+In a test environment, run `openssl s_client -connect host:443 -tls1_1` and expect failure, then `-tls1_3` and expect success. Give the origin a self-signed certificate and confirm the edge returns a gateway error. Connect to the origin address directly and expect refusal. Send a forged `X-Forwarded-For` through the edge and check that the application logs the real peer. Replay a captured 0-RTT POST in the lab and confirm it is rejected or answered with 425. Run `curl --http3 -v https://host/` and verify the request appears in the same logs.
 
 ## Primary references
 
-- [Primary reference](https://www.rfc-editor.org/rfc/rfc8446.html)
-- [Additional reference](https://www.rfc-editor.org/rfc/rfc9000.html)
-- [Additional reference](https://www.rfc-editor.org/rfc/rfc8200.html)
-- [Additional reference](https://www.rfc-editor.org/rfc/rfc4271.html)
-- [Additional reference](https://www.rfc-editor.org/rfc/rfc8415.html)
-
-## Related article
-
-- [DNSSEC, IPv6 and segmentation on routing networks](networking-dns-segmentation.md)
-
-Origin in CyberSec 2.0.2: `networking-tls-quic`. The primary source and applicable versions are in the text. SHA-256 of the original body: `2c41288062e91de69089f1e1537063580ace25925afae284769993b8db724244`.
+- [RFC 8446, The Transport Layer Security (TLS) Protocol Version 1.3](https://www.rfc-editor.org/rfc/rfc8446.html)
+- [RFC 9000, QUIC: A UDP-Based Multiplexed and Secure Transport](https://www.rfc-editor.org/rfc/rfc9000.html)
+- [RFC 9001, Using TLS to Secure QUIC](https://www.rfc-editor.org/rfc/rfc9001.html)
+- [RFC 8470, Using Early Data in HTTP](https://www.rfc-editor.org/rfc/rfc8470.html)
+- [RFC 7239, Forwarded HTTP Extension](https://www.rfc-editor.org/rfc/rfc7239.html)
+- [RFC 9114, HTTP/3](https://www.rfc-editor.org/rfc/rfc9114.html)
+- [IETF draft, Post-quantum hybrid ECDHE-MLKEM key agreement for TLS 1.3](https://datatracker.ietf.org/doc/draft-ietf-tls-ecdhe-mlkem/)

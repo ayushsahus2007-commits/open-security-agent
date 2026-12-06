@@ -9,6 +9,9 @@ content_type: "synthesis"
 language: "en"
 review_status: "editorial"
 cwe_ids: ["CWE-444", "CWE-436"]
+owasp_ids: ["A06:2025"]
+asvs_chapters: ["V4"]
+attack_ids: ["T1190"]
 related_ids: ["web-http-cache", "web-sessions-and-origins", "networking-tls-quic"]
 ---
 # HTTP request smuggling and parser disagreement

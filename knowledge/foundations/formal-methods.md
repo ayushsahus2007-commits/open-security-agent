@@ -1,37 +1,49 @@
 ---
 id: "foundations-formal-methods"
-title: "Formal methods, safety, and liveness"
 domain: "foundations"
-subdomain: "formal-methods"
-source_id: "tla"
-source_url: "https://lamport.azurewebsites.net/tla/tla.html"
-source_version: null
-published_at: null
-retrieved_at: "2026-11-28T17:38:21.663360+00:00"
-license: "Original project synthesis"
+title: "Formal methods, safety, and liveness"
+source_url: "https://github.com/tlaplus/tlaplus"
+source_version: "TLA+ tools / Hypothesis / Kani / CBMC / Tamarin documentation"
+retrieved_at: "2026-12-06"
 content_type: "synthesis"
-review_status: "editorial"
-related_ids: ["apis-tenant-isolation"]
-cwe_ids: []
-attack_ids: []
 language: "en"
-sha256: "13cb8358eb2e0c4b7f0529126e336a3bd4a16c01056e7e6dd8add9deee3c723e"
+review_status: "editorial"
+cwe_ids: ["CWE-362", "CWE-841"]
+owasp_ids: ["A06:2025"]
+asvs_chapters: ["V15"]
+attack_ids: []
+related_ids: ["foundations-concurrency", "foundations-distributed-systems", "foundations-discrete-mathematics", "research-threat-modeling-architecture-review"]
 ---
 # Formal methods, safety, and liveness
 
-## Model and invariant
+## Control objective
 
-Safety prohibits undue states. Liveness requires progress under stated hypotheses, such as eventual delivery or fair scheduling. A model checker lists states of finite model and displays counterexample to property.
+Formal tools answer a narrow question exactly: does this model satisfy this property within these bounds and assumptions. Reviews go wrong in both directions. A design with a rare interleaving or protocol flaw ships because tests sampled only common paths. Or a "verified" label is read as proof about code, configuration and properties that were never modelled. Inventory the components where one broken invariant is catastrophic (authorization logic, state machines, consensus, handshakes, parsers, money movement) and, for each verification claim, the tool, the property, the model scope and the assumptions.
 
-## Border of trust and interpretation
+## Architecture and review signals
 
-Use small actors, finite objects and explicit failures. Formal validation covers the model and its relationship with implementation must be demonstrated. Status limits can suppress the relevant situation.
+- "Formally verified" with no property statement, no bound (search depth, number of nodes or messages) and no list of trusted assumptions such as the compiler, the hardware and ideal cryptography.
+- A TLA+, Alloy or P model that has drifted from the implementation: not updated with the last protocol change, and no conformance or trace tests tying the two together.
+- Safety checked ("nothing bad happens", an invariant) but not liveness ("something good eventually happens": the lock is released, the revocation is applied), or liveness claimed without stated fairness assumptions.
+- Symbolic protocol proofs (Tamarin, ProVerif) cited as covering implementation bugs, timing leaks or weak randomness. The symbolic model treats cryptography as perfect.
+- Property tests that assert only "does not crash", with generators that never produce boundary values, duplicates, Unicode or adversarial orderings.
+- Bounded model checking of C or Rust (CBMC, Kani) with loop bounds too small and unwinding assertions switched off, so paths beyond the bound are silently ignored.
 
-## Validation with synthetic evidence
+## Defensive pattern
 
-Model obtaining permission, queue, revocation and consumption. Check that a delegate job without permission does not deliver artifact and that a valid task may progress. Register entries, environment version, expected results, observed results and sample limitations.
+Write each invariant as an executable property before arguing about it. Use property-based testing (Hypothesis, QuickCheck, proptest) for code: round trips such as `decode(encode(x)) == x`, agreement between two parsers, idempotence, and stateful tests (Hypothesis `RuleBasedStateMachine`) for workflows. Use a model checker (TLC for TLA+) for designs with concurrency and failures, with the safety property as an invariant and the liveness property as a temporal formula. Use Kani or CBMC to show absence of panics and memory errors in small parsing or `unsafe` cores, and a protocol prover for any new handshake.
 
-## References
+Report every result in the same form: property, tool, bound, assumptions and what is not covered. Keep the model in the repository and run it in CI so it changes with the code.
 
-- [Primary source](https://lamport.azurewebsites.net/tla/tla.html)
-- [Application to safety](../apis/tenant-isolation.md)
+## Verification
+
+Seed a violation and confirm the method finds it: remove a lock, drop a tenant filter or accept a replayed message, then expect a counterexample trace or a failing shrunk example. Store failing Hypothesis examples as explicit `@example` cases. Run CBMC with `--unwinding-assertions` so an insufficient bound fails instead of passing. Keep the TLC output showing distinct states and depth reached, and reject a run that explored only a handful of states.
+
+## Primary references
+
+- [TLA+ tools (TLC model checker)](https://github.com/tlaplus/tlaplus)
+- [Hypothesis documentation](https://hypothesis.readthedocs.io/en/latest/)
+- [Hypothesis: stateful testing](https://hypothesis.readthedocs.io/en/latest/stateful.html)
+- [Kani Rust Verifier](https://model-checking.github.io/kani/)
+- [CBMC: Bounded Model Checker for C and C++](https://www.cprover.org/cbmc/)
+- [Tamarin Prover](https://tamarin-prover.com/)

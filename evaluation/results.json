@@ -2,15 +2,15 @@
   "profile": "warm FTS only, one process, top 3, 20 repetitions",
   "python": "3.13.15",
   "sqlite": "3.50.4",
-  "index_bytes": 643072,
-  "queries_timed": 960,
-  "positive": 45,
-  "top1": 45,
-  "top3": 45,
+  "index_bytes": 1138688,
+  "queries_timed": 1240,
+  "positive": 59,
+  "top1": 59,
+  "top3": 59,
   "negative": 3,
   "empty_as_expected": 3,
-  "median_ms": 0.065,
-  "p95_ms": 0.11,
+  "median_ms": 0.06,
+  "p95_ms": 0.088,
   "results": {
     "TNS listener": [
       "networking-oracle-listener"
@@ -18,20 +18,21 @@
     "OIDC": [
       "apis-oauth-oidc",
       "architecture-adaptive-assessment-workflow",
-      "supply-chain-release-integrity-dependency-cooldowns"
+      "data-secrets-management"
     ],
     "cache HTTP": [
       "web-http-cache",
+      "foundations-side-channels",
       "architecture-adaptive-assessment-workflow"
     ],
     "Kubernetes RBAC": [
       "containers-network-rbac",
-      "architecture-adaptive-assessment-workflow"
+      "containers-oci-k8s",
+      "data-secrets-management"
     ],
     "nonce AEAD": [
       "cryptography-aead-kdf",
-      "cryptography-crypto-state",
-      "foundations-applied-cryptography"
+      "cryptography-crypto-state"
     ],
     "evidence custody": [
       "forensics-chain-of-custody"
@@ -54,10 +55,8 @@
     "DNSSEC": [
       "networking-dns-segmentation"
     ],
-    "sigma": [
-      "detection-sigma-quality",
-      "detection-sigma-logsource-validation",
-      "detection-detection-contract"
+    "sigma rule quality": [
+      "detection-sigma-quality"
     ],
     "astral dessert": [],
     "qzvxlmnop": [],
@@ -103,7 +102,6 @@
     ],
     "GraphQL WebSocket": [
       "apis-graphql-grpc-websockets",
-      "apis-object-and-function-authorization",
       "architecture-adaptive-assessment-workflow"
     ],
     "mass assignment": [
@@ -115,8 +113,7 @@
       "architecture-adaptive-assessment-workflow"
     ],
     "row level security": [
-      "data-database-rls-least-privilege",
-      "apis-tenant-isolation"
+      "data-database-rls-least-privilege"
     ],
     "STRIDE threat modeling": [
       "research-threat-modeling-architecture-review",
@@ -156,7 +153,8 @@
       "identity-effective-privilege-evidence"
     ],
     "post-quantum ML-KEM": [
-      "cryptography-post-quantum-migration"
+      "cryptography-post-quantum-migration",
+      "cryptography-key-management-kms-hsm"
     ],
     "harvest now decrypt later": [
       "cryptography-post-quantum-migration"
@@ -180,6 +178,54 @@
     ],
     "request smuggling": [
       "web-request-smuggling"
+    ],
+    "TLS certificate lifecycle": [
+      "cryptography-tls-configuration-certificate-lifecycle"
+    ],
+    "KMS envelope encryption": [
+      "cryptography-key-management-kms-hsm",
+      "cryptography-crypto-state"
+    ],
+    "secrets management": [
+      "data-secrets-management"
+    ],
+    "passkeys WebAuthn": [
+      "identity-passkeys-webauthn-sessions",
+      "identity-authn-mfa-recovery"
+    ],
+    "PassRole privilege escalation": [
+      "cloud-iam-privilege-escalation-paths"
+    ],
+    "container escape": [
+      "containers-container-escape-runtime-hardening"
+    ],
+    "model supply chain": [
+      "ai-model-supply-chain"
+    ],
+    "ransomware backups": [
+      "detection-ransomware-resilience-incident-response"
+    ],
+    "LGPD": [
+      "governance-privacy-lgpd-gdpr"
+    ],
+    "timing side channel": [
+      "foundations-side-channels"
+    ],
+    "Kerberoasting": [
+      "identity-ad-privilege-graph"
+    ],
+    "seccomp": [
+      "systems-linux-confinement",
+      "foundations-operating-systems",
+      "containers-container-escape-runtime-hardening"
+    ],
+    "CVSS EPSS": [
+      "governance-cve-prioritization",
+      "governance-vulnerability-triage"
+    ],
+    "ASLR": [
+      "binaries-binary-mitigations",
+      "foundations-memory"
     ]
   },
   "cited_retrieval": {

@@ -89,6 +89,12 @@ python3 -m open_security_agent retrieve "How do we plan a post-quantum migration
 
 Use `compare-crypto-inventory <before.json> <after.json> --scope <dir>` in CI to catch newly introduced quantum-vulnerable, classically weak, or pre-standard algorithms, `cbom-triage <cbom.json> --scope <dir>` for external CycloneDX CBOMs, and `x509-evidence <cert.pem> --scope <dir>` to check certificate chains. Post-quantum readiness is a baseline area in every coverage ledger and assessment plan, and the role briefs treat classical-only key exchange for long-lived data as a finding. Confirm each candidate at its call site, then follow the [post-quantum migration](knowledge/cryptography/post-quantum-migration.md) and [cryptographic inventory](knowledge/cryptography/crypto-agility-inventory.md) notes.
 
+## Standards coverage and real-use studies
+
+Every note declares the OWASP Top 10:2025 categories, OWASP ASVS 5.0 chapters and MITRE ATT&CK techniques it helps review. The generated [standards coverage](docs/standards-coverage.md) page lists the notes per category and shows the categories with no note yet.
+
+The [case studies](docs/case-studies/README.md) record the toolkit run against three public projects that are deliberately vulnerable or official demos: Kubernetes Goat, OWASP Juice Shop and the Google microservices demo. They give the exact commands, the pinned commits, the counts, the confirmed and false-positive tallies, and what the tool missed.
+
 ## Scanner evidence and incident replay
 
 Summarize existing Wazuh and Suricata alerts without exposing private event fields. [Local telemetry guide](docs/telemetry-evidence.md)
@@ -174,7 +180,7 @@ uvx --from git+https://github.com/iannini25/open-security-agent@main open-securi
 
 | Layer | What ships | What you get |
 | --- | --- | --- |
-| [Knowledge](knowledge/) | 105 technical notes in English across web, APIs, identity, data, cloud, containers, cryptography, AI/LLM, supply chain, detection and other domains | A searchable section, file hash, CWE mappings and primary sources |
+| [Knowledge](knowledge/) | 115 technical notes in English across web, APIs, identity, data, cloud, containers, cryptography, AI/LLM, supply chain, detection and other domains | A searchable section, file hash, CWE mappings and primary sources |
 | [Architecture](architecture/) | Seven original guides and decisions, including the adaptive end-to-end assessment workflow | Worked cases for discovery-to-retest workflow, tenant jobs, policy adapters, approval independence, tool permissions and monitoring |
 | [Skills](skills/) | Eight portable specialties (starting with Phase 0 discovery) plus a project entry point | Fingerprint any software stack and load the review methods relevant to the change |
 | [Agents](agents/) | Red, Blue, Yellow, Purple, Orange, Green, Security Review and Security Builder | Scoped handoffs from evidence to change ownership |
@@ -206,6 +212,6 @@ flowchart LR
 
 ## What was measured
 
-The included retrieval benchmark places the expected document first on 45 of 45 positive keyword queries across web, APIs, identity, data, cloud, cryptography, AI/LLM, supply chain, and architecture domains. All three deliberately unrelated queries returned empty. Run `python3 evaluation/benchmark.py` to measure the same workload on your machine. [Cases and timings](evaluation/results.json)
+The included retrieval benchmark places the expected document first on 59 of 59 positive keyword queries across web, APIs, identity, data, cloud, cryptography, AI/LLM, supply chain, and architecture domains. All three deliberately unrelated queries returned empty. Run `python3 evaluation/benchmark.py` to measure the same workload on your machine. [Cases and timings](evaluation/results.json)
 
 For contributions, start with one control, one example with evidence and one example where the control should stay quiet. [Contributing](CONTRIBUTING.md) · [Security reports](SECURITY.md) · [Apache 2.0](LICENSE) · [Attribution](NOTICE)

@@ -1,65 +1,50 @@
 ---
 id: "cryptography-crypto-state"
-title: "State contracts for AEAD and key rotation"
 domain: "cryptography"
-subdomain: "crypto-state"
-source_id: "nist"
+title: "State contracts for AEAD and key rotation"
 source_url: "https://csrc.nist.gov/pubs/sp/800/57/pt1/r5/final"
-source_version: null
-published_at: null
-retrieved_at: "2026-11-28T17:19:44.341891+00:00"
-license: "Original project synthesis"
+source_version: "NIST SP 800-57 Part 1 Rev. 5 / NIST SP 800-38D / IRTF CFRG AEAD usage limits draft / ASVS 5.0 V11"
+retrieved_at: "2026-12-06"
 content_type: "synthesis"
-review_status: "editorial"
-related_ids: ["cryptography-aead-kdf"]
-cwe_ids: ["CWE-323"]
-attack_ids: []
 language: "en"
-sha256: "2e209bbbd09296c5a78a9dda0262189018f74529b443854c5b8584955cf3c020"
+review_status: "editorial"
+cwe_ids: ["CWE-323", "CWE-324"]
+owasp_ids: ["A04:2025", "A06:2025"]
+asvs_chapters: ["V11", "V13"]
+attack_ids: []
+related_ids: ["cryptography-aead-kdf", "cryptography-key-management-kms-hsm", "cryptography-crypto-agility-inventory", "foundations-distributed-systems"]
 ---
 # State contracts for AEAD and key rotation
 
-## Technical overview and architecture
+## Control objective
 
-Set an envelope versioned with type, key identifier, version, nonce and authenticated ciphertext. The published format defines serialization, and validation should avoid multiple interpretations. AAD links context, for example registration class, envelope version, and tenant when these values define who can read. The authorization layer chooses the tenant. AAD preserves the cryptographic link at the time of reading.
+Correct algorithms still fail when the state around them is lost or duplicated. A nonce counter kept in memory resets after a crash. A virtual machine restored from a snapshot, or a container cloned from an image, repeats the counters and random generator state it had at capture. Two replicas encrypt under one key with independent counters. A key is rotated and old data can no longer be read, or old versions are never retired. Inventory, for every key, its writers, where its nonce or usage counter lives, how ciphertext records the key version, and what rotation does to existing data.
 
-## Prerequisites
+## Architecture and review signals
 
-Learn algorithm, library, key provider, key message budget, competition, backup strategy, and historical data reading time. Register which key combination and version is enabled to write and which ones you can still read.
+- A counter nonce held only in process memory, or persisted after use instead of before, so a crash reissues the last values.
+- Snapshots, clones, forks and backup restores of a host that holds counter state or a user-space random generator seeded before capture.
+- Several instances, threads or regions sharing one data key with no partition of the nonce space, such as a per-writer prefix.
+- Ciphertext stored with no key ID or version, so decryption tries keys in turn or assumes the current one.
+- Rotation that replaces the key in place, so old ciphertext becomes unreadable or an application rollback meets an unknown key.
+- No count of messages or bytes per key and no trigger to rotate before the algorithm's limit.
+- Retired key versions that stay enabled for encryption, or are deleted while backups, replicas, queues or caches still hold data under them.
 
-## Invariants and boundaries
+## Defensive pattern
 
-- `key_id` points to a previously authorized key. The format does not grant authority to download new keys.
-- For algorithms that require unique nonces, the property is by key. Counter persistence, restoration and multiple writers are part of the contract.
-- Readings identify version and key ID before authenticating. Plaintext is only released after authentication success.
-- Rotation reduces writing scope, preserves planned reading and allows documented deactivation. Key usage log avoids capturing plaintext or secret material.
+Write the contract down per key: single or multiple writers, nonce scheme, message limit, cryptoperiod and retirement steps (NIST SP 800-57 Part 1). For counter nonces, reserve a block of values durably before using it and skip the remainder after a restart. For multiple writers, give each a unique fixed field in the nonce, or use a fresh data key per object under envelope encryption so that no counter is shared. Where restore or clone is possible, prefer random 192-bit nonces or per-object keys.
 
-## Failure classes and false positives
+Store a key ID and format version with every ciphertext and bind them as associated data. Rotation is a sequence, not an event: add the new version for decryption everywhere, switch encryption to it, re-encrypt or let old data age out, disable the old version for encryption, then delete it only after backups and replicas no longer need it. Cloud KMS automatic rotation typically keeps earlier key material so existing ciphertext still decrypts, and does not re-encrypt stored data.
 
-A restore can reintroduce old allocator status, although the key has remained current. Another invalid tag cause is differences in AAD or canonized bytes between versions. Incorrectly selected key and file truncation can produce the same signal. The absence of failures in a normal window shows no behavior during recovery.
+## Verification
 
-## Safe assessment
-
-Draw up a scenario table with synthetic keys. For each, register software, format version, writer, `key_id` and transition, no secret material.
-
-| Situation | Observable property |
-|---|---|
-| Reading in the current version | Identity and authenticity verified before return |
-| Ciphertext or modified synthetic AAD | Controlled error and no plaintext |
-| Competing writing | Allocation maintains the property required by the algorithm |
-| Restort or restor | Allocator follows the new state or key changes plan |
-| Old envelope in new release | Reading follows expected compatibility matrix |
-
-## Mitigation and retest
-
-Use libraries and mature key management. Choose construction as per the nonce property that the system can secure. Disable old writing, migrate data, and revoke reading only after validating retention, contingency, and recovery. Acceptance criteria include version traceability, generic negative validation, and possibility of rollback that does not reintroduce state reuse.
-
-## Limitations
-
-Results of standardized vectors cover algorithm interoperability, and production properties depend on the source of randomness, topology and restoration. Keep the justification of quantitative limits according to construction and parameters.
+In a test environment, stop the encrypting process abruptly during a write burst, restart it, and assert that no (key ID, nonce) pair repeats across the two runs. Rotate a key, then read a record written before rotation and one written after. Restore a backup older than the rotation and decrypt it. Check that messages per key version are counted.
 
 ## Primary references
 
-- [RFC 5116](https://www.rfc-editor.org/rfc/rfc5116.html)
-- [NIST SP 800-57](https://csrc.nist.gov/pubs/sp/800/57/pt1/r5/final)
-- [AEAD and KDF](aead-kdf.md)
+- [NIST SP 800-57 Part 1 Rev. 5, Recommendation for Key Management](https://csrc.nist.gov/pubs/sp/800/57/pt1/r5/final)
+- [NIST SP 800-38D, Galois/Counter Mode (GCM) and GMAC](https://csrc.nist.gov/pubs/sp/800/38/d/final)
+- [IRTF CFRG, Usage Limits on AEAD Algorithms](https://datatracker.ietf.org/doc/draft-irtf-cfrg-aead-limits/)
+- [AWS KMS, Rotate AWS KMS keys](https://docs.aws.amazon.com/kms/latest/developerguide/rotate-keys.html)
+- [Google Cloud KMS, Key rotation](https://cloud.google.com/kms/docs/key-rotation)
+- [MITRE CWE-323](https://cwe.mitre.org/data/definitions/323.html)

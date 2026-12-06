@@ -9,6 +9,9 @@ content_type: "synthesis"
 language: "en"
 review_status: "editorial"
 cwe_ids: ["CWE-611", "CWE-776", "CWE-400"]
+owasp_ids: ["A02:2025"]
+asvs_chapters: ["V1"]
+attack_ids: ["T1190"]
 related_ids: ["web-ssrf", "web-path-traversal-file-upload"]
 ---
 # XML external entities (XXE) and unsafe document parsers

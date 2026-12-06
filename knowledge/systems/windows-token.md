@@ -1,56 +1,50 @@
 ---
 id: "systems-windows-token"
-title: "Windows, service access and protection tokens"
 domain: "systems"
-subdomain: "windows-token"
-source_id: "microsoft"
+title: "Windows access tokens, service privileges, integrity levels and UAC boundaries"
 source_url: "https://learn.microsoft.com/en-us/windows/win32/secauthz/access-tokens"
-source_version: null
-published_at: null
-retrieved_at: "2026-11-28T17:11:00.585629+00:00"
-license: "Original project synthesis"
+source_version: "Microsoft Learn: Access Tokens, Mandatory Integrity Control, Privilege Constants, UAC, Administrator protection / MSRC Windows Security Servicing Criteria / ATT&CK v19"
+retrieved_at: "2026-12-06"
 content_type: "synthesis"
-review_status: "editorial"
-related_ids: ["systems-linux-confinement"]
-cwe_ids: ["CWE-269", "CWE-250"]
-attack_ids: []
 language: "en"
-sha256: "70298db140aeeb6239815a11d4bbbcaa3fe22db59855c2493109986fb3530d19"
+review_status: "editorial"
+cwe_ids: ["CWE-269", "CWE-250", "CWE-266"]
+owasp_ids: ["A01:2025", "A02:2025"]
+asvs_chapters: ["V8", "V13"]
+attack_ids: ["T1134", "T1134.001", "T1134.002", "T1548.002"]
+related_ids: ["identity-effective-privilege-evidence", "identity-ad-privilege-graph", "foundations-operating-systems"]
 ---
-# Windows, service access and protection tokens
+# Windows access tokens, service privileges, integrity levels and UAC boundaries
 
-## Technical overview and architecture
+## Control objective
 
-Processes operate with tokens that carry SIDs and privileges. ACLs govern resources. Integrity levels and virtualization-based isolation add boundaries where supported.
+Every Windows process and thread acts through an access token that carries the user SID, group SIDs, privileges, an integrity level and, for threads, an optional impersonation token. Escalation happens when a low-privileged identity holds a privilege that converts into SYSTEM, when a service impersonates a client it should not trust, or when a design relies on User Account Control (UAC) as if it were a security boundary. Inventory services and their logon accounts, scheduled tasks, privileges granted through User Rights Assignment, and any code that calls `ImpersonateNamedPipeClient`, `ImpersonateLoggedOnUser`, `DuplicateTokenEx` or `CreateProcessAsUser`.
 
-## Prerequisites
+## Architecture and review signals
 
-Collect Windows version, services, accounts, logon types, ACLs, VBS configuration and events.
+- Service accounts, IIS application pools and SQL Server accounts hold `SeImpersonatePrivilege` by default. Code execution in such a process is usually equivalent to SYSTEM, because the process can impersonate any privileged client it induces to connect to it.
+- `SeDebugPrivilege` granted to non-administrators or held by long-running agents: it allows opening any process, including LSASS.
+- `SeBackupPrivilege`, `SeRestorePrivilege`, `SeTakeOwnershipPrivilege`, `SeLoadDriverPrivilege`, `SeAssignPrimaryTokenPrivilege` and `SeTcbPrivilege` assigned outside the built-in defaults. Each bypasses ACLs or loads kernel code.
+- Services running as `LocalSystem` that only need network access, and service binaries, directories or registry keys writable by standard users.
+- Named pipe and RPC servers that impersonate callers without restricting the impersonation level or checking the client identity first.
+- Security designs that treat an administrator's filtered medium-integrity token as unable to reach high integrity. ATT&CK T1548.002 documents UAC bypasses through auto-elevating components for members of Administrators; check the MSRC servicing criteria before relying on any feature as a security boundary.
 
-## Invariants and trust boundaries
+## Defensive pattern
 
-The service execution path and its assets need ACL compatible with your identity. Audit must distinguish configuration change, login and process creation.
+Run services under virtual accounts or group Managed Service Accounts, not `LocalSystem`, and restrict each service's privilege set with `sc.exe privs <service> <list>` so unused privileges are removed from its token at start. Keep administrators' daily work in standard accounts; on Windows 11 builds that support it, enable Administrator protection, which issues a just-in-time admin token from a hidden, profile-separated system-managed account after Windows Hello authorization.
 
-## Failure classes, evidence, and false positives
+In code, pipe clients should pass `SECURITY_SQOS_PRESENT | SECURITY_IDENTIFICATION`, and servers should check impersonation return values and call `RevertToSelf` on every path. Review User Rights Assignment in Group Policy and remove debug, backup and driver-load rights from non-administrative groups. Enable Credential Guard and LSA protection so that `SeDebugPrivilege` alone does not expose credentials.
 
-Inheritance of ACL, legacy services and unapplied policy can create unexpected effective permissions. Legitimate updates also change services.
+## Verification
 
-## Authorized assessment and evidence interpretation
-
-Review snapshot exported service, signature and fictitious process tree. Compare desired configuration and obtained after reboot authorized on VM.
-
-## Mitigation, contextual impact, and retesting
-
-Use dedicated identity, restrictive ACL, applicable version protection and audit policy aligned. Retest signed update and expected denials of common users. Evaluate the impact by the asset, effective authority and observable condition described in the analysis.
-
-## Limitations and open questions
-
-VBS state depends on hardware, build and policy. Correlate events by host, boot and collection.
+In a test machine, run `whoami /all` in the context of each service account and record privileges and the `Mandatory Label` group (Low `S-1-16-4096`, Medium `S-1-16-8192`, High `S-1-16-12288`, System `S-1-16-16384`). Run `sc.exe qprivs <service>` and compare with the documented need. Use Sysinternals `accesschk.exe -uwcqv "Authenticated Users" *` to list services modifiable by standard users; expect none. Confirm audit events 4672 (special privileges assigned to new logon) and 4673 (privileged service called) reach the SIEM for a test logon.
 
 ## Primary references
 
-- [Primary reference](https://learn.microsoft.com/en-us/windows/win32/secauthz/access-tokens)
-
-## Related article
-
-- [Linux, services and isolation composition](linux-confinement.md)
+- [Access Tokens, Microsoft Learn](https://learn.microsoft.com/en-us/windows/win32/secauthz/access-tokens)
+- [Mandatory Integrity Control, Microsoft Learn](https://learn.microsoft.com/en-us/windows/win32/secauthz/mandatory-integrity-control)
+- [Privilege Constants, Microsoft Learn](https://learn.microsoft.com/en-us/windows/win32/secauthz/privilege-constants)
+- [How User Account Control works, Microsoft Learn](https://learn.microsoft.com/en-us/windows/security/application-security/application-control/user-account-control/how-it-works)
+- [Administrator protection, Microsoft Learn](https://learn.microsoft.com/en-us/windows/security/application-security/application-control/administrator-protection/)
+- [Microsoft Security Servicing Criteria for Windows](https://www.microsoft.com/en-us/msrc/windows-security-servicing-criteria)
+- [MITRE ATT&CK T1134 Access Token Manipulation](https://attack.mitre.org/techniques/T1134/)

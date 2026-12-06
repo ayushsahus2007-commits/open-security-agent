@@ -1,56 +1,51 @@
 ---
 id: "containers-oci-k8s"
-title: "OCI, Pod confinement and admission policies"
 domain: "containers"
-subdomain: "oci-k8s"
-source_id: "kubernetes"
+title: "OCI images, Pod confinement and admission policies"
 source_url: "https://kubernetes.io/docs/concepts/security/pod-security-standards/"
-source_version: null
-published_at: null
-retrieved_at: "2026-11-28T17:11:00.585629+00:00"
-license: "Original project synthesis"
+source_version: "Kubernetes Pod Security Standards, Pod Security Admission, ValidatingAdmissionPolicy and encryption at rest docs (2026) / Sigstore policy-controller"
+retrieved_at: "2026-12-06"
 content_type: "synthesis"
-review_status: "editorial"
-related_ids: ["containers-network-rbac"]
-cwe_ids: ["CWE-250", "CWE-732"]
-attack_ids: []
 language: "en"
-sha256: "a09d035e20c26aeb268f9c213066eccde415b06d01d04575a0482aa2ea59a5b5"
+review_status: "editorial"
+cwe_ids: ["CWE-250", "CWE-732", "CWE-494", "CWE-312"]
+owasp_ids: ["A02:2025", "A03:2025", "A08:2025"]
+asvs_chapters: ["V13", "V14"]
+attack_ids: ["T1610", "T1611", "T1525"]
+related_ids: ["containers-network-rbac", "containers-container-escape-runtime-hardening", "supply-chain-provenance-sbom", "systems-linux-confinement"]
 ---
-# OCI, Pod confinement and admission policies
+# OCI images, Pod confinement and admission policies
 
-## Technical overview and architecture
+## Control objective
 
-Namespaces and cgroups isolate resources, capabilities and seccomp reduce authority, admission validates the spec and the kubelet implements execution.
+Whoever can create a Pod decides what code runs and with which kernel privileges. Without admission control, a manifest can pull an unverified image, run privileged, mount the host filesystem and leave the container. Separately, Kubernetes Secrets are stored in etcd without encryption unless the API server is configured otherwise, so an etcd backup holds every credential in clear text. Inventory image sources, admission controllers and their failure mode, Pod Security levels per namespace, and the API server encryption configuration.
 
-## Prerequisites
+## Architecture and review signals
 
-Identify runtime OCI, Kubernetes version, CNI, admission, registrations, images and runtimeClasses.
+- Images referenced by mutable tag instead of `registry/name@sha256:<digest>`, pulled from registries outside an allow list, with no signature or provenance check at admission.
+- Namespaces without the label `pod-security.kubernetes.io/enforce`, or with only `warn` and `audit` set. Those modes report violations and still admit the Pod.
+- Pod specs with `privileged: true`, `hostNetwork`, `hostPID`, `hostIPC`, `hostPath` volumes, added capabilities, or `allowPrivilegeEscalation` not set to false.
+- Admission webhooks with `failurePolicy: Ignore`, or with namespace selectors that exempt more than system namespaces.
+- Policies that check `containers` and skip `initContainers` and `ephemeralContainers`.
+- A kube-apiserver with no `--encryption-provider-config`, or a configuration whose first provider for `secrets` is `identity`.
+- Secrets passed as environment variables, which are readable through `/proc/<pid>/environ` and inherited by child processes, and broad `get` on Secrets in RBAC.
 
-## Invariants and trust boundaries
+## Defensive pattern
 
-Pod should operate with appropriate UID, minimum privileges, defined profile and limited mounts. Applying policy requires considering final workload and exceptions by namespace.
+Enforce the Restricted Pod Security Standard on application namespaces through Pod Security Admission: `runAsNonRoot: true`, `allowPrivilegeEscalation: false`, `capabilities.drop: ["ALL"]`, and `seccompProfile.type` of `RuntimeDefault` or `Localhost`. Use Baseline only where a workload has a documented need, and Privileged only for system components. Add ValidatingAdmissionPolicy or a policy engine for rules the standards do not cover: registry allow list, digest pinning, and required signature or SLSA provenance verified against the expected signer identity. Set webhooks that enforce security to `failurePolicy: Fail`.
 
-## Failure classes, evidence, and false positives
+Enable encryption at rest for Secrets with a `kms` provider listed first in the `EncryptionConfiguration`, keep the key outside the cluster, and rewrite existing Secrets after enabling it. Restrict direct etcd access and protect its backups. Mount Secrets as files or use an external secret store, and scope RBAC so workloads read only the named Secrets they need.
 
-Dry-run or warn can signal without blocking. Mutant Admission can change the final configuration. Fixed Digest confirms the identity of the artifact.
+## Verification
 
-## Authorized assessment and evidence interpretation
-
-Review rendered manifests and PodSpec admitted offline. Use fixtures with restricted context and explicit configuration violation to compare decision.
-
-## Mitigation, contextual impact, and retesting
-
-Apply appropriate profile with planned audit→enforce transition, sign images, fix digest and retest update, init containers and ephemeral containers. Evaluate the impact by the asset, effective authority and observable condition described in the analysis.
-
-## Limitations and open questions
-
-A spec control does not prove isolation running. Host and runtime layers need independent verification.
+In a test cluster, preview enforcement with `kubectl label --dry-run=server --overwrite ns --all pod-security.kubernetes.io/enforce=restricted` and review the warnings. Apply fixtures for a privileged Pod, a `hostPath` mount, a root user, and an init container that adds a capability; each must be rejected. Deploy an unsigned image and an image by tag and expect denial from the image policy. Stop the policy webhook and confirm Pod creation fails closed. Create a Secret, read its key under `/registry/secrets/` with `etcdctl`, and confirm the value begins with the `k8s:enc:` provider prefix rather than readable text.
 
 ## Primary references
 
-- [Primary reference](https://kubernetes.io/docs/concepts/security/pod-security-standards/)
-
-## Related article
-
-- [Kubernetes NetworkPolicy, RBAC and service identity](network-rbac.md)
+- [Kubernetes, Pod Security Standards](https://kubernetes.io/docs/concepts/security/pod-security-standards/)
+- [Kubernetes, Pod Security Admission](https://kubernetes.io/docs/concepts/security/pod-security-admission/)
+- [Kubernetes, Validating Admission Policy](https://kubernetes.io/docs/reference/access-authn-authz/validating-admission-policy/)
+- [Kubernetes, Encrypting confidential data at rest](https://kubernetes.io/docs/tasks/administer-cluster/encrypt-data/)
+- [Kubernetes, Secrets](https://kubernetes.io/docs/concepts/configuration/secret/)
+- [Kubernetes, Images](https://kubernetes.io/docs/concepts/containers/images/)
+- [Sigstore policy-controller](https://docs.sigstore.dev/policy-controller/overview/)

@@ -1,57 +1,48 @@
 ---
 id: "iot-ot-industrial-architecture"
-title: "OT, Modbus, OPC UA and segmentation for operational safety"
 domain: "iot-ot"
-subdomain: "industrial-architecture"
-source_id: "nist"
+title: "OT segmentation: Purdue model, IEC 62443 zones and conduits, Modbus, OPC UA and safety"
 source_url: "https://csrc.nist.gov/pubs/sp/800/82/r3/final"
-source_version: null
-published_at: null
-retrieved_at: "2026-11-28T17:11:00.585629+00:00"
-license: "Original project synthesis"
+source_version: "NIST SP 800-82 Rev. 3 (2023) / ISA/IEC 62443 series / CISA OT guidance / ATT&CK for ICS v19"
+retrieved_at: "2026-12-06"
 content_type: "synthesis"
-review_status: "editorial"
-related_ids: ["iot-ot-wireless-firmware"]
-cwe_ids: ["CWE-306", "CWE-319"]
-attack_ids: []
 language: "en"
-sha256: "e3186afd6db6ea32ad38fc80ad19488d2ef62e336f59531baeb06c1263b059bb"
+review_status: "editorial"
+cwe_ids: ["CWE-306", "CWE-319", "CWE-284"]
+owasp_ids: ["A01:2025", "A02:2025", "A06:2025", "A07:2025"]
+asvs_chapters: ["V12", "V13"]
+attack_ids: ["T0886", "T0822", "T0859", "T1692.001", "T0836"]
+related_ids: ["iot-ot-wireless-firmware", "networking-dns-segmentation", "detection-ransomware-resilience-incident-response"]
 ---
-# OT, Modbus, OPC UA and segmentation for operational safety
+# OT segmentation: Purdue model, IEC 62443 zones and conduits, Modbus, OPC UA and safety
 
-## Technical overview and architecture
+## Control objective
 
-The industrial network connects physical control with supervision and maintenance. Legacy Modbus can depend on segmentation. OPC UA can use application identities and secure channel.
+In operational technology (OT) the priorities are human safety, then availability and integrity of the physical process, then confidentiality. Many field protocols, including Modbus/TCP, have no authentication: any host that can reach a controller can write its registers. Security therefore depends on architecture. A flat network, a dual-homed engineering workstation or a vendor remote-access path that skips the DMZ turns an IT compromise into process manipulation. Inventory controllers, HMIs, engineering workstations, historians, gateways, remote access paths and every flow that crosses a zone.
 
-## Prerequisites
+## Architecture and review signals
 
-Map zones, conduits, PLCs, HMIs, engineering, gateways, functional safety and process responsible.
+- No demilitarized zone between enterprise IT (Purdue levels 4 and 5) and site operations (level 3): direct routes or firewall rules from office networks to levels 0 to 2.
+- Zones and conduits not documented as IEC 62443-3-2 requires: no zone list with target security levels (SL 1 to SL 4), or conduits that allow `any` service.
+- Controllers, HMIs or protocol ports (502 Modbus, 102 S7, 44818 EtherNet/IP, 20000 DNP3, 4840 OPC UA) reachable from the internet or from the corporate VPN.
+- Remote access that terminates inside the control network: vendor modems, always-on remote desktop tools, shared accounts, no multi-factor authentication.
+- OPC UA endpoints offering `SecurityMode` `None`, anonymous user tokens.
+- Safety instrumented system (SIS) controllers on the same network segment as the basic process control system, or engineering workstations that can program both.
 
-## Invariants and trust boundaries
+## Defensive pattern
 
-Changes have availability requirements, physical security and fallback. Administrative path needs to be identifiable and separate from cyclical flows. OPC UA trust depends on certificates and configured modes.
+Partition the system into zones with common security requirements and connect them only through conduits with explicit allow rules, default deny, in both directions. Put an OT DMZ between IT and OT and terminate every cross-boundary session there through brokers such as historian replicas and jump hosts. Use unidirectional gateways where data only needs to leave. Require multi-factor authentication, per-user accounts and session recording for remote access. Enable OPC UA `SignAndEncrypt` with managed application certificates, and confine legacy protocols to a single zone. Keep SIS logically or physically separate.
 
-## Failure classes, evidence, and false positives
+Safety and security interact. Patching, active scanning or account lockout can stop a process or disable a safety function, and legacy controllers can fault when probed. Prefer passive monitoring from a SPAN port or tap, schedule changes with process engineers, and keep offline, tested backups of controller logic.
 
-Maintenance spikes, sensor drop and redundancy restoration may seem incidental. Silent connectivity of legacy equipment limits inference.
+## Verification
 
-## Authorized assessment and evidence interpretation
-
-Review diagram and offline cleaned captures. Use your own process simulator with synthetic only flow and compare zones, events and safe failure.
-
-## Mitigation, contextual impact, and retesting
-
-Impose minimal conduits, remote access management and application key/certificate when applicable. Retest operation and fallback with responsible engineering. Evaluate the impact by the asset, effective authority and observable condition described in the analysis.
-
-## Limitations and open questions
-
-Legacy equipment varies by version. NIST SP 800-82r3 is final version consulted, next revision appeared as draft at source.
+Work from firewall rule exports and offline packet captures first, and confirm each allowed flow maps to a documented conduit. From a test host in the IT zone of a lab or staging environment, confirm ports 502, 102, 44818, 20000 and 4840 are unreachable. In a simulator, send a Modbus write from an unauthorized zone and expect a drop and an alert. Query a test OPC UA server's endpoints and confirm `None` is not offered. Do not actively scan production controllers without the asset owner's written approval and a maintenance window.
 
 ## Primary references
 
-- [Primary reference](https://csrc.nist.gov/pubs/sp/800/82/r3/final)
-- [Additional reference](https://reference.opcfoundation.org/Core/Part2/v105/docs/)
-
-## Related article
-
-- [WPA3, 802.1X, Bluetooth, NFC and firmware confidence](wireless-firmware.md)
+- [NIST SP 800-82 Rev. 3, Guide to Operational Technology (OT) Security](https://csrc.nist.gov/pubs/sp/800/82/r3/final)
+- [ISA/IEC 62443 Series of Standards](https://www.isa.org/standards-and-publications/isa-standards/isa-iec-62443-series-of-standards)
+- [CISA Primary Mitigations to Reduce Cyber Threats to Operational Technology](https://www.cisa.gov/resources-tools/resources/primary-mitigations-reduce-cyber-threats-operational-technology)
+- [CISA Principles of Operational Technology Cyber Security](https://www.cisa.gov/resources-tools/resources/principles-operational-technology-cyber-security)
+- [MITRE ATT&CK for ICS matrix](https://attack.mitre.org/matrices/ics/)

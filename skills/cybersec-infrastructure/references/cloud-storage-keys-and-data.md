@@ -1,41 +1,36 @@
-# Storage, KMS, private network and cloud tenant
+# Storage, KMS, private network and cloud tenant data
 
-## Technical overview and architecture
+## Control objective
 
-Private endpoints control path. Workload, feature, and KMS identities control key operation and use. Envelope encryption separates data key and wrapping key.
+Object storage leaks through four paths: a public or cross-account grant on the bucket, a bearer URL or account key that bypasses identity, a key policy broader than the data policy, and a copy (replica, snapshot, export) that does not carry the original restrictions. Inventory buckets and containers, their policies and ACLs, the keys that encrypt them and who can use those keys, network paths to the storage endpoint, and every replication or backup target.
 
-## Prerequisites
+## Architecture and review signals
 
-Mapeie buckets, private endpoints, keys, CMBs, service accounts, backups and audit logs per plan.
+- AWS S3 with any of the four Block Public Access settings off (`BlockPublicAcls`, `IgnorePublicAcls`, `BlockPublicPolicy`, `RestrictPublicBuckets`) at account or bucket level, or a bucket policy with `"Principal": "*"` and no restricting condition.
+- Azure storage accounts with `allowBlobPublicAccess` true or `allowSharedKeyAccess` not set to false. Account keys and account SAS tokens grant access outside Microsoft Entra ID and role assignments.
+- Google Cloud Storage buckets without public access prevention `enforced` or without uniform bucket-level access, which leaves per-object ACLs in force.
+- Presigned URLs or SAS tokens with long expiry, write permission, or no path restriction, issued by a role that can read every tenant prefix.
+- A KMS key policy that delegates to the whole account or to `*`, or `kms:Decrypt` granted with no `kms:ViaService` or encryption context condition.
+- One bucket and one key shared by all tenants, with isolation only in application code that builds the object key from request input.
+- A private endpoint treated as authorization. It restricts the network path; the object policy still decides access.
 
-## Invariants and trust boundaries
+## Defensive pattern
 
-Reading needs data and key authorization as integration. Backup and restore preserve tenant. Logging policies cover relevant data plan and control plan.
+Turn on the provider-wide public access block and enforce it with organization policy. Disable ACLs (S3 Object Ownership `BucketOwnerEnforced`, uniform bucket-level access) and shared key authorization so that every request is evaluated by IAM. Deny requests without TLS (`aws:SecureTransport` false) and requests from outside the expected VPC endpoint or organization. Encrypt with customer-managed keys, separate key administrators from key users, scope use to the storage service and to a tenant-specific encryption context, and keep the deletion waiting period and key rotation enabled.
 
-## Failure classes, evidence, and false positives
+For multi-tenant data, derive the prefix from the authenticated tenant on the server, issue short-lived credentials or URLs scoped to that prefix, and apply the same policy, key and logging settings to replicas, backups and export buckets. Enable versioning or soft delete and data access logs on sensitive stores.
 
-Protected object in the main endpoint may have another access path. Restore may lose tenant metadata. Absence of log may indicate disabled category.
+## Verification
 
-## Authorized assessment and evidence interpretation
-
-Compare policy fixtures and access of the same object along the normal path and recovery. Review KMS usage per version, main and fictitious ID request.
-
-## Mitigation, contextual impact, and retesting
-
-Separate keys by relevant boundary, restrict IAM, force defined network paths and enable appropriate data access logs. Retest recovery and revocation. Evaluate the impact by the asset, effective authority and observable condition described in the analysis.
-
-## Limitations and open questions
-
-Private endpoint does not define object authorization. Log latency or replication affects conclusions.
+In a test account, request an object anonymously and with a principal from another account; both must fail. Attempt a plain HTTP request and expect denial. With a principal that holds storage read but no key permission, expect `AccessDenied` from KMS. Generate a presigned URL for tenant A and try a tenant B object key with it. Run `aws s3api get-public-access-block`, `az storage account show --query "{public:allowBlobPublicAccess,key:allowSharedKeyAccess}"` and `gcloud storage buckets describe` and compare with policy. Restore a backup into a scratch bucket and confirm its policy, encryption key and logging match the source.
 
 ## Primary references
 
-- [Primary reference](https://cloud.google.com/iam/docs/workload-identity-federation)
-- [Additional reference](https://learn.microsoft.com/en-us/azure/role-based-access-control/overview)
-- [Additional reference](https://docs.aws.amazon.com/kms/latest/developerguide/overview.html)
-
-## Related article
-
-- Effective IAM in AWS, Azure, and GCP
-
-Origin in CyberSec 2.0.2: `cloud-storage-keys-and-data`. The primary source and applicable versions are in the text. SHA-256 of the original body: `3fa73f94cc7188faedd422f0609618552cf13a6acc123eb86fb4c1318b6561eb`.
+- [Amazon S3 security best practices](https://docs.aws.amazon.com/AmazonS3/latest/userguide/security-best-practices.html)
+- [Amazon S3, Blocking public access](https://docs.aws.amazon.com/AmazonS3/latest/userguide/access-control-block-public-access.html)
+- [AWS KMS, Key policies](https://docs.aws.amazon.com/kms/latest/developerguide/key-policies.html)
+- [Azure Storage, Prevent Shared Key authorization](https://learn.microsoft.com/en-us/azure/storage/common/shared-key-authorization-prevent)
+- [Azure Storage, Remediate anonymous read access](https://learn.microsoft.com/en-us/azure/storage/blobs/anonymous-read-access-prevent)
+- [Google Cloud Storage, Public access prevention](https://cloud.google.com/storage/docs/public-access-prevention)
+- [Google Cloud Storage, Uniform bucket-level access](https://cloud.google.com/storage/docs/uniform-bucket-level-access)
+- [Google Cloud KMS, Customer-managed encryption keys](https://cloud.google.com/kms/docs/cmek)

@@ -1,41 +1,31 @@
 # Multi-tenant isolation under concurrency, queues and pooling
 
-## Technical overview and architecture
+## Control objective
 
-Gateway, API, workers and database observe identities at different times. An authorized request at 10am does not prove that a job is authorized at 11am. Model the edges as tuples (actor, authority, tenant, object, action, instant). Distinguishing execution delegated by the user of an institutional task changes the reauthorization rule. The second needs a major service and explicit policy.
+Tenant isolation usually holds on the simple request path and breaks where execution context is reused or handed over: a pooled database connection that still carries the previous tenant's setting, a worker thread with a stale thread-local, a cache entry keyed without the tenant, or a queue consumer that trusts a tenant ID in the message body. The result is one customer reading or changing another's data, often only under load. Inventory every place the tenant ID is stored or derived: request context, connection and session state, caches, queues, scheduled jobs, object storage prefixes, search indexes, and logs.
 
-## Prerequisites and boundaries
+## Architecture and review signals
 
-Gather routes, resolvers, jobs, cache names and connection cycle. For each edge, identify who creates, who validates and who consumes the tenant identifier. The body tenant can select previously authorized context. Storage must continue applying scope in query and relationships. RLS may offer additional protection when its deployment does not allow accidental bypass.
+- Tenant kept in a mutable global, a static field, a `ThreadLocal` that is not cleared in a `finally` block, or a context that does not follow the work across `async` boundaries and executor pools.
+- Database tenant context set with a session-level `SET` on a pooled connection. With PgBouncer transaction pooling, or any pool that does not reset connections, the value reaches the next borrower.
+- Cache keys, memoised results, idempotency keys, rate-limit buckets and lock names built without the tenant ID.
+- Queue messages where the consumer reads the tenant from the payload, with nothing binding that value to the authenticated producer.
+- Background jobs and migrations that run as a role exempt from RLS policies, or that loop over all tenants with one shared context variable.
+- Shared object storage or a shared search index with the tenant as a filter the caller can omit.
 
-## Invariants and project failures
+## Defensive pattern
 
-| Border | Invariant | Useful evidence |
-|---|---|---|
-| API → SQL | Each object and relation belongs to the authorized scope | Query, active role and effective predicate |
-| Transaction → pool | Context linked to the transaction is discarded when closing it | Connection acquisition/return trace and result in two scopes |
-| API → queue | Message links type, authority and references | DTO, version, production and decision on consumption |
-| Worker → storage | Artifact and link have defined tenant, identity and expiration | Artefact URL type, policy and metadata |
-| API → cache | Visibility identity integrates key and invalidation | Key without personal data, TTL and cache motive hit |
+Resolve the tenant once from the verified token or session, store it in an immutable request-scoped context, and pass it explicitly to queue messages and jobs. Make the data layer refuse to run a query when no tenant is set. In PostgreSQL set the tenant inside the transaction with `SET LOCAL` or `set_config(..., true)` and enforce it with RLS policies that also apply to the table owner. Reset pooled connections on return (`DISCARD ALL` or the pool's reset query). Prefix every cache key, lock and storage path with the tenant through one shared helper. Sign or authenticate queue messages so the tenant field is the producer's verified tenant, and have the consumer rebuild its context from that field for each message, clearing it afterwards.
 
-The presence of a tenant in the JWT field does not prove binding to objects. A worker who accepts the assertion made by the application must distinguish it from editable data in the payload. An authorization cache based only on the object ID assumes a stable global ID and policy, two properties that need proof.
+## Verification
 
-## Evidence, safe assessment and false positives
-
-Create two own tenants with the same local identifier feature and one user in each. The matrix varies tenant, role, action, version and object status. Include a revoked authorization between queue and execution. Compare the expected decision, local trace, line count and artifact presence. With a pool of a connection, run sequential fixtures separated by commit and rollback. First test the main authorized, then the other tenant and then a non-context execution. A 404 response may represent legitimate concealment, non-existent resource or scope failure. Compare the decision records and the artifact status.
-
-## Mitigation, contextual impact, and retesting
-
-Authorization policy must be triggered in each protected consumer. Propose authenticated or referenced context by the server, limit duration, partition keys and prefer constraints by incorporating tenants into relationships. In PostgreSQL, confirm the current RLS policy and the effective role. `BYPASSRLS`, use of `FORCE ROW LEVEL SECURITY` and transactional cycle before assigning coverage. For asynchronous transactions, define whether the executor revalidated user access or operates under an independent service policy. Retest reading, alteration, export, revocation and non-existence. The acceptance criterion requires no reading, alteration or artifact between boundaries and the authorized case still functional.
-
-## Limitations
-
-Fixtures confirm observed contracts. Replication, reprocessing and backup restoration have their own paths. Without observing queue consumption, the coverage ends on request.
+Run a concurrency test in a test environment: two tenants with distinct canary values, several hundred interleaved requests through a pool smaller than the request count, and an assertion that no response contains the other tenant's canary. Borrow a connection, set the tenant, return it, borrow again and assert the setting is empty. Run a query with no tenant set and expect an error or zero rows. Publish a message whose payload names tenant B from a producer authenticated as tenant A and expect the consumer to reject it.
 
 ## Primary references
 
-- [OWASP API Security](https://owasp.org/API-Security/)
-- [PostgreSQL Row Security Policies](https://www.postgresql.org/docs/current/ddl-rowsecurity.html)
-- [Object-level authorization](apis-object-and-function-authorization.md)
-
-Origin in CyberSec 2.0.2: `apis-tenant-isolation`. The primary source and applicable versions are in the text. SHA-256 of the original body: `95f708da9b0774db0fb17e2e5922bc14d8cee1037b7a5af0b9202b48224493d0`.
+- [OWASP Multi-Tenant Security Cheat Sheet](https://cheatsheetseries.owasp.org/cheatsheets/Multi_Tenant_Security_Cheat_Sheet.html)
+- [PostgreSQL, Row Security Policies](https://www.postgresql.org/docs/current/ddl-rowsecurity.html)
+- [PostgreSQL, SET](https://www.postgresql.org/docs/current/sql-set.html)
+- [PgBouncer, Features](https://www.pgbouncer.org/features.html)
+- [AWS Well-Architected SaaS Lens, Tenant Isolation](https://docs.aws.amazon.com/wellarchitected/latest/saas-lens/tenant-isolation.html)
+- [MITRE CWE-488](https://cwe.mitre.org/data/definitions/488.html)

@@ -9,6 +9,9 @@ content_type: "synthesis"
 language: "en"
 review_status: "editorial"
 cwe_ids: ["CWE-78", "CWE-77", "CWE-94", "CWE-95"]
+owasp_ids: ["A05:2025"]
+asvs_chapters: ["V1"]
+attack_ids: ["T1190", "T1059"]
 related_ids: ["web-sql-injection", "systems-linux-confinement"]
 ---
 # OS command injection, argument injection and dynamic code execution

@@ -9,6 +9,9 @@ content_type: "synthesis"
 language: "en"
 review_status: "editorial"
 cwe_ids: ["CWE-284", "CWE-863", "CWE-250", "CWE-312"]
+owasp_ids: ["A01:2025", "A02:2025"]
+asvs_chapters: ["V8", "V13"]
+attack_ids: []
 related_ids: ["apis-tenant-isolation", "cloud-storage-keys-and-data"]
 ---
 # Database least privilege, row-level security (RLS) and pool isolation

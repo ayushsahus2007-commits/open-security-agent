@@ -5,6 +5,9 @@ title: "Effective identity privileges and endpoint evidence"
 source_url: "https://github.com/SpecterOps/BloodHound"
 language: "en"
 cwe_ids: []
+owasp_ids: ["A01:2025"]
+asvs_chapters: []
+attack_ids: []
 review_status: "editorial"
 sha256: "800d7a250158c392d9e087f833f829cd4f293f127463b450fbdef6223a048ccc"
 ---

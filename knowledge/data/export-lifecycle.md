@@ -6,6 +6,9 @@ source_url: "https://asvs.owasp.org/"
 language: "en"
 review_status: "editorial"
 cwe_ids: ["CWE-862", "CWE-359"]
+owasp_ids: ["A01:2025"]
+asvs_chapters: ["V8", "V14"]
+attack_ids: []
 sha256: "13c66aa8f7ef28417a091d577f2423015cc8eafb7b2092cc3b88925251bc9ddc"
 ---
 # Data export, deletion, and backup authorization

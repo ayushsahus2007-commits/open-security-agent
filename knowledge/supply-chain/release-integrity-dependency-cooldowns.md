@@ -9,6 +9,9 @@ content_type: "synthesis"
 language: "en"
 review_status: "editorial"
 cwe_ids: ["CWE-494", "CWE-829", "CWE-1357", "CWE-506"]
+owasp_ids: ["A03:2025", "A08:2025"]
+asvs_chapters: ["V15"]
+attack_ids: ["T1195.001", "T1195.002"]
 related_ids: ["supply-chain-dependency-confusion-ci-triggers", "supply-chain-provenance-sbom", "supply-chain-ci-secrets", "supply-chain-advisory-freshness"]
 ---
 # Release integrity: pinned actions, trusted publishing and dependency cooldowns

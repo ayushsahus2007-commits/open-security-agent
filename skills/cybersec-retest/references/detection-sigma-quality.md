@@ -1,39 +1,35 @@
-# Sigma, SIEM and telemetry quality
+# Sigma rule quality and SIEM telemetry
 
-## Technical overview and architecture
+## Control objective
 
-Sensors send events to the collector, which normalizes and delivers to the detection mechanism. Sigma formalizes selection, condition and parts of the contract; conversion materializes specific query.
+A Sigma rule is a YAML description of a log pattern that is converted into a query for a specific SIEM. Its value depends on rule quality (does the logic describe the behaviour and little else) and telemetry quality (do the events it needs arrive complete, parsed and on time). A precise rule over missing fields detects nothing, and a broad rule buries analysts in alerts until they stop reading them. Inventory rules by `status` and `level`, alert volumes per rule, and for each log source its host coverage, field completeness and ingestion delay.
 
-## Prerequisites
+## Architecture and review signals
 
-Logsource inventory, real fields, transformations, timezone, backend versions, retention and legitimate event features.
+- Rules that match on values the adversary controls cheaply: an exact file name or a full command line with fixed argument order. Renaming a tool (ATT&CK T1036 Masquerading) defeats them. Prefer `OriginalFileName`, parent and child process relations, and argument fragments with `|contains|all`.
+- Unanchored `|contains` on short strings, or `|re` patterns where `|endswith` or `|startswith` would do.
+- `condition` expressions with unintended scope, such as `1 of them` where filters are included, or filters named without the `filter_` prefix.
+- Exclusions that open a bypass: a filter on a user-writable path or on a process name alone.
+- `falsepositives` set to `Unknown`, or `level: critical` on rules with `status: experimental`.
+- Telemetry gaps behind the rule: PowerShell script block logging (event 4104) off for rules tagged `attack.t1059.001`, process creation events without command line, or event time parsed in the wrong time zone.
+- Single-event rules used where the behaviour is a sequence or a count. Sigma correlation rules (`event_count`, `value_count`, `temporal`, `temporal_ordered`) with `group-by` and `timespan` express these.
 
-## Invariants and trust boundaries
+## Defensive pattern
 
-Fields and types need to match logsource. Null, missing field and empty string deserve separate tests. Event and ingestion timestamp have different roles.
+Review rules like code. Require `title`, `id`, `status`, `description`, `references`, `logsource`, `detection`, `falsepositives`, `level` and ATT&CK `tags` in every rule, and lint in CI with `sigma check`. Promote rules through `experimental`, `test` and `stable` only on a measured true-positive ratio in production. Reserve `critical` for matches that almost certainly indicate an incident. Tune by narrowing the selection before adding filters, and document every filter with a reason.
 
-## Failure classes, evidence, and false positives
+Measure telemetry: percentage of assets reporting each required source, percentage of events with each required field populated, ingestion delay and parser failure rate. Feed analyst dispositions back to rule owners, and retire rules that produce no true positives over a review period.
 
-Delay, duplicity, inconsistent parser and legitimate administrative process generate misleading alerts. Backend change changes query equivalence.
+## Verification
 
-## Authorized assessment and evidence interpretation
-
-Test rule with positive, negative, duplicated and delayed synthetic events. Compare converted query and conceptual predicate. Disclose observed confusion matrix.
-
-## Mitigation, contextual impact, and retesting
-
-Versione maps and rules, measure event loss and adjust windows by actual delay. Retest with legitimate independent sample and preserve track. Evaluate the impact by asset, effective authority and observable condition described in the analysis.
-
-## Limitations and open questions
-
-Aggregated accuracy depends on prevalence. Absence of alert requires proof of intake and coverage.
+In a test environment, run `sigma check <rules-dir>` and convert with the production pipeline, for example `sigma convert -t splunk -p sysmon <rule>`. For each rule, replay three synthetic events through the real parser: a match, a benign near-miss that a filter should exclude, and a renamed-binary variant. Query the SIEM for the share of recent events where each required field is empty, and compare event time with index time to measure delay. Run the rule over historical data and record the hit count before enabling alerting.
 
 ## Primary references
 
-- [Primary reference](https://github.com/SigmaHQ/sigma-specification)
-
-## Related article
-
-- Screening, containment, recovery and EDR coverage
-
-Origin in CyberSec 2.0.2: `detection-sigma-quality`. The primary source and applicable versions are in the text. SHA-256 of the original body: `2b5614b37aa252f84f632dac5dcc2611e96f885f9dbc9ea73e7397284201af5d`.
+- [Sigma specification](https://github.com/SigmaHQ/sigma-specification)
+- [Sigma rules: basics](https://sigmahq.io/docs/basics/rules.html)
+- [Sigma detection modifiers](https://sigmahq.io/docs/basics/modifiers.html)
+- [Sigma correlations](https://sigmahq.io/docs/meta/correlations.html)
+- [sigma-cli](https://github.com/SigmaHQ/sigma-cli)
+- [CISA Best Practices for Event Logging and Threat Detection](https://www.cisa.gov/resources-tools/resources/best-practices-event-logging-and-threat-detection)
+- [Sysmon, Microsoft Sysinternals](https://learn.microsoft.com/en-us/sysinternals/downloads/sysmon)

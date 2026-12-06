@@ -9,6 +9,9 @@ content_type: "synthesis"
 language: "en"
 review_status: "editorial"
 cwe_ids: ["CWE-1336", "CWE-917"]
+owasp_ids: ["A05:2025"]
+asvs_chapters: ["V1"]
+attack_ids: ["T1190"]
 related_ids: ["web-xss", "web-command-code-injection"]
 ---
 # Server-side template injection (SSTI) and expression language injection

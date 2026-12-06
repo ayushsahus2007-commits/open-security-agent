@@ -11,7 +11,8 @@ description: "Validate approved corrections and separately assess detection cove
 
 ## Reference material
 
-- [Detection contract](references/detection-detection-contract.md)
-- [Sigma and telemetry quality](references/detection-sigma-quality.md)
-- [Forensic timeline](references/forensics-timeline.md)
-- [Residual risk and retests](references/governance-evidence-reporting.md)
+- [Detection contract for portable SIEM rules](references/detection-detection-contract.md)
+- [Sigma, SIEM and telemetry quality](references/detection-sigma-quality.md)
+- [Timelines from disk, memory, and logs](references/forensics-timeline.md)
+- [Residual risk reports, retests and coverage metrics](references/governance-evidence-reporting.md)
+- [Ransomware resilience and incident response](references/detection-ransomware-resilience-incident-response.md)

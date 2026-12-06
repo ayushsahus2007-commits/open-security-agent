@@ -9,6 +9,9 @@ content_type: "synthesis"
 language: "en"
 review_status: "editorial"
 cwe_ids: ["CWE-327", "CWE-326", "CWE-757"]
+owasp_ids: ["A04:2025"]
+asvs_chapters: ["V11", "V12"]
+attack_ids: ["T1040"]
 related_ids: ["cryptography-crypto-agility-inventory", "cryptography-algorithm-selection-password-hashing", "networking-tls-quic", "cryptography-pki-rotation"]
 ---
 # Post-quantum migration: ML-KEM, ML-DSA and hybrid key exchange

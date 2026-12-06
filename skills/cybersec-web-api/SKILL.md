@@ -11,8 +11,15 @@ description: "Review authorization, sessions, tenant boundaries and HTTP trust c
 
 ## Reference material
 
-- [Concurrent tenant isolation](references/apis-tenant-isolation.md)
-- [Object and function authorization](references/apis-object-and-function-authorization.md)
-- [OAuth, OIDC and token binding](references/apis-oauth-oidc.md)
-- [Sessions and browser origin](references/web-sessions-and-origins.md)
-- [HTTP parsers and shared caching](references/web-http-cache.md)
+- [Multi-tenant isolation under concurrency, queues and pooling](references/apis-tenant-isolation.md)
+- [Authorization by object, function and tenant in APIs: BOLA, IDOR and BFLA](references/apis-object-and-function-authorization.md)
+- [OAuth 2.0, OIDC, JWT validation and token binding](references/apis-oauth-oidc.md)
+- [Sessions, origin and browser-server trust boundaries](references/web-sessions-and-origins.md)
+- [HTTP shared cache: cache poisoning, web cache deception and cache keys](references/web-http-cache.md)
+- [SQL injection and parameter binding](references/web-sql-injection.md)
+- [Cross-site scripting (XSS) and safe rendering](references/web-xss.md)
+- [Server-side request forgery (SSRF) and outbound policy](references/web-ssrf.md)
+- [OS command injection, argument injection and dynamic code execution](references/web-command-code-injection.md)
+- [HTTP request smuggling and parser disagreement](references/web-request-smuggling.md)
+- [Application authentication, password hashing, MFA and account recovery](references/identity-authn-mfa-recovery.md)
+- [Passkeys, WebAuthn ceremony validation and session binding](references/identity-passkeys-webauthn-sessions.md)

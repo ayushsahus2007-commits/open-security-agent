@@ -9,6 +9,9 @@ content_type: "synthesis"
 language: "en"
 review_status: "editorial"
 cwe_ids: ["CWE-1427", "CWE-441", "CWE-829", "CWE-494", "CWE-78"]
+owasp_ids: ["A01:2025", "A03:2025", "A08:2025"]
+asvs_chapters: ["V10", "V15"]
+attack_ids: ["T1195.001"]
 related_ids: ["ai-mcp-agents", "ai-agent-trust", "ai-prompt-injection", "ai-agent-memory-poisoning-exfiltration", "ai-pre-execution-trust"]
 ---
 # MCP tool poisoning, server trust and token handling

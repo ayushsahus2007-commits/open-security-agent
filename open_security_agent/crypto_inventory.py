@@ -15,7 +15,9 @@ from .inputs import is_link, read_scoped
 MAX_BYTES = 512 * 1024
 MAX_LINE = 4000
 MAX_CANDIDATES = 2000
-MAX_SCAN_FILES = 250
+# A real repository has thousands of files. The first real-use study stopped at 250
+# and never reached the source folders, so the default covers a typical repository.
+MAX_SCAN_FILES = 5000
 MAX_TOTAL_CANDIDATES = 4000
 SCHEMA = "open-security-agent/crypto-inventory@1"
 DIR_SCHEMA = "open-security-agent/crypto-inventory-directory@1"
@@ -186,8 +188,10 @@ def detect_runtime_signals(raw, path):
 
 
 def inventory(raw, name=None):
-    if len(raw) > MAX_BYTES or b"\x00" in raw:
+    if len(raw) > MAX_BYTES:
         raise ValueError("Cryptographic inventory accepts one text file of at most 512 KiB")
+    if b"\x00" in raw:
+        raise ValueError("Cryptographic inventory accepts text files; this input is binary")
     path = None
     if name is not None:
         path = finding.relative_location(name)
@@ -238,7 +242,7 @@ def inventory_directory(scope, *, max_files=MAX_SCAN_FILES):
     if is_link(root) or not root.is_dir():
         raise ValueError("The declared scope must be a real directory")
 
-    skipped = {"binary": 0, "too-large": 0, "symlink": 0, "unsupported-path": 0, "limit-reached": 0}
+    skipped = {"binary": 0, "too-large": 0, "unreadable": 0, "symlink": 0, "unsupported-path": 0, "limit-reached": 0}
     files_scanned = 0
     total_candidates = 0
     file_reports = []
@@ -282,7 +286,7 @@ def inventory_directory(scope, *, max_files=MAX_SCAN_FILES):
                     continue
                 raw = read_scoped(root, safe_rel, limit=MAX_BYTES)
             except (OSError, ValueError):
-                skipped["too-large"] += 1
+                skipped["unreadable"] += 1
                 continue
             if b"\x00" in raw:
                 skipped["binary"] += 1
@@ -313,6 +317,8 @@ def inventory_directory(scope, *, max_files=MAX_SCAN_FILES):
         "schema": DIR_SCHEMA,
         "manifest_sha256": manifest_hash,
         "state": "needs-review",
+        # False when the file limit stopped the walk: the inventory then covers only part of the scope.
+        "complete": not skipped["limit-reached"],
         "files_scanned": files_scanned,
         "files_with_candidates": len(file_reports),
         "files_skipped": {k: v for k, v in skipped.items() if v},
@@ -397,6 +403,8 @@ def to_cbom(report):
                 {"name": "open-security-agent:source-schema", "value": report["schema"]},
                 {"name": "open-security-agent:source-digest",
                  "value": report.get("manifest_sha256") or report.get("source_sha256") or ""},
+                {"name": "open-security-agent:complete",
+                 "value": "false" if report.get("complete") is False else "true"},
             ],
         },
         "components": components,

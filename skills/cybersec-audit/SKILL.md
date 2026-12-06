@@ -12,7 +12,7 @@ description: "Plan local security reviews and report findings, scope, and uncert
 
 ## Reference material
 
-- [Residual risk and retests](references/governance-evidence-reporting.md)
-- [Evidence reconciliation](references/governance-vulnerability-triage.md)
-- [Root-cause analysis](references/research-root-cause.md)
+- [Residual risk reports, retests and coverage metrics](references/governance-evidence-reporting.md)
+- [Reconciliation of evidence in vulnerability triage](references/governance-vulnerability-triage.md)
+- [Code review and root-cause analysis for remediation](references/research-root-cause.md)
 - [Coverage ledger](references/coverage.md)

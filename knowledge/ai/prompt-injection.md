@@ -9,6 +9,9 @@ content_type: "synthesis"
 language: "en"
 review_status: "editorial"
 cwe_ids: ["CWE-1427"]
+owasp_ids: ["A01:2025", "A05:2025"]
+asvs_chapters: ["V8"]
+attack_ids: []
 related_ids: ["ai-agent-trust"]
 sha256: "9710ab3837bbf4eaabb6bd369d1bdfbaf22d9ef0a374818551abbed00d0a0840"
 ---

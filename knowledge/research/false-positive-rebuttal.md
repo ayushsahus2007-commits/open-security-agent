@@ -5,6 +5,9 @@ title: "False-positive rebuttal and control evidence"
 source_url: "https://asvs.owasp.org/"
 language: "en"
 cwe_ids: []
+owasp_ids: []
+asvs_chapters: []
+attack_ids: []
 review_status: "editorial"
 sha256: "27bdf93791487684c4bd4f81a4dc3f5a79fb811e8edc467f24400fc495c619c2"
 ---

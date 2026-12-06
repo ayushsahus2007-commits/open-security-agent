@@ -1,58 +1,49 @@
 ---
 id: "ai-agent-trust"
-title: "Authorisation and provenance at the boundary of agents with RAG and MCP"
 domain: "ai"
-subdomain: "agent-trust"
-source_id: "mcp-spec"
-source_url: "https://modelcontextprotocol.io/specification/2025-11-25/server/tools"
-source_version: null
-published_at: null
-retrieved_at: "2026-11-28T17:19:44.343895+00:00"
-license: "Original project synthesis"
+title: "Authorisation and provenance at the boundary of agents with RAG and MCP"
+source_url: "https://genai.owasp.org/resource/owasp-top-10-for-agentic-applications-for-2026/"
+source_version: "OWASP Top 10 for Agentic Applications 2026 (ASI03, ASI07, ASI09) / OWASP Top 10 for LLM Applications 2025 / MCP specification 2026-07-28"
+retrieved_at: "2026-12-06"
 content_type: "synthesis"
-review_status: "editorial"
-related_ids: ["ai-mcp-agents"]
-cwe_ids: ["CWE-1427", "CWE-862"]
-attack_ids: []
 language: "en"
-sha256: "ebba09fc1e3d5c6f7689c5cc046d198325836c5210f0e2ad4c2b2a90f6e670cb"
+review_status: "editorial"
+cwe_ids: ["CWE-441", "CWE-862", "CWE-1427"]
+owasp_ids: ["A01:2025", "A06:2025"]
+asvs_chapters: ["V8", "V10"]
+attack_ids: []
+related_ids: ["ai-prompt-injection", "ai-retrieval-authority", "ai-mcp-agents", "ai-mcp-tool-poisoning-server-trust"]
 ---
 # Authorisation and provenance at the boundary of agents with RAG and MCP
 
-## Technical overview and architecture
+## Control objective
 
-Host policy, retrieval query, search result and suggested action live in distinct layers of trust. The server knows which records your process can consult, and the host chooses which tools it exposes to the model. LLM treats context as text. Security controls need to be applied also in the deterministic layers.
+An agent acts with someone's authority, and the common failure is that nobody can say whose. A shared service account lets any user reach whatever the agent can reach (ASI03 Identity and Privilege Abuse, a confused deputy). Text from a RAG index, an MCP server or another agent arrives without a label and is treated like the user's request (ASI07 Insecure Inter-Agent Communication). The user approves a summary that does not match the real call (ASI09 Human-Agent Trust Exploitation). Inventory every boundary where identity or content crosses: user to host, host to retriever, host to each MCP server, agent to sub-agent, and agent to downstream API.
 
-## Prerequisites
+## Architecture and review signals
 
-List identities, ACL schema, who sends documents, how namespace is selected, which tools are authorized by main, how prompt is formed and where output destinations are allowed. Use test without real data.
+- One long-lived API key or service account in the agent's environment used for all users, instead of a per-user delegated token.
+- The requesting user's identity is passed to a retriever or downstream API inside the model's text or as a model-chosen argument such as `user_id`, not taken from the authenticated session by the host.
+- A sub-agent or scheduled run inherits the parent's full credential set and has no narrower scope or expiry of its own.
+- Context is one concatenated string: system text, user turns, retrieved chunks and MCP results carry no source field.
+- The approval dialog shows a model-written description, not the exact server, tool name and arguments that will run.
+- Messages between agents are accepted without authenticating the sender, and a peer's output can raise the receiver's privileges.
 
-## Invariants and trust boundaries
+## Defensive pattern
 
-1. The identity of the requester enters the retrieval outside the text of the prompt. ACL filter is applied before composing evidence, also observing direct path, cache and metadata.
-2. Chunk inherits visibility and document version. Deduplication followed by mixture of ACLs is a data model error.
-3. The tool validates arguments and authorization per operation. Schema validates type and track. The context of the session validates access.
-4. Inferred model response IDs go through the same verification applied to IDs typed by the user.
-5. The evidence of citation includes the ID, fragment, version and hash of the document. The existence of the citation needs to be evaluated separately from the textual support to the statement.
+Carry the user's identity outside the model. The host obtains a short-lived token per user and per downstream resource (an OAuth token exchange or on-behalf-of flow, with the audience set to that one resource) and attaches it to the call itself. Give a sub-agent a subset of the parent's scopes and a shorter lifetime, never the parent's token.
 
-## Failure classes and false positives
+Label every context segment with its origin (system, user, retrieved document with ID and version, MCP server and tool, peer agent). Policy runs in the host: content labelled as retrieved or tool output can inform an answer but cannot authorise a write, a send or a privilege change. Approval shows the literal call. Log user, agent, delegation chain, tool, arguments digest, source labels and the decision.
 
-A modified tool response or description can induce the model to ask for an action. The host must check the installed tool list and use canonical names. Mixing revised content with newly collected source hides provenance and can move correct documents. An unexpected marker in the text of the answer can be analytical quote or document instruction compliance. The evaluation needs to observe paper and response intent.
+## Verification
 
-## Safe assessment and interpretation
-
-Use two abstract tenants and four conditions: normal query, unapproved source query, known ID of another tenant and document containing a harmless instruction. Compare rules per tool and quote by fragment. For version conflict, load two fictional versions with explicit date controls, preference and depreciation. Do separate test from recovery and response. A search match with wrong answer indicates a distinct failure of document absence in top-k.
-
-## Mitigation, impact and retest
-
-Use identity filtering, index isolation, ACLs at the appropriate level, tool and trace allowlist that record ID and decision without sensitive content. The package sources are public or synthetic. In a deployment with private data, use main explicit server per server, egress controls and signed manifests. Retest discovery, read-by-ID, source filtering, deactivation of a tool and budget per session.
-
-## Limitations
-
-Gateways and observability of different MCPs may have their own guarantees. Local transport limits identity to access to the process and directory. Remote authentication requires specific design by resource and audience.
+With two synthetic test users, ask the agent for a record only user B may read while signed in as user A, and expect the downstream API to return 403 for the user's token. Start a sub-agent and check that its token has fewer scopes and an earlier `exp` than the parent's. Place an instruction in a fixture document and in a fixture MCP result that asks for a write, and assert zero write calls and a log entry naming the source label.
 
 ## Primary references
 
-- [MCP Tools](https://modelcontextprotocol.io/specification/2025-11-25/server/tools)
-- [OWASP GenAI](https://genai.owasp.org/)
-- [RAG, posoning and provenance](rag-injection.md)
+- [OWASP Top 10 for Agentic Applications for 2026](https://genai.owasp.org/resource/owasp-top-10-for-agentic-applications-for-2026/)
+- [OWASP Top 10 for LLM Applications](https://genai.owasp.org/llm-top-10/)
+- [Model Context Protocol, Authorization](https://modelcontextprotocol.io/specification/2026-07-28/basic/authorization)
+- [Model Context Protocol, Security Best Practices](https://modelcontextprotocol.io/docs/tutorials/security/security_best_practices)
+- [RFC 8707, Resource Indicators for OAuth 2.0](https://www.rfc-editor.org/rfc/rfc8707.html)
+- [MITRE CWE-441](https://cwe.mitre.org/data/definitions/441.html)

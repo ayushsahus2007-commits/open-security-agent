@@ -5,6 +5,9 @@ title: "Advisory freshness and deployed artifact provenance"
 source_url: "https://csrc.nist.gov/pubs/sp/800/218/final"
 language: "en"
 cwe_ids: ["CWE-1104"]
+owasp_ids: ["A03:2025"]
+asvs_chapters: ["V15"]
+attack_ids: []
 review_status: "editorial"
 sha256: "2807cfdc8415a9c725c52c8b849a8b111f1347e4ffe93ac288a913bacd0c06f7"
 ---

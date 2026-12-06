@@ -5,6 +5,9 @@ title: "Sigma logsource and backend validation"
 source_url: "https://sigmahq.io/docs/basics/rules.html"
 language: "en"
 cwe_ids: []
+owasp_ids: ["A09:2025"]
+asvs_chapters: []
+attack_ids: []
 review_status: "editorial"
 sha256: "bc6537fbcb1d9122b8c42a2b1c7d7e0d1e812fc742bdc1a826e3eec3b68018de"
 ---

@@ -9,6 +9,9 @@ content_type: "synthesis"
 language: "en"
 review_status: "editorial"
 cwe_ids: ["CWE-502", "CWE-1321", "CWE-915"]
+owasp_ids: ["A08:2025"]
+asvs_chapters: ["V1", "V15"]
+attack_ids: ["T1190"]
 related_ids: ["apis-mass-assignment-data-exposure", "web-command-code-injection"]
 ---
 # Insecure deserialization, object injection and prototype pollution

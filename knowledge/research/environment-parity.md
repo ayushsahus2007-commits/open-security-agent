@@ -6,6 +6,9 @@ source_url: "https://asvs.owasp.org/"
 language: "en"
 review_status: "editorial"
 cwe_ids: []
+owasp_ids: ["A02:2025"]
+asvs_chapters: ["V13"]
+attack_ids: []
 sha256: "f728967885c7ba395a0ecc1eceb519431f655c34bf9a0ac233720c42449f3236"
 ---
 # Deployment parity and effective policy evidence

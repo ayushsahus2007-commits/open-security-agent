@@ -9,6 +9,9 @@ content_type: "synthesis"
 language: "en"
 review_status: "editorial"
 cwe_ids: ["CWE-74", "CWE-200", "CWE-400", "CWE-1427"]
+owasp_ids: ["A01:2025", "A05:2025", "A06:2025"]
+asvs_chapters: ["V1", "V2", "V8"]
+attack_ids: []
 related_ids: ["ai-prompt-injection", "ai-agent-trust", "ai-rag-injection"]
 ---
 # LLM output handling, excessive agency, data leakage and unbounded consumption

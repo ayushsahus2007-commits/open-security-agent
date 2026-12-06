@@ -11,7 +11,9 @@ description: "Review dependencies, build provenance, CI isolation, and security 
 
 ## Reference material
 
-- [SBOM and provenance](references/supply-chain-provenance-sbom.md)
-- [CI isolation and secrets](references/supply-chain-ci-secrets.md)
-- [Advisory prioritization](references/governance-cve-prioritization.md)
-- [Evidence reconciliation](references/governance-vulnerability-triage.md)
+- [SBOM, provenance and promotion of artifacts: SLSA, in-toto, Sigstore and VEX](references/supply-chain-provenance-sbom.md)
+- [CI/CD secret isolation and lifecycle: workload identity federation, scoping and fork exposure](references/supply-chain-ci-secrets.md)
+- [Prioritization with CVE, CWE, CVSS v4.0, EPSS, KEV, SSVC and reachability](references/governance-cve-prioritization.md)
+- [Reconciliation of evidence in vulnerability triage](references/governance-vulnerability-triage.md)
+- [Dependency confusion, lockfile integrity and CI trigger injection](references/supply-chain-dependency-confusion-ci-triggers.md)
+- [Release integrity: pinned actions, trusted publishing and dependency cooldowns](references/supply-chain-release-integrity-dependency-cooldowns.md)
