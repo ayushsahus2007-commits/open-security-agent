@@ -57,41 +57,54 @@
      random glyphs live in an absolutely positioned overlay on top of it,
      and the real text is only hidden (visibility) while the overlay runs.
      Glyphs change every ~55ms instead of every frame. */
+  /* Used on any [data-scramble]. data-scramble="load" runs shortly after the
+     page appears (hero); data-scramble="view" runs when it scrolls into view.
+     Both replay on hover. Spaces are kept so word breaks never move. */
   const GLYPHS = "!<>-_/[]{}=+*^?#01";
-  const scrambled = $("[data-scramble]");
-  if (scrambled && !reduced) {
-    const final = scrambled.textContent;
-    scrambled.textContent = "";
-    const real = document.createElement("span");
-    real.className = "scramble-real";
-    real.textContent = final;
-    const overlay = document.createElement("span");
-    overlay.className = "scramble-fx";
-    overlay.setAttribute("aria-hidden", "true");
-    scrambled.append(real, overlay);
-    let running = false;
-    const scramble = (duration) => {
-      if (running) return;
-      running = true;
-      scrambled.classList.add("is-scrambling");
-      const start = performance.now();
-      let lastSwap = 0;
-      const tick = (now) => {
-        const p = Math.min(1, (now - start) / duration);
-        if (now - lastSwap > 55 || p === 1) {
-          lastSwap = now;
-          const settled = Math.floor(p * final.length);
-          overlay.textContent = final.split("").map((ch, i) =>
-            i < settled ? ch : GLYPHS[(Math.random() * GLYPHS.length) | 0]).join("");
-        }
-        if (p < 1) return requestAnimationFrame(tick);
-        scrambled.classList.remove("is-scrambling");
-        running = false;
+  if (!reduced) {
+    $$("[data-scramble]").forEach((el) => {
+      const final = el.textContent;
+      el.textContent = "";
+      const real = document.createElement("span");
+      real.className = "scramble-real";
+      real.textContent = final;
+      const overlay = document.createElement("span");
+      overlay.className = "scramble-fx";
+      overlay.setAttribute("aria-hidden", "true");
+      el.append(real, overlay);
+      let running = false;
+      const scramble = (duration) => {
+        if (running) return;
+        running = true;
+        el.classList.add("is-scrambling");
+        const start = performance.now();
+        let lastSwap = 0;
+        const tick = (now) => {
+          const p = Math.min(1, (now - start) / duration);
+          if (now - lastSwap > 55 || p === 1) {
+            lastSwap = now;
+            const settled = Math.floor(p * final.length);
+            overlay.textContent = final.split("").map((ch, i) =>
+              i < settled || ch === " " ? ch : GLYPHS[(Math.random() * GLYPHS.length) | 0]).join("");
+          }
+          if (p < 1) return requestAnimationFrame(tick);
+          el.classList.remove("is-scrambling");
+          running = false;
+        };
+        requestAnimationFrame(tick);
       };
-      requestAnimationFrame(tick);
-    };
-    setTimeout(() => scramble(900), 700);
-    scrambled.addEventListener("mouseenter", () => scramble(550));
+      if (el.dataset.scramble === "view" && "IntersectionObserver" in window) {
+        const io = new IntersectionObserver(([e]) => {
+          if (!e.isIntersecting) return;
+          io.disconnect();
+          setTimeout(() => scramble(1000), 250);
+        }, { threshold: .6 });
+        io.observe(el);
+      } else {
+        setTimeout(() => scramble(900), 700);
+      }
+      el.addEventListener("mouseenter", () => scramble(550));
+    });
   }
 
   /* ---------- code rain in the hero (light: ~24fps, paused off-screen) ---------- */
@@ -212,20 +225,13 @@
     restartAuto();
   }
 
-  /* ---------- team cards: cursor spotlight + slight tilt ---------- */
-  if (finePointer && !reduced) {
+  /* ---------- team cards: colored outline follows the cursor ---------- */
+  if (finePointer) {
     $$(".member").forEach((card) => {
       card.addEventListener("pointermove", (e) => {
         const r = card.getBoundingClientRect();
-        const x = e.clientX - r.left, y = e.clientY - r.top;
-        card.style.setProperty("--mx", `${x}px`);
-        card.style.setProperty("--my", `${y}px`);
-        card.style.setProperty("--ry", `${(x / r.width - .5) * 8}deg`);
-        card.style.setProperty("--rx", `${(.5 - y / r.height) * 8}deg`);
-      });
-      card.addEventListener("pointerleave", () => {
-        card.style.setProperty("--rx", "0deg");
-        card.style.setProperty("--ry", "0deg");
+        card.style.setProperty("--mx", (e.clientX - r.left) + "px");
+        card.style.setProperty("--my", (e.clientY - r.top) + "px");
       });
     });
   }

@@ -52,6 +52,8 @@ em { color: var(--lime); font-style: normal; }
 .pill-nav a.is-active { color: var(--ink); }
 .pill-indicator { position: absolute; top: 5px; left: 0; height: calc(100% - 10px); width: 0; border-radius: 999px; background: var(--lime); box-shadow: 0 0 24px rgba(163,230,53,.45); opacity: 0; transition: transform .5s cubic-bezier(.22,1,.36,1), width .5s cubic-bezier(.22,1,.36,1), opacity .3s; }
 .nav-github { display: inline-flex; align-items: center; gap: 8px; white-space: nowrap; border: 1px solid var(--line-2); padding: 8px 14px; border-radius: 999px; font-size: .9rem; font-weight: 500; transition: border-color .25s, box-shadow .25s; }
+/* Bigger on its own: scale() changes only how it looks, not the space it takes, so the header and nav around it do not move. Anchored to the right edge. */
+.nav-github { transform: scale(1.25); transform-origin: right center; }
 .nav-github:hover { border-color: var(--lime); box-shadow: 0 0 0 4px rgba(163,230,53,.08); }
 .nav-star { color: #facc15; transition: transform .4s var(--ease); }
 .nav-github:hover .nav-star { transform: rotate(72deg) scale(1.2); }
@@ -172,29 +174,29 @@ em { color: var(--lime); font-style: normal; }
 .section-head p { color: var(--muted); max-width: 58ch; }
 
 /* team: spotlight border that follows the cursor + light tilt */
-.team-grid { display: grid; grid-template-columns: repeat(4, minmax(0,1fr)); gap: 16px; margin-top: 36px; }
-.member { position: relative; min-width: 0; border-radius: 22px; background: var(--panel); transform: perspective(900px) rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg)) translateY(var(--ty,0)); transition: transform .35s var(--ease), box-shadow .35s; }
+/* team cards: still card, colored outline that follows the cursor, and on
+   hover only the mascot steps forward and breaks out over the top edge. */
+.team-grid { display: grid; grid-template-columns: repeat(4, minmax(0,1fr)); gap: 22px; margin-top: 44px; padding-top: 18px; }
+.member { position: relative; min-width: 0; display: flex; border-radius: 22px; background: var(--panel); transition: box-shadow .35s var(--ease); }
 .member::before { /* base border */
   content: ""; position: absolute; inset: 0; border-radius: inherit; border: 1px solid var(--line); pointer-events: none;
 }
-.member::after { /* glowing border under the cursor */
+.member::after { /* colored outline under the cursor */
   content: ""; position: absolute; inset: 0; border-radius: inherit; padding: 1px; pointer-events: none; opacity: 0; transition: opacity .3s;
-  background: radial-gradient(240px circle at var(--mx,50%) var(--my,50%), var(--role), transparent 65%);
+  background: radial-gradient(260px circle at var(--mx,50%) var(--my,50%), var(--role), transparent 65%);
   -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask-composite: exclude;
 }
-.member:hover, .member:focus-within { --ty: -6px; box-shadow: 0 18px 40px rgba(0,0,0,.5); }
+.member:hover, .member:focus-within { z-index: 2; box-shadow: 0 18px 44px rgba(0,0,0,.5); }
 .member:hover::after, .member:focus-within::after { opacity: 1; }
-.member > a { display: block; height: 100%; border-radius: inherit; overflow: hidden; }
-.member-art { position: relative; display: grid; place-items: center; overflow: hidden; height: clamp(150px, 17vw, 230px); background: radial-gradient(ellipse at 50% 55%, color-mix(in srgb, var(--role) 20%, #0b120e), #0b120e 70%); }
-.member-art::after { content: ""; position: absolute; inset: 0; background: radial-gradient(200px circle at var(--mx,50%) var(--my,50%), color-mix(in srgb, var(--role) 18%, transparent), transparent 70%); opacity: 0; transition: opacity .3s; }
-.member:hover .member-art::after { opacity: 1; }
-.member-art img { height: 96%; width: auto; object-fit: contain; mix-blend-mode: lighten; transition: transform .5s var(--ease); }
-.member:hover .member-art img { transform: translateY(-6px) scale(1.07); }
-.member-copy { padding: 18px; }
-.member-copy p { color: var(--muted); margin-bottom: 0; font-size: .94rem; }
-.member-copy .role { color: var(--role); margin-bottom: 4px; font: 700 .7rem var(--mono); letter-spacing: .1em; text-transform: uppercase; }
-.member h3 { display: flex; justify-content: space-between; gap: 8px; margin-bottom: 6px; font-size: clamp(1.18rem, 1.9vw, 1.5rem); font-weight: 600; letter-spacing: -.03em; }
-.member h3 span { color: var(--role); transition: transform .3s var(--ease); }
+.member > a { display: flex; flex-direction: column; width: 100%; border-radius: inherit; }
+.member-art { position: relative; display: flex; align-items: flex-end; justify-content: center; aspect-ratio: 5 / 4; padding-top: 10px; border-radius: 22px 22px 0 0; background: radial-gradient(ellipse at 50% 62%, color-mix(in srgb, var(--role) 22%, #0b120e), #0b120e 68%); }
+.member-art img { display: block; height: 100%; width: auto; max-width: 100%; object-fit: contain; transform-origin: 50% 100%; transition: transform .55s cubic-bezier(.34,1.4,.5,1), filter .45s var(--ease); }
+.member:hover .member-art img, .member:focus-within .member-art img { transform: translateY(-4%) scale(1.22); filter: drop-shadow(0 18px 22px rgba(0,0,0,.55)) drop-shadow(0 0 26px color-mix(in srgb, var(--role) 35%, transparent)); }
+.member-copy { display: flex; flex-direction: column; flex: 1; padding: 20px 22px 24px; border-top: 1px solid var(--line); }
+.member-copy p { color: var(--muted); margin-bottom: 0; font-size: .95rem; line-height: 1.5; }
+.member-copy .role { color: var(--role); margin-bottom: 6px; font: 700 .7rem var(--mono); letter-spacing: .12em; text-transform: uppercase; }
+.member h3 { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 8px; font-size: clamp(1.2rem, 1.8vw, 1.5rem); font-weight: 600; letter-spacing: -.03em; }
+.member h3 span { color: var(--role); font-size: .85em; transition: transform .3s var(--ease); }
 .member:hover h3 span { transform: translate(3px,-3px); }
 
 /* workflow line that draws itself */
@@ -304,16 +306,12 @@ em { color: var(--lime); font-style: normal; }
   .hero-visual { min-height: 360px; }
   .deck { width: 190px; }
   .team-grid { gap: 10px; }
-  .member-copy { padding: 12px; }
+  .member-copy { padding: 14px 14px 16px; }
   .member-copy p { font-size: .86rem; }
-  .member-art { height: 132px; }
   .tabs { width: 100%; }
   .tabs button { flex: 1; padding: 9px 8px; font-size: .78rem; }
   .terminal-bar { flex-wrap: wrap; }
   .terminal-title { flex-basis: calc(100% - 60px); }
-}
-@media (hover: none) {
-  .member { --rx: 0deg !important; --ry: 0deg !important; }
 }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { scroll-behavior: auto !important; animation: none !important; transition: none !important; }
