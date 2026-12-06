@@ -19,4 +19,4 @@ pip install open-security-agent
 open-security-agent search "SQL injection"
 ```
 
-Before the first PyPI release, use `uvx --from git+https://github.com/iannini25/open-security-agent.git open-security-agent demo`.
+Before the first PyPI release, use `uvx --from git+https://github.com/iannini25/open-security-agent.git@v0.5.0 open-security-agent demo`.

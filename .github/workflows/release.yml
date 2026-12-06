@@ -1,0 +1,63 @@
+name: Release
+on:
+  push:
+    tags: ['v*']
+permissions:
+  contents: read
+jobs:
+  release:
+    if: github.repository == 'iannini25/open-security-agent'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      id-token: write
+      attestations: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.12'
+      - name: Check that the tag matches the package version
+        env:
+          TAG: ${{ github.ref_name }}
+        run: |
+          python - <<'PY'
+          import os, pathlib, tomllib
+          from open_security_agent import __version__
+          version = tomllib.loads(pathlib.Path("pyproject.toml").read_text())["project"]["version"]
+          if not "v" + version == "v" + __version__ == os.environ["TAG"]:
+              raise SystemExit("Tag does not match the package version")
+          PY
+      - name: Test, build and smoke-test the wheel
+        run: |
+          python -m pip install -r requirements-release.txt
+          python tools/verify_release.py
+          python -m unittest discover -s tests
+          python -m build
+          python -m twine check --strict dist/*
+          python -m venv "$RUNNER_TEMP/smoke"
+          "$RUNNER_TEMP/smoke/bin/python" -m pip install --no-index dist/*.whl
+          cd "$RUNNER_TEMP"
+          smoke/bin/open-security-agent search "post-quantum ML-KEM"
+          smoke/bin/open-security-agent demo
+          cd "$GITHUB_WORKSPACE/dist" && sha256sum * > SHA256SUMS
+      - uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
+        with:
+          subject-path: |
+            dist/*.whl
+            dist/*.tar.gz
+      - name: Publish the GitHub release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.ref_name }}
+        run: |
+          python - <<'PY' > "$RUNNER_TEMP/notes.md"
+          import os, pathlib, re
+          text = pathlib.Path("CHANGELOG.md").read_text()
+          version = os.environ["TAG"].lstrip("v")
+          match = re.search(rf"^## {re.escape(version)}\b.*?\n(.*?)(?=^## |\Z)", text, re.S | re.M)
+          print(match[1].strip() if match else f"Release {version}")
+          PY
+          gh release create "$TAG" dist/* --title "$TAG" --notes-file "$RUNNER_TEMP/notes.md" --verify-tag

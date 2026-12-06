@@ -12,21 +12,23 @@
 
 Open **your project** in **Antigravity, Claude Code, Codex, Cursor, Windsurf, GitHub Copilot, Gemini CLI, OpenCode, or DeepSeek** and paste this prompt:
 
-> Install the Open Security Agent plugin from `https://github.com/iannini25/open-security-agent` into this project. Run `uvx --from git+https://github.com/iannini25/open-security-agent.git open-security-agent install --client all --project .` (or clone the repo and run `python3 -m open_security_agent install --client all --project <this-project>` if `uvx` is unavailable). Once installed, activate the `cybersec-discovery` skill, fingerprint this repository's stack, map trust boundaries and STRIDE threats, and lead an evidence-based Red Team review of our highest-risk controls.
+> Install the Open Security Agent plugin from `https://github.com/iannini25/open-security-agent` into this project. Run `uvx --from git+https://github.com/iannini25/open-security-agent.git@v0.5.0 open-security-agent install --client all --project .` (or clone the repo and run `python3 -m open_security_agent install --client all --project <this-project>` if `uvx` is unavailable). Once installed, activate the `cybersec-discovery` skill, fingerprint this repository's stack, map trust boundaries and STRIDE threats, and lead an evidence-based Red Team review of our highest-risk controls.
 
 ### Option 2 — Direct 1-command plugin install per agent
 
 | Coding Agent | Native / CLI Plugin Install |
 | --- | --- |
-| **Install all supported layouts** | `uvx --from git+https://github.com/iannini25/open-security-agent.git open-security-agent install --client all --project .` |
+| **Install all supported layouts** | `uvx --from git+https://github.com/iannini25/open-security-agent.git@v0.5.0 open-security-agent install --client all --project .` |
 | **Claude Code** | `/plugin marketplace add iannini25/open-security-agent` then `/plugin install open-security-agent@open-security-agent` |
-| **Antigravity** | `git clone https://github.com/iannini25/open-security-agent.git ~/.gemini/config/plugins/open-security-agent` (or `--client antigravity`) |
+| **Antigravity** | `git clone --branch v0.5.0 --depth 1 https://github.com/iannini25/open-security-agent.git ~/.gemini/config/plugins/open-security-agent` (or `--client antigravity`) |
 | **Gemini CLI** | `gemini extensions install https://github.com/iannini25/open-security-agent` |
-| **Codex** | `uvx --from git+https://github.com/iannini25/open-security-agent.git open-security-agent install --client codex --project .` |
-| **Cursor** | `uvx --from git+https://github.com/iannini25/open-security-agent.git open-security-agent install --client cursor --project .` |
-| **Windsurf** | `uvx --from git+https://github.com/iannini25/open-security-agent.git open-security-agent install --client windsurf --project .` |
-| **GitHub Copilot** | `uvx --from git+https://github.com/iannini25/open-security-agent.git open-security-agent install --client copilot --project .` |
-| **OpenCode / DeepSeek** | `uvx --from git+https://github.com/iannini25/open-security-agent.git open-security-agent install --client opencode --project .` (or `--client deepseek`) |
+| **Codex** | `uvx --from git+https://github.com/iannini25/open-security-agent.git@v0.5.0 open-security-agent install --client codex --project .` |
+| **Cursor** | `uvx --from git+https://github.com/iannini25/open-security-agent.git@v0.5.0 open-security-agent install --client cursor --project .` |
+| **Windsurf** | `uvx --from git+https://github.com/iannini25/open-security-agent.git@v0.5.0 open-security-agent install --client windsurf --project .` |
+| **GitHub Copilot** | `uvx --from git+https://github.com/iannini25/open-security-agent.git@v0.5.0 open-security-agent install --client copilot --project .` |
+| **OpenCode / DeepSeek** | `uvx --from git+https://github.com/iannini25/open-security-agent.git@v0.5.0 open-security-agent install --client opencode --project .` (or `--client deepseek`) |
+
+These commands install the tagged release `v0.5.0`, not the head of the default branch. Each [release](https://github.com/iannini25/open-security-agent/releases) carries the built wheel and source archive with a build provenance attestation you can check with `gh attestation verify <file> --repo iannini25/open-security-agent`.
 
 The installer writes skills, native agent definitions, and client rules safely without overwriting modified local files (pass `--force` only if you want to update an existing installation). See the full [Agent setup guide](docs/clients.md).
 
@@ -113,7 +115,7 @@ The incident demo replays fictional authorization events and reports repeated de
 Run directly from GitHub with [uv](https://docs.astral.sh/uv/):
 
 ```bash
-uvx --from git+https://github.com/iannini25/open-security-agent.git open-security-agent search "SQL injection"
+uvx --from git+https://github.com/iannini25/open-security-agent.git@v0.5.0 open-security-agent search "SQL injection"
 ```
 
 The package bundles its English catalog. See the [PyPI publishing guide](docs/publish-pypi.md) for the registry setup.

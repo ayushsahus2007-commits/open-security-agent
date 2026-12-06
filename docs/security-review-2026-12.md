@@ -68,3 +68,25 @@ Quantum hardware offers no practical gain for a review toolkit that runs on a de
 ## Method and limits
 
 Three read-only passes produced the findings: a code and pipeline review with reproduction scripts, a catalog audit that read 85 of 98 notes in full, and a standards survey from primary sources. Each code fix has a regression test, and the suite runs on Linux and Windows in CI. Facts in the new notes come from sources fetched during the survey; every external link in them was checked. The MCP server was exercised through its test suite, not against a live client. The catalog audit judged content by reading and did not measure retrieval quality beyond the benchmark.
+
+## Status at release 0.5.0
+
+Closed since this review was written:
+
+- Item 1: documented install commands use the tagged release, a test fails if one runs the default branch, and each release carries the wheel and source archive with a build provenance attestation.
+- Items 2 and 3: the 62 older notes are rewritten in the current layout with matching references. No note carries `CWE 5.0`.
+- Item 4: skills bundle the current notes, a test keeps the copies in sync, and the discovery skill names only skills that exist.
+- Item 5: notes now cover TLS configuration and certificate lifecycle, key management, secrets management, passkeys, cloud IAM escalation paths, container escape, model supply chain, ransomware resilience, LGPD and GDPR, and side channels. 99 distinct ATT&CK techniques are mapped, each checked against attack.mitre.org.
+- Item 6: every note declares OWASP Top 10:2025, ASVS 5.0 and ATT&CK mappings. See [standards coverage](standards-coverage.md).
+- Item 7, in part: `crypto-inventory` scans directories, exports a CycloneDX 1.7 CBOM and reads TLS and SSH handshake evidence.
+- Item 11, in part: releases are attested. There is still no SBOM for the package.
+
+New evidence: three [case studies](case-studies/README.md) on public projects. They found that a directory inventory stopped after 250 files, which is fixed, and list what the tool still misses.
+
+Still open:
+
+- The package is not on PyPI. Publishing needs the maintainer to register the trusted publisher described in [the publishing guide](publish-pypi.md).
+- The Kubernetes review reads workload kinds only. RBAC, Service and Secret objects are not reviewed, and YAML must be converted to JSON first.
+- `crypto-inventory` matches names. It does not see key sizes, algorithm-confusion bugs or names that appear only in comments.
+- Items 8, 9, 12 and 13 above are unchanged. Retrieval queries still do not cover every domain.
+- No use by an outside team has been reported yet.
