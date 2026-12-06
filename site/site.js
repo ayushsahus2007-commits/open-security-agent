@@ -1,28 +1,301 @@
-const copyButton = document.querySelector("#copy");
-const command = document.querySelector("#cmd");
-const status = document.querySelector("#copy-status");
+/* Open Security Agent — site interactions. Vanilla JS, no dependencies.
+   Everything decorative is skipped under prefers-reduced-motion. */
+(() => {
+  const root = document.documentElement;
+  root.classList.remove("no-js");
+  const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const finePointer = matchMedia("(hover: hover) and (pointer: fine)").matches;
+  const $ = (s, el = document) => el.querySelector(s);
+  const $$ = (s, el = document) => [...el.querySelectorAll(s)];
 
-copyButton.hidden = false;
-copyButton.addEventListener("click", async () => {
-  try {
-    await navigator.clipboard.writeText(command.textContent);
-    status.textContent = "Copied.";
-  } catch {
-    const selection = window.getSelection();
-    if (selection) selection.selectAllChildren(command);
-    status.textContent = "Command selected. Copy it with your keyboard.";
+  /* ---------- header: glass on scroll ---------- */
+  const header = $(".header");
+  const onScroll = () => header.classList.toggle("is-scrolled", scrollY > 12);
+  addEventListener("scroll", onScroll, { passive: true });
+  onScroll();
+
+  /* ---------- pill nav: sliding indicator + scrollspy ---------- */
+  const nav = $(".pill-nav");
+  const indicator = $(".pill-indicator");
+  const links = $$(".pill-nav a");
+  let active = null;
+  const moveIndicator = (link) => {
+    if (!link) { indicator.style.opacity = 0; return; }
+    indicator.style.opacity = 1;
+    indicator.style.width = link.offsetWidth + "px";
+    indicator.style.transform = `translateX(${link.offsetLeft}px)`;
+  };
+  const setActive = (id) => {
+    active = links.find((a) => a.dataset.spy === id) || null;
+    links.forEach((a) => a.classList.toggle("is-active", a === active));
+    moveIndicator(active);
+  };
+  links.forEach((a) => a.addEventListener("mouseenter", () => moveIndicator(a)));
+  nav.addEventListener("mouseleave", () => moveIndicator(active));
+  addEventListener("resize", () => moveIndicator(active));
+  if ("IntersectionObserver" in window) {
+    const spy = new IntersectionObserver((entries) => {
+      for (const e of entries) if (e.isIntersecting) setActive(e.target.id);
+    }, { rootMargin: "-45% 0px -50% 0px" });
+    ["agents", "team", "workflow"].forEach((id) => spy.observe(document.getElementById(id)));
+    new IntersectionObserver(([e]) => { if (e.isIntersecting) setActive(null); }, { threshold: .6 }).observe($(".hero"));
   }
-});
 
-if ("IntersectionObserver" in window && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
-  const observer = new IntersectionObserver((entries) => {
-    for (const entry of entries) {
-      if (!entry.isIntersecting) continue;
-      entry.target.classList.add("revealed");
-      observer.unobserve(entry.target);
+  /* ---------- cursor spotlight on grids ---------- */
+  if (finePointer) {
+    $$("[data-spotlight]").forEach((el) => {
+      el.addEventListener("pointermove", (e) => {
+        const r = el.getBoundingClientRect();
+        el.style.setProperty("--mx", `${e.clientX - r.left}px`);
+        el.style.setProperty("--my", `${e.clientY - r.top}px`);
+      });
+    });
+  }
+
+  /* ---------- decrypting headline word ---------- */
+  const GLYPHS = "!<>-_\\/[]{}=+*^?#01ABCDEF";
+  const scramble = (el, duration = 1100) => {
+    const final = el.textContent;
+    const start = performance.now();
+    const tick = (now) => {
+      const p = Math.min(1, (now - start) / duration);
+      const settled = Math.floor(p * final.length);
+      el.textContent = final.split("").map((ch, i) =>
+        i < settled || ch === " " ? ch : GLYPHS[(Math.random() * GLYPHS.length) | 0]).join("");
+      if (p < 1) requestAnimationFrame(tick); else el.textContent = final;
+    };
+    requestAnimationFrame(tick);
+  };
+  const scrambled = $("[data-scramble]");
+  if (scrambled && !reduced) {
+    scrambled.style.minWidth = scrambled.offsetWidth + "px";
+    setTimeout(() => scramble(scrambled), 350);
+    scrambled.addEventListener("mouseenter", () => scramble(scrambled, 600));
+  }
+
+  /* ---------- code rain in the hero (light: ~24fps, paused off-screen) ---------- */
+  const canvas = $(".rain");
+  if (canvas && !reduced) {
+    const ctx = canvas.getContext("2d");
+    const chars = "01<>/{}#$_=+;:アイウエオカキクケコ".split("");
+    const size = 15;
+    let cols = [], w = 0, h = 0, visible = true, last = 0;
+    const resize = () => {
+      const dpr = Math.min(devicePixelRatio || 1, 2);
+      w = canvas.offsetWidth; h = canvas.offsetHeight;
+      canvas.width = w * dpr; canvas.height = h * dpr;
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      cols = Array.from({ length: Math.ceil(w / size) }, () => Math.random() * -h / size);
+    };
+    const draw = (t) => {
+      requestAnimationFrame(draw);
+      if (!visible || t - last < 42) return;
+      last = t;
+      ctx.fillStyle = "rgba(14,21,17,.22)";
+      ctx.fillRect(0, 0, w, h);
+      ctx.font = `${size - 2}px "JetBrains Mono", monospace`;
+      cols.forEach((y, i) => {
+        const ch = chars[(Math.random() * chars.length) | 0];
+        ctx.fillStyle = Math.random() > .975 ? "#d9f99d" : "rgba(163,230,53,.55)";
+        ctx.fillText(ch, i * size, y * size);
+        cols[i] = y * size > h && Math.random() > .975 ? 0 : y + 1;
+      });
+    };
+    resize();
+    addEventListener("resize", resize);
+    new IntersectionObserver(([e]) => { visible = e.isIntersecting; }).observe(canvas);
+    document.addEventListener("visibilitychange", () => { visible = !document.hidden; });
+    requestAnimationFrame(draw);
+  }
+
+  /* ---------- draggable mascot deck ---------- */
+  const deck = $(".deck");
+  if (deck) {
+    const cards = $$(".deck-card", deck);
+    let order = cards.map((_, i) => i);
+    const layout = () => order.forEach((cardIndex, pos) => {
+      const c = cards[cardIndex];
+      c.style.setProperty("--i", Math.min(pos, 3));
+      c.dataset.pos = pos === 0 ? "0" : pos > 3 ? "hidden" : String(pos);
+      c.setAttribute("aria-hidden", pos === 0 ? "false" : "true");
+    });
+    const next = (dir = 1) => {
+      const front = cards[order[0]];
+      if (dir > 0) {
+        front.classList.add("is-flying");
+        front.style.transform = `translate(${reduced ? 0 : 140}px, -20px) rotate(18deg)`;
+        front.style.opacity = "0";
+        setTimeout(() => {
+          front.classList.remove("is-flying");
+          front.style.transform = ""; front.style.opacity = "";
+          order.push(order.shift());
+          layout();
+        }, reduced ? 0 : 260);
+      } else {
+        order.unshift(order.pop());
+        layout();
+      }
+    };
+    layout();
+
+    let startX = 0, dx = 0, dragging = false, moved = false;
+    deck.addEventListener("pointerdown", (e) => {
+      dragging = true; moved = false; startX = e.clientX; dx = 0;
+      deck.setPointerCapture(e.pointerId);
+      deck.classList.add("is-dragging");
+      cards[order[0]].style.transition = "none";
+    });
+    deck.addEventListener("pointermove", (e) => {
+      if (!dragging) return;
+      dx = e.clientX - startX;
+      if (Math.abs(dx) > 4) moved = true;
+      cards[order[0]].style.transform = `translateX(${dx}px) rotate(${dx / 14}deg)`;
+    });
+    const release = () => {
+      if (!dragging) return;
+      dragging = false;
+      deck.classList.remove("is-dragging");
+      const front = cards[order[0]];
+      front.style.transition = "";
+      if (!moved) { front.style.transform = ""; next(1); }
+      else if (Math.abs(dx) > 70) { front.style.transform = ""; dx > 0 ? next(1) : next(-1); }
+      else front.style.transform = "";
+      restartAuto();
+    };
+    deck.addEventListener("pointerup", release);
+    deck.addEventListener("pointercancel", release);
+    deck.addEventListener("keydown", (e) => {
+      if (e.key === "ArrowRight" || e.key === "Enter" || e.key === " ") { e.preventDefault(); next(1); restartAuto(); }
+      if (e.key === "ArrowLeft") { e.preventDefault(); next(-1); restartAuto(); }
+    });
+
+    let timer = null, hovering = false;
+    const restartAuto = () => {
+      clearInterval(timer);
+      if (reduced) return;
+      timer = setInterval(() => { if (!hovering && !document.hidden) next(1); }, 3400);
+    };
+    deck.addEventListener("mouseenter", () => { hovering = true; });
+    deck.addEventListener("mouseleave", () => { hovering = false; });
+    deck.addEventListener("focus", () => { hovering = true; });
+    deck.addEventListener("blur", () => { hovering = false; });
+    restartAuto();
+  }
+
+  /* ---------- team cards: cursor spotlight + slight tilt ---------- */
+  if (finePointer && !reduced) {
+    $$(".member").forEach((card) => {
+      card.addEventListener("pointermove", (e) => {
+        const r = card.getBoundingClientRect();
+        const x = e.clientX - r.left, y = e.clientY - r.top;
+        card.style.setProperty("--mx", `${x}px`);
+        card.style.setProperty("--my", `${y}px`);
+        card.style.setProperty("--ry", `${(x / r.width - .5) * 8}deg`);
+        card.style.setProperty("--rx", `${(.5 - y / r.height) * 8}deg`);
+      });
+      card.addEventListener("pointerleave", () => {
+        card.style.setProperty("--rx", "0deg");
+        card.style.setProperty("--ry", "0deg");
+      });
+    });
+  }
+
+  /* ---------- magnetic buttons ---------- */
+  if (finePointer && !reduced) {
+    $$("[data-magnetic]").forEach((b) => {
+      b.style.transition = "transform .35s cubic-bezier(.2,.8,.2,1)";
+      b.addEventListener("pointermove", (e) => {
+        const r = b.getBoundingClientRect();
+        b.style.transform = `translate(${(e.clientX - r.left - r.width / 2) * .16}px, ${(e.clientY - r.top - r.height / 2) * .28}px)`;
+      });
+      b.addEventListener("pointerleave", () => { b.style.transform = ""; });
+    });
+  }
+
+  /* ---------- reveal / stagger / workflow line ---------- */
+  $$("[data-stagger]").forEach((g) => [...g.children].forEach((c, k) => c.style.setProperty("--k", k % 4)));
+  $$(".flow-step").forEach((s, k) => s.style.setProperty("--k", k));
+  const show = (el) => {
+    el.classList.add("is-in");
+    if (el.id === "demo") runTerminal();
+  };
+  if ("IntersectionObserver" in window && !reduced) {
+    const io = new IntersectionObserver((entries) => {
+      for (const e of entries) if (e.isIntersecting) { show(e.target); io.unobserve(e.target); }
+    }, { threshold: .18 });
+    $$("[data-reveal], [data-stagger], [data-flow]").forEach((el) => io.observe(el));
+  } else {
+    $$("[data-reveal], [data-stagger], [data-flow]").forEach((el) => el.classList.add("is-in"));
+  }
+
+  /* ---------- assessment mode tabs ---------- */
+  const tablist = $(".tabs");
+  if (tablist) {
+    const tabs = $$("[role=tab]", tablist);
+    const tabIndicator = $(".tab-indicator", tablist);
+    const select = (tab, focus) => {
+      tabs.forEach((t) => {
+        const on = t === tab;
+        t.setAttribute("aria-selected", on);
+        t.tabIndex = on ? 0 : -1;
+        document.getElementById(t.getAttribute("aria-controls")).hidden = !on;
+      });
+      tabIndicator.style.width = tab.offsetWidth + "px";
+      tabIndicator.style.transform = `translateX(${tab.offsetLeft}px)`;
+      if (focus) tab.focus();
+    };
+    tabs.forEach((t, i) => {
+      t.addEventListener("click", () => select(t));
+      t.addEventListener("keydown", (e) => {
+        if (e.key === "ArrowRight") select(tabs[(i + 1) % tabs.length], true);
+        if (e.key === "ArrowLeft") select(tabs[(i - 1 + tabs.length) % tabs.length], true);
+      });
+    });
+    const current = () => tabs.find((t) => t.getAttribute("aria-selected") === "true");
+    select(current());
+    addEventListener("resize", () => select(current()));
+    document.fonts && document.fonts.ready.then(() => select(current()));
+  }
+
+  /* ---------- terminal: type the command, then print results ---------- */
+  const terminal = $("#demo");
+  const cmd = $("#cmd");
+  const fullCmd = cmd.textContent;
+  const lines = $$(".terminal-result, .caption", terminal);
+  let typing = false;
+  function runTerminal() {
+    if (typing || reduced) return;
+    typing = true;
+    terminal.classList.add("is-typing");
+    lines.forEach((l) => l.classList.remove("is-shown"));
+    cmd.textContent = "";
+    let i = 0;
+    const type = () => {
+      cmd.textContent = fullCmd.slice(0, ++i);
+      if (i < fullCmd.length) return setTimeout(type, 28 + Math.random() * 40);
+      lines.forEach((l, k) => setTimeout(() => {
+        l.classList.add("is-shown");
+        if (k === lines.length - 1) { terminal.classList.remove("is-typing"); typing = false; }
+      }, 450 + k * 380));
+    };
+    setTimeout(type, 300);
+  }
+  const replay = $("#replay");
+  if (!reduced) { replay.hidden = false; replay.addEventListener("click", runTerminal); }
+
+  const copyButton = $("#copy");
+  const status = $("#copy-status");
+  copyButton.hidden = false;
+  copyButton.addEventListener("click", async () => {
+    try {
+      await navigator.clipboard.writeText(fullCmd);
+      status.textContent = "Copied.";
+      copyButton.textContent = "Copied ✓";
+      setTimeout(() => { copyButton.textContent = "Copy command"; }, 1600);
+    } catch {
+      const selection = getSelection();
+      if (selection) selection.selectAllChildren(cmd);
+      status.textContent = "Command selected. Copy it with your keyboard.";
     }
-  }, { threshold: 0.15 });
-  for (const element of document.querySelectorAll(".section-heading, .member, .steps, .terminal")) {
-    observer.observe(element);
-  }
-}
+  });
+})();
