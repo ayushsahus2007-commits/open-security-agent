@@ -154,11 +154,21 @@ em { color: var(--lime); font-style: normal; }
 .marquee { overflow: hidden; -webkit-mask-image: linear-gradient(90deg, transparent, #000 14%, #000 86%, transparent); mask-image: linear-gradient(90deg, transparent, #000 14%, #000 86%, transparent); }
 /* Same spot as before (beside the heading), bigger logos, and the loop
    never stops: no pause on hover, and it keeps running under reduced motion. */
-.marquee-track { display: flex; gap: 14px; width: max-content; list-style: none; padding: 8px 0; margin: 0; animation: marquee 30s linear infinite !important; }
-.marquee-track li { display: inline-flex; align-items: center; gap: 14px; padding: 18px 26px 18px 20px; border: 1px solid var(--line-2); border-radius: 18px; background: var(--ink); font-size: 1.12rem; font-weight: 500; letter-spacing: -.015em; white-space: nowrap; transition: border-color .25s, box-shadow .25s; }
-.marquee-track li img { width: 44px; height: 44px; object-fit: contain; }
-.marquee-track li:hover { border-color: var(--lime); box-shadow: 0 0 26px rgba(163,230,53,.12); }
-.plus { display: grid; place-items: center; width: 44px; height: 44px; color: var(--lime); font: 600 2rem/1 var(--mono); }
+.marquee { padding-block: 14px; }
+/* Logos only. Spacing is a margin on each item (not flex gap) so the -50%
+   loop lands exactly on the copy. On hover the logo grows into a pill that
+   reveals the name; the pill is absolutely positioned, so it floats over the
+   neighbours and never changes the track width (no jump in the loop). */
+.marquee-track { display: flex; width: max-content; list-style: none; padding: 0; margin: 0; animation: marquee 30s linear infinite !important; }
+.marquee-track li { position: relative; flex: 0 0 auto; width: 58px; height: 58px; margin-right: 52px; }
+.marquee-track li:hover { z-index: 3; }
+.chip { position: absolute; top: -10px; left: -10px; display: flex; align-items: center; padding: 10px; border-radius: 999px; white-space: nowrap; background: transparent; transition: background .35s var(--ease), box-shadow .35s var(--ease); }
+.chip img, .chip .plus { width: 58px; height: 58px; flex: 0 0 58px; object-fit: contain; transition: transform .35s var(--ease); }
+.agent-name { max-width: 0; overflow: hidden; opacity: 0; margin-left: 0; font-size: 1.12rem; font-weight: 500; letter-spacing: -.015em; color: var(--text); transition: max-width .4s var(--ease), opacity .3s, margin-left .4s var(--ease), padding-right .4s var(--ease); }
+.marquee-track li:hover .chip { background: var(--panel-2); box-shadow: 0 0 0 1px rgba(163,230,53,.35), 0 10px 30px rgba(0,0,0,.45); }
+.marquee-track li:hover .chip img { transform: scale(.9); }
+.marquee-track li:hover .agent-name { max-width: 220px; opacity: 1; margin-left: 12px; padding-right: 14px; }
+.plus { display: grid; place-items: center; color: var(--lime); font: 600 2.6rem/1 var(--mono); }
 
 /* ---------- sections ---------- */
 .section { margin-top: clamp(80px, 10vw, 140px); }
