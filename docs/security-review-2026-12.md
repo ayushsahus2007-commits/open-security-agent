@@ -21,6 +21,7 @@ This review covered the Python package, the MCP server, the installer, the CI an
 - Dependabot proposes action and pip updates after a seven-day cooldown.
 - CodeQL scans Python, JavaScript and the workflows on push, on pull requests and weekly.
 - A Windows job runs the suite and a scoped command through a pipe.
+- The first six Dependabot updates were reviewed and merged: each pinned commit was matched to its signed upstream release tag, and the suite passed on Linux and Windows with all of them together.
 - A test rebuilds the catalog from the notes and compares it with the committed SQLite file.
 - Private vulnerability reporting and Dependabot alerts are enabled. `SECURITY.md` states scope, supported versions and what the evidence digests prove.
 
@@ -28,7 +29,7 @@ This review covered the Python package, the MCP server, the installer, the CI an
 
 - Seven notes were added: post-quantum migration, cryptographic inventory and crypto-agility, algorithm selection and password hashing, MCP tool poisoning and server trust, agent memory poisoning and exfiltration, release integrity and dependency cooldowns, and HTTP request smuggling. The catalog indexes 112 notes and the retrieval benchmark has 48 cases.
 - `crypto-inventory` (CLI and MCP) lists cryptographic algorithm names in one scoped text file and classes each as quantum-vulnerable, classically weak, pre-standard post-quantum, post-quantum or hybrid key exchange. It reports a label and a line number and never echoes the source.
-- The adaptive checklist has a post-quantum readiness item.
+- Post-quantum readiness is a baseline of every review. "Cryptography and post-quantum readiness" is a review area in every coverage ledger and assessment plan, so leaving it out shows as not reviewed. The Red, Yellow, Purple, Security Review and Security Builder briefs, the shared agent rules, the discovery skill, the checklist and the roadmap require a cryptographic inventory, treat classical-only key exchange for long-lived data as a finding, and require crypto-agile, hybrid or post-quantum designs for new work.
 - Corrupted terms were fixed in three notes (`seccomp`, `kubelet`, `handshake`).
 
 The suite grew from 59 to 77 tests.
@@ -56,7 +57,7 @@ The suite grew from 59 to 77 tests.
 11. Release artifacts carry no build provenance or signature, and there is no SBOM for the package.
 12. Release build tools are version-pinned but not hash-pinned.
 13. The browser review tool launches Chromium without requesting the sandbox explicitly. This was read, not tested.
-14. The GitHub Pages copy of the site fails to deploy intermittently with "try again later". The project site is served from the custom domain and is unaffected.
+14. The GitHub Pages copy of the site fails to deploy with "try again later" when several pushes land within a few minutes. Re-running the job succeeds. The project site is served from the custom domain and is unaffected.
 
 ## Quantum computing and this toolkit
 
