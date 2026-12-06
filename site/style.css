@@ -57,13 +57,19 @@ em { color: var(--lime); font-style: normal; }
 .nav-github:hover .nav-star { transform: rotate(72deg) scale(1.2); }
 
 /* ---------- buttons ---------- */
-.btn { display: inline-flex; align-items: center; gap: 14px; padding: 6px 6px 6px 22px; border-radius: 999px; background: var(--text); color: var(--ink); font-weight: 600; box-shadow: 0 10px 30px rgba(163,230,53,.12); will-change: transform; }
+/* Signature button: on hover the lime GitHub circle grows from the right
+   until it fills the whole pill. The fill is a pseudo-element anchored to
+   the icon's position, so text and icon stay on top and nothing reflows. */
+.btn { position: relative; isolation: isolate; overflow: hidden; display: inline-flex; align-items: center; gap: 14px; padding: 6px 6px 6px 22px; border-radius: 999px; background: var(--text); color: var(--ink); font-weight: 600; box-shadow: 0 10px 30px rgba(163,230,53,.12); will-change: transform; }
+.btn::before { content: ""; position: absolute; z-index: -1; top: 6px; right: 6px; width: 40px; height: calc(100% - 12px); border-radius: 999px; background: var(--lime); transition: width .55s cubic-bezier(.65,0,.25,1), top .55s cubic-bezier(.65,0,.25,1), right .55s cubic-bezier(.65,0,.25,1), height .55s cubic-bezier(.65,0,.25,1); }
+.btn:hover::before, .btn:focus-visible::before { top: 0; right: 0; width: 100%; height: 100%; }
+.btn:hover { box-shadow: 0 14px 40px rgba(163,230,53,.32); }
 .btn-label { position: relative; display: block; height: 1.4em; overflow: hidden; line-height: 1.4; }
 .btn-label > span { display: block; transition: transform .45s var(--ease); }
-.btn:hover .btn-label > span { transform: translateY(-100%); }
-.btn-ic { display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%; background: var(--lime); transition: transform .45s var(--ease), background .3s; }
+.btn:hover .btn-label > span, .btn:focus-visible .btn-label > span { transform: translateY(-100%); }
+.btn-ic { display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%; background: transparent; transition: transform .5s var(--ease); }
 .btn-ic img { filter: brightness(0); }
-.btn:hover .btn-ic { transform: rotate(-20deg) scale(1.06); background: var(--lime-2); }
+.btn:hover .btn-ic, .btn:focus-visible .btn-ic { transform: rotate(-12deg) scale(1.08); }
 .quiet-link { display: inline-flex; align-items: center; gap: 8px; font-weight: 500; color: var(--muted); padding-block: 4px; background: linear-gradient(var(--lime), var(--lime)) 0 100% / 0 1px no-repeat; transition: color .25s, background-size .35s var(--ease); }
 .quiet-link span { color: var(--lime); transition: transform .25s var(--ease); }
 .quiet-link:hover { color: var(--text); background-size: 100% 1px; }
@@ -248,7 +254,10 @@ em { color: var(--lime); font-style: normal; }
 .footer-links { display: flex; flex-wrap: wrap; gap: 8px 24px; }
 .footer-links a { display: inline-flex; align-items: center; gap: 8px; color: var(--muted); font-size: .92rem; transition: color .2s; }
 .footer-links a:hover { color: var(--lime); }
-.wordmark { margin: 0 0 -.2em; text-align: center; white-space: nowrap; font: 700 clamp(2.6rem, 9.6vw, 10rem)/1 var(--mono); letter-spacing: -.06em; color: transparent; -webkit-text-stroke: 1px var(--line-2); background: linear-gradient(180deg, rgba(163,230,53,.14), transparent 70%); -webkit-background-clip: text; background-clip: text; user-select: none; }
+/* Solid tone-on-tone fill (no outline, so glyphs never overlap), zero
+   tracking for the monospace, sized so 19 characters fit the viewport,
+   and fully visible including the underscores. */
+.wordmark { margin: 0; padding: 8px 0 22px; text-align: center; white-space: nowrap; overflow: hidden; font: 700 min(8.1vw, 9.5rem)/1.1 var(--mono); letter-spacing: 0; color: transparent; background: linear-gradient(180deg, #1f3122 0%, #121c15 85%); -webkit-background-clip: text; background-clip: text; user-select: none; }
 
 /* reveal */
 [data-reveal] { opacity: 0; transform: translateY(28px); transition: opacity .8s var(--ease), transform .8s var(--ease); }
