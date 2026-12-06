@@ -21,7 +21,7 @@ sha256: "a09d035e20c26aeb268f9c213066eccde415b06d01d04575a0482aa2ea59a5b5"
 
 ## Technical overview and architecture
 
-Namespaces and cgroups isolate resources, capabilities and secump reduce authority, admission valida spec and kubet implements execution.
+Namespaces and cgroups isolate resources, capabilities and seccomp reduce authority, admission validates the spec and the kubelet implements execution.
 
 ## Prerequisites
 
