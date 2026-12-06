@@ -15,7 +15,7 @@ related_ids: ["cryptography-crypto-agility-inventory", "cryptography-algorithm-s
 
 ## Control objective
 
-A large quantum computer running Shor's algorithm breaks RSA, finite-field and elliptic-curve Diffie-Hellman, ECDSA and EdDSA. No such machine exists today, but traffic recorded now can be decrypted later (harvest now, decrypt later). Any data that must stay confidential beyond the migration date is therefore already exposed if its key exchange is classical. Migrate key establishment first, then signatures. NIST IR 8547 deprecates the quantum-vulnerable public-key algorithms after 2030 and disallows them after 2035. The UK NCSC asks for discovery and a plan by 2028, priority migrations by 2031 and completion by 2035.
+A large quantum computer running Shor's algorithm breaks RSA, finite-field and elliptic-curve Diffie-Hellman, ECDSA and EdDSA. No such machine exists today, but traffic recorded now can be decrypted later (harvest now, decrypt later). Any data that must stay confidential beyond the migration date is therefore already exposed if its key exchange is classical. Migrate key establishment first, then signatures. NIST IR 8547 deprecates the quantum-vulnerable public-key algorithms after 2030 and disallows them after 2035. The UK NCSC asks for discovery and a plan by 2028, priority migrations by 2031 and completion by 2035. Treat this as a baseline for every review: a system with no cryptographic inventory, or with classical-only key exchange for long-lived secrets and no dated plan, has an open finding.
 
 ## Architecture and review signals
 

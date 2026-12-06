@@ -85,7 +85,7 @@ python3 -m open_security_agent crypto-inventory service-config.txt --scope examp
 python3 -m open_security_agent retrieve "How do we plan a post-quantum migration?" --domain cryptography
 ```
 
-A name match is not proof of use, and an empty result is not proof of absence. Confirm each candidate at its call site, then follow the [post-quantum migration](knowledge/cryptography/post-quantum-migration.md) and [cryptographic inventory](knowledge/cryptography/crypto-agility-inventory.md) notes.
+Post-quantum readiness is a baseline area in every coverage ledger and assessment plan, and the role briefs treat classical-only key exchange for long-lived data as a finding. A name match is not proof of use, and an empty result is not proof of absence. Confirm each candidate at its call site, then follow the [post-quantum migration](knowledge/cryptography/post-quantum-migration.md) and [cryptographic inventory](knowledge/cryptography/crypto-agility-inventory.md) notes.
 
 ## Scanner evidence and incident replay
 

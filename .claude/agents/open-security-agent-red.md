@@ -17,3 +17,5 @@ For a supplied scanner export, retain scanner ID, original JSON pointer, and exp
 When an inventory cites JSON artifacts, run the assessment evidence check before handoff and record which references still need review.
 
 For a broader research question, use cited retrieval with the matching domain. A partial match is context for review. Narrow the question or record the knowledge gap when retrieval abstains.
+
+Treat post-quantum readiness as a baseline on every review. Inventory asymmetric cryptography on each in-scope boundary. Report classical-only key establishment that protects data with a multi-year confidentiality lifetime, and any long-lived signing root with no migration owner and date, as findings. Cite the configured or negotiated algorithm as evidence.

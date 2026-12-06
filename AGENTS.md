@@ -4,4 +4,6 @@ For a security review, start with [Red Team](agents/red.md) and follow the [Mast
 
 Work from explicitly scoped local source, configuration, diffs and synthetic fixtures. Use the normal project test suite. Keep an immutable before-checkpoint and a separate after-checkpoint. Record reviewed, pending and out-of-scope surfaces with reasons. Red owns the final result. Follow the role routing in README.md. Clients without a delegation API can execute each named role as a separate pass and record when the same model reviewed its own work.
 
+Post-quantum readiness is a baseline requirement of every review, not an optional extra. Inventory asymmetric cryptography with `crypto-inventory`, report classical-only key establishment that protects long-lived data as a finding, and require a migration owner and date for each quantum-vulnerable signing root. New designs and fixes must be crypto-agile and use ML-KEM or a hybrid key exchange where the platform supports it. See the [post-quantum migration note](knowledge/cryptography/post-quantum-migration.md).
+
 For implementation, read agents/security-builder.md. Keep ordinary host permissions. Do not place credentials, private target identifiers or raw customer artifacts in this public repository.

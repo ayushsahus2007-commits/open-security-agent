@@ -56,7 +56,7 @@ Use these checklists **after Phase 0 Discovery** (`skills/cybersec-discovery`). 
 - [ ] **Database least privilege & Row-Level Security (RLS)**: verify runtime DB role is not superuser/`BYPASSRLS`, RLS is enabled and forced with both `USING` and `WITH CHECK`, and pooled connections use transaction-scoped `SET LOCAL`.
 - [ ] **PII, logging hygiene & error handling**: verify secret/token/PII redaction in structured logs, generic client error messages with correlation IDs, disabled production debug pages/source maps, and backup encryption.
 - [ ] **Cryptography & key management**: verify AEAD with unique nonces per key, modern KDFs, TLS 1.3/certificate validation, key rotation, and zero hardcoded secrets.
-- [ ] **Post-quantum readiness & crypto-agility**: inventory asymmetric cryptography with `crypto-inventory`, confirm hybrid key exchange (`X25519MLKEM768` in TLS 1.3, `mlkem768x25519-sha256` in SSH) on endpoints that carry long-lived secrets, check that envelopes and tokens carry an algorithm identifier, and record a migration owner and date for each quantum-vulnerable signing root.
+- [ ] **Post-quantum readiness & crypto-agility (baseline, required on every review)**: inventory asymmetric cryptography with `crypto-inventory`, confirm hybrid key exchange (`X25519MLKEM768` in TLS 1.3, `mlkem768x25519-sha256` in SSH) on endpoints that carry long-lived secrets, check that envelopes and tokens carry an algorithm identifier, and record a migration owner and date for each quantum-vulnerable signing root.
 - **Catalog queries**: `row level security`, `PII logging error`, `nonce AEAD`, `PKI rotation`, `KMS`
 
 ---

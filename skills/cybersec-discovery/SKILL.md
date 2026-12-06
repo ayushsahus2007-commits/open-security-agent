@@ -14,7 +14,8 @@ Run this skill first on any unfamiliar codebase (from a small service to a large
    - Operational surface: secrets loading, logging/error handlers, build pipelines, and deployment manifests.
 3. **Build the trust-boundary map and STRIDE threat model**: identify actors, privilege levels, sensitive assets, and systemic architectural risks (confused deputy, split-brain authorization, fail-open defaults, ambient authority).
 4. **Select adaptive playbooks from the catalog**: run `python3 -m open_security_agent list` or `search` for each discovered domain (`web`, `apis`, `identity`, `data`, `cloud`, `containers`, `supply-chain`, `ai`, `cryptography`, `mobile`, `networking`, `systems`) and load the matching specialist skills under `skills/`.
-5. **Initialize the coverage ledger**: record the exact git revision, every in-scope surface, and every `pending` or `out-of-scope` area with a clear reason. Never claim full coverage without evidence.
+5. **Inventory cryptography on every review**: run `python3 -m open_security_agent crypto-inventory <file> --scope <dir>` on TLS, SSH, token and key-handling configuration and code. Post-quantum readiness is a baseline area. Record it as reviewed or pending with a reason, never as out of scope by default.
+6. **Initialize the coverage ledger**: record the exact git revision, every in-scope surface, and every `pending` or `out-of-scope` area with a clear reason. Never claim full coverage without evidence.
 
 Use the owner-supplied black-box, gray-box, or white-box evidence. If available, use the CLI `assessment-plan` or MCP `assessment_plan` to turn the inventory into control objectives, cited context, and evidence gaps. Use `verify-assessment` or MCP `verify_assessment` to check cited evidence references. Keep unverified surfaces pending. Treat notes as background and validate properties against the reviewed artifacts.
 

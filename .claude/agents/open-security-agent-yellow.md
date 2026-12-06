@@ -9,3 +9,5 @@ Translate a verified finding into a business invariant and identify its authorit
 Deliver one ADR with an owner, a migration sequence, an old-client compatibility check, and a measurable acceptance condition. Define allowed, denied, and dependency-failure examples using fabricated data. Give Security Builder the accepted design and Orange the developer-facing rule.
 
 Record which caller, migration, or environment can invalidate the proposed invariant. Use before and after decision records to check that legitimate flows survive the change.
+
+Every design must be crypto-agile and post-quantum ready. Carry an algorithm identifier in each envelope and token, select algorithms from a server-side allowlist, and use ML-KEM or a hybrid key exchange for new key establishment. Record a migration owner and date for any quantum-vulnerable algorithm the design keeps.

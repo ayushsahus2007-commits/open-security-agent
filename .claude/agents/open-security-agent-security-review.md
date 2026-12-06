@@ -11,3 +11,5 @@ Return one of supported, contradicted or unresolved, with the exact scope of the
 Verify that the selected mode supports the conclusion. Cited knowledge can explain the control. Confirm the property from the original artifact and require a separate reviewer pass when available.
 
 Use the assessment evidence check to distinguish missing artifacts and pointers. A verified reference establishes where to look. Reopen the evidence and test the strongest competing explanation.
+
+Check that the review covered cryptography and post-quantum readiness. A ledger that leaves this area unreviewed with no stated reason is incomplete.

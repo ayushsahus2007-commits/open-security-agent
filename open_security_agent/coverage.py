@@ -13,6 +13,7 @@ AREAS = {
     "secrets": ("Secrets and key lifecycle", "Review credential handling, access, rotation, and retention. Correlate scanner candidates with their owner."),
     "infrastructure": ("Infrastructure, container, and cloud configuration", "Compare declared configuration to deployed effective policy, network boundaries, and workload identity."),
     "runtime": ("Runtime and deployment evidence", "Correlate a named deployment with effective settings, trusted observations, and exercised functional paths."),
+    "cryptography": ("Cryptography and post-quantum readiness", "Inventory algorithms, keys, and protocols. Replace classically weak primitives and require a hybrid or post-quantum plan, with an owner and a date, for every quantum-vulnerable use."),
     "data-and-privacy": ("Data protection and privacy", "Review classification, storage, encryption, export, deletion, and retention controls."),
     "ci-and-release": ("CI/CD, artifact integrity, and release controls", "Review job authority and build inputs, verify provenance, and inspect release permissions."),
     "agents-and-integrations": ("Agent tools and integration boundaries", "Review instruction provenance, tool authority, permissions, and separation of untrusted content."),
