@@ -8,7 +8,9 @@ if version("mcp").split(".")[0] == "1":
 else:
     from mcp.server import MCPServer
 
-from open_security_agent import assessment, coverage as review_coverage, crypto_inventory as crypto, finding, review, telemetry
+from open_security_agent import (
+    assessment, coverage as review_coverage, crypto_evidence, crypto_inventory as crypto, finding, review, telemetry,
+)
 from open_security_agent.__main__ import database
 from open_security_agent.catalog import catalog, read_article, retrieve, search
 from open_security_agent.legacy_names import ARTICLES
@@ -109,11 +111,44 @@ def telemetry_summary(source: Literal["wazuh", "suricata"], export_jsonl: str) -
 
 
 @app.tool(structured_output=True)
-def crypto_inventory(source_text: str) -> dict[str, Any]:
-    """List cryptographic algorithm names in supplied text as review candidates, without echoing the text."""
+def crypto_inventory(source_text: str, output: Literal["json", "cbom"] = "json") -> dict[str, Any]:
+    """List cryptographic algorithm names in supplied text as review candidates, or export CycloneDX 1.7 CBOM."""
     if len(source_text) > crypto.MAX_BYTES:
         raise ValueError("Cryptographic inventory accepts at most 512 KiB of text")
-    return crypto.inventory(source_text.encode("utf-8"))
+    report = crypto.inventory(source_text.encode("utf-8"))
+    return crypto.to_cbom(report) if output == "cbom" else report
+
+
+@app.tool(structured_output=True)
+def compare_crypto_inventory(before_json: str, after_json: str) -> dict[str, Any]:
+    """Compare two crypto-inventory reports to detect PQC adoption or cryptographic regressions."""
+    before, after = (finding.parse(value.encode("utf-8")) for value in (before_json, after_json))
+    return crypto.compare_inventories(before, after)
+
+
+@app.tool(structured_output=True)
+def cbom_triage(cbom_json: str) -> dict[str, Any]:
+    """Normalize and classify cryptographic-asset components from a CycloneDX CBOM JSON export."""
+    if len(cbom_json) > crypto_evidence.MAX_BYTES:
+        raise ValueError("CBOM input exceeds 2 MiB")
+    return crypto_evidence.import_cbom(cbom_json.encode("utf-8"))
+
+
+@app.tool(structured_output=True)
+def handshake_evidence(source: Literal["openssl-sclient", "ssh-verbose", "testssl-json"],
+                       transcript_text: str) -> dict[str, Any]:
+    """Normalize an owner-captured TLS or SSH handshake transcript into PQC readiness evidence."""
+    if len(transcript_text) > crypto_evidence.MAX_BYTES:
+        raise ValueError("Handshake evidence exceeds 2 MiB")
+    return crypto_evidence.inspect_handshake(source, transcript_text.encode("utf-8"))
+
+
+@app.tool(structured_output=True)
+def x509_evidence(pem_text: str) -> dict[str, Any]:
+    """Inspect X.509 PEM certificates for quantum-vulnerable OIDs, weak RSA keys, and 2030/2035 horizons."""
+    if len(pem_text) > crypto_evidence.MAX_PEM_BYTES:
+        raise ValueError("X.509 PEM input exceeds 512 KiB")
+    return crypto_evidence.inspect_x509_pem(pem_text.encode("utf-8"))
 
 
 @app.resource("open-security-agent://notes/{article_id}", name="legacy-article", mime_type="text/markdown")

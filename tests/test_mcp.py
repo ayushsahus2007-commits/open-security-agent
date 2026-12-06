@@ -79,5 +79,20 @@ class ProtocolTest(unittest.IsolatedAsyncioTestCase):
             listed = await client.call_tool("crypto_inventory", {"source_text": "kex = ecdh-sha2-nistp256; hash = md5"})
             crypto = getattr(listed, "structured_content", getattr(listed, "structuredContent", None))
             self.assertEqual(crypto["by_class"], {"quantum-vulnerable": 1, "classically-weak": 1})
+            cbom_out = await client.call_tool("crypto_inventory", {"source_text": "kex = X25519MLKEM768", "output": "cbom"})
+            cbom_doc = getattr(cbom_out, "structured_content", getattr(cbom_out, "structuredContent", None))
+            self.assertEqual(cbom_doc["bomFormat"], "CycloneDX")
+            triaged = await client.call_tool("cbom_triage", {"cbom_json": json.dumps(cbom_doc)})
+            self.assertEqual(getattr(triaged, "structured_content", getattr(triaged, "structuredContent", None))["by_class"],
+                             {"hybrid-key-exchange": 1})
+            hs = await client.call_tool("handshake_evidence", {
+                "source": "openssl-sclient",
+                "transcript_text": (ROOT / "examples/crypto/tls-handshake.txt").read_text(),
+            })
+            self.assertTrue(getattr(hs, "structured_content", getattr(hs, "structuredContent", None))["pqc_key_exchange_verified"])
             tools=await client.list_tools()
-            self.assertEqual({t.name for t in tools.tools},{"find_notes","list_domains","scan","verify","compare","retest","coverage","retest_manifests","assessment_plan","verify_assessment","telemetry_summary","retrieve_context","crypto_inventory"})
+            self.assertEqual({t.name for t in tools.tools},{
+                "find_notes","list_domains","scan","verify","compare","retest","coverage","retest_manifests",
+                "assessment_plan","verify_assessment","telemetry_summary","retrieve_context","crypto_inventory",
+                "compare_crypto_inventory","cbom_triage","handshake_evidence","x509_evidence",
+            })

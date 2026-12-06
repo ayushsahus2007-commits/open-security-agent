@@ -78,14 +78,16 @@ Use the result as reference material during review. Questions with insufficient 
 
 ## Cryptographic inventory and post-quantum readiness
 
-List the cryptographic algorithm names in a scoped text file. Each row is a candidate with a line number and a class: quantum-vulnerable (RSA, ECDSA, ECDH, Diffie-Hellman, EdDSA), classically weak (MD5, SHA-1, DES, RC4, ECB), pre-standard post-quantum, post-quantum, or hybrid key exchange. The report never echoes the file content.
+Inventory cryptographic algorithm names across a single file or an entire scoped repository, check runtime version floors (Go 1.24+, OpenSSL 3.5+, OpenSSH 10.0+, JDK 24+, and `liboqs` prototyping flags), export or triage **CycloneDX 1.7 CBOM** JSON, diff releases for PQC progress/regressions, and normalize **TLS/SSH handshake transcripts** and **X.509 PEM certificates** (including NIST FIPS 203/204/205 OIDs and NIST IR 8547 2030/2035 validity horizons). None of these commands ever echo raw source lines, hostnames, IPs, or certificate subjects.
 
 ```bash
 python3 -m open_security_agent crypto-inventory service-config.txt --scope examples/crypto
+python3 -m open_security_agent crypto-inventory --scope examples/crypto --format cbom
+python3 -m open_security_agent handshake-evidence openssl-sclient tls-handshake.txt --scope examples/crypto
 python3 -m open_security_agent retrieve "How do we plan a post-quantum migration?" --domain cryptography
 ```
 
-Post-quantum readiness is a baseline area in every coverage ledger and assessment plan, and the role briefs treat classical-only key exchange for long-lived data as a finding. A name match is not proof of use, and an empty result is not proof of absence. Confirm each candidate at its call site, then follow the [post-quantum migration](knowledge/cryptography/post-quantum-migration.md) and [cryptographic inventory](knowledge/cryptography/crypto-agility-inventory.md) notes.
+Use `compare-crypto-inventory <before.json> <after.json> --scope <dir>` in CI to catch newly introduced quantum-vulnerable, classically weak, or pre-standard algorithms, `cbom-triage <cbom.json> --scope <dir>` for external CycloneDX CBOMs, and `x509-evidence <cert.pem> --scope <dir>` to check certificate chains. Post-quantum readiness is a baseline area in every coverage ledger and assessment plan, and the role briefs treat classical-only key exchange for long-lived data as a finding. Confirm each candidate at its call site, then follow the [post-quantum migration](knowledge/cryptography/post-quantum-migration.md) and [cryptographic inventory](knowledge/cryptography/crypto-agility-inventory.md) notes.
 
 ## Scanner evidence and incident replay
 

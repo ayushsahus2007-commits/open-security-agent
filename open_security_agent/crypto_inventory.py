@@ -1,27 +1,50 @@
-"""List cryptographic algorithm identifiers in one text file as review candidates.
+"""Inventory cryptographic algorithm identifiers across files, export CycloneDX CBOM, and diff releases.
 
-The scan matches names. It does not parse code, follow imports or decide whether an
+The text scan matches names. It does not parse code, follow imports or decide whether an
 algorithm is actually used, so every row is a candidate for a reviewer to confirm.
 Matched text is never echoed back: a row carries a canonical label and a line number.
 """
 import hashlib
+import os
 import re
+from pathlib import Path
 
 from . import finding
+from .inputs import is_link, read_scoped
 
 MAX_BYTES = 512 * 1024
 MAX_LINE = 4000
 MAX_CANDIDATES = 2000
+MAX_SCAN_FILES = 250
+MAX_TOTAL_CANDIDATES = 4000
 SCHEMA = "open-security-agent/crypto-inventory@1"
+DIR_SCHEMA = "open-security-agent/crypto-inventory-directory@1"
+DIFF_SCHEMA = "open-security-agent/crypto-inventory-diff@1"
 EDGE = r"(?<![A-Za-z0-9])(?:{})(?![A-Za-z0-9])"
 
+SKIP_DIRS = frozenset({
+    ".git", ".hg", ".svn", "node_modules", ".venv", "venv", "__pycache__",
+    "dist", "build", "target", ".next", ".nuxt", "vendor", ".tox",
+    ".mypy_cache", ".pytest_cache", ".open-security-agent-runs",
+})
+BINARY_EXTENSIONS = frozenset({
+    ".png", ".jpg", ".jpeg", ".gif", ".webp", ".ico", ".pdf", ".zip", ".gz",
+    ".tar", ".tgz", ".bz2", ".xz", ".7z", ".woff", ".woff2", ".ttf", ".eot",
+    ".sqlite", ".db", ".pyc", ".pyo", ".so", ".dll", ".exe", ".dylib", ".wasm",
+    ".mp3", ".mp4", ".mov", ".avi", ".bin", ".class", ".jar",
+})
+
 # Order matters: a longer, more specific name is matched first and its span is consumed,
-# so "ML-DSA" is not also reported as "DSA" and a hybrid group is not also "X25519".
+# so "ML-DSA" is not also reported as "DSA", "AES-128-ECB" is reported as "ECB mode",
+# and a hybrid group is not also reported as "X25519".
 RULES = (
     ("hybrid-key-exchange", "X25519MLKEM768", r"(?i:x25519[-_]?mlkem[-_]?768|mlkem768x25519(?:-sha256)?)"),
-    ("hybrid-key-exchange", "SecP256r1MLKEM768", r"(?i:secp256r1[-_]?mlkem[-_]?768)"),
-    ("hybrid-key-exchange", "SecP384r1MLKEM1024", r"(?i:secp384r1[-_]?mlkem[-_]?1024)"),
+    ("hybrid-key-exchange", "SecP256r1MLKEM768", r"(?i:secp256r1[-_]?mlkem[-_]?768|p256[-_]?mlkem[-_]?768)"),
+    ("hybrid-key-exchange", "SecP384r1MLKEM1024", r"(?i:secp384r1[-_]?mlkem[-_]?1024|p384[-_]?mlkem[-_]?1024)"),
+    ("hybrid-key-exchange", "X448MLKEM1024", r"(?i:x448[-_]?mlkem[-_]?1024|mlkem1024x448)"),
     ("hybrid-key-exchange", "sntrup761x25519", r"(?i:sntrup761x25519(?:-sha512)?)"),
+    ("hybrid-signature", "Composite-ML-DSA",
+     r"(?i:(?:id-)?ml[-_]?dsa[-_]?(?:44|65|87)[-_](?:rsa(?:2048|3072|4096)|ecdsa[-_]?p(?:256|384|521)|ed(?:25519|448))|composite[-_]?ml[-_]?dsa)"),
     ("pre-standard-post-quantum", "X25519Kyber768Draft00", r"(?i:x25519[-_]?kyber[-_]?768(?:draft00)?)"),
     ("pre-standard-post-quantum", "Kyber", r"(?i:kyber[-_]?(?:512|768|1024)?)"),
     ("pre-standard-post-quantum", "Dilithium", r"(?i:dilithium[-_]?[235]?)"),
@@ -32,6 +55,7 @@ RULES = (
     ("post-quantum", "FN-DSA", r"(?i:fn[-_]?dsa|falcon[-_]?(?:512|1024))"),
     ("post-quantum", "HQC", r"HQC(?:[-_]?(?:128|192|256))?"),
     ("post-quantum", "XMSS", r"(?i:xmss(?:\^?mt)?)"),
+    ("post-quantum", "LMS/HSS", r"(?:HSS[-_/]LMS|LMS[-_/]HSS|(?-i:LMS-SHA256|HSS_LMS))"),
     ("quantum-vulnerable", "ECDSA", r"(?i:ecdsa(?:-sha2-nistp(?:256|384|521))?)|ES(?:256K?|384|512)"),
     ("quantum-vulnerable", "ECDH", r"(?i:ecdh-sha2-nistp(?:256|384|521)|ecdhe?)"),
     ("quantum-vulnerable", "EdDSA", r"(?i:eddsa|ed25519|ed448)"),
@@ -46,16 +70,119 @@ RULES = (
     ("classically-weak", "DES", r"(?i:3des|des3|desede|triple[-_]?des|des[-_](?:cbc|ecb|ede3?))|DES"),
     # Lower-case "rc2" and "rc4" are usually release candidates, so require the cipher spelling.
     ("classically-weak", "RC4", r"RC[24]|(?i:arcfour|rc4[-_](?:sha|md5|40|128|hmac)[-_a-z0-9]*)"),
+    ("classically-weak", "Blowfish", r"(?i:blowfish|bf[-_](?:cbc|ecb|cfb|ofb))"),
     ("classically-weak", "ECB mode", r"(?i:(?:aes[-_]?(?:128|192|256)?[-_])ecb|mode[-_.]ecb)|ECB"),
+    ("classically-weak", "Legacy TLS/SSL", r"(?i:sslv[23]|tlsv1(?:\.[01])?(?![0-9.])|tls[-_]?1[._][01](?![0-9]))"),
+    ("grover-margin", "AES-128", r"(?i:aes[-_]?128(?:[-_]?(?:gcm|cbc|ctr|ccm|ocb|wrap))?)"),
 )
 COMPILED = tuple((kind, label, re.compile(EDGE.format(pattern))) for kind, label, pattern in RULES)
 NOTES = {
     "quantum-vulnerable": "Broken by a large quantum computer. Plan a move to ML-KEM, ML-DSA or a hybrid.",
     "classically-weak": "Weak against classical attacks today. Replace regardless of quantum plans.",
     "pre-standard-post-quantum": "Pre-standard name. Round-3 code points do not interoperate with FIPS 203, 204 and 205.",
+    "grover-margin": "128-bit symmetric primitive. Acceptable classically; upgrade to AES-256 where CNSA 2.0 or long-term quantum margin is required.",
     "post-quantum": "Standardized or selected post-quantum algorithm. Confirm the parameter set and library.",
     "hybrid-key-exchange": "Classical plus post-quantum key exchange.",
+    "hybrid-signature": "Composite classical plus post-quantum signature.",
 }
+
+# Metadata used to map canonical labels into CycloneDX 1.7 CBOM algorithmProperties.
+CBOM_META = {
+    "X25519MLKEM768": ("kem", "768", 128, 3),
+    "SecP256r1MLKEM768": ("kem", "768", 128, 3),
+    "SecP384r1MLKEM1024": ("kem", "1024", 192, 5),
+    "X448MLKEM1024": ("kem", "1024", 224, 5),
+    "sntrup761x25519": ("kem", "761", 128, 3),
+    "Composite-ML-DSA": ("signature", None, 128, 3),
+    "X25519Kyber768Draft00": ("kem", "768", 128, 0),
+    "Kyber": ("kem", None, 128, 0),
+    "Dilithium": ("signature", None, 128, 0),
+    "SPHINCS+": ("signature", None, 128, 0),
+    "ML-KEM": ("kem", None, 192, 3),
+    "ML-DSA": ("signature", None, 192, 3),
+    "SLH-DSA": ("signature", None, 192, 3),
+    "FN-DSA": ("signature", None, 128, 1),
+    "HQC": ("kem", None, 128, 1),
+    "XMSS": ("signature", None, 128, 3),
+    "LMS/HSS": ("signature", None, 128, 3),
+    "ECDSA": ("signature", None, 128, 0),
+    "ECDH": ("key-agree", None, 128, 0),
+    "EdDSA": ("signature", None, 128, 0),
+    "X25519": ("key-agree", "255", 128, 0),
+    "RSA": ("pke", None, 112, 0),
+    "DSA": ("signature", None, 80, 0),
+    "Diffie-Hellman": ("key-agree", None, 112, 0),
+    "ElGamal": ("pke", None, 112, 0),
+    "Elliptic curve": ("other", None, 128, 0),
+    "MD5": ("hash", "128", 0, 0),
+    "SHA-1": ("hash", "160", 0, 0),
+    "DES": ("block-cipher", "56", 0, 0),
+    "RC4": ("stream-cipher", None, 0, 0),
+    "Blowfish": ("block-cipher", "64", 0, 0),
+    "ECB mode": ("block-cipher", None, 0, 0),
+    "Legacy TLS/SSL": ("other", None, 0, 0),
+    "AES-128": ("block-cipher", "128", 128, 1),
+}
+
+# PQC runtime version floors from NIST/upstream release milestones.
+RUNTIME_FLOORS = (
+    ("go", (1, 24), "Go 1.24+ ships crypto/mlkem and TLS X25519MLKEM768 support",
+     re.compile(r"(?m)^\s*go\s+(\d+)\.(\d+)(?:\.\d+)?\b|golang:(\d+)\.(\d+)")),
+    ("openssl", (3, 5), "OpenSSL 3.5+ ships native FIPS 203/204/205 (ML-KEM, ML-DSA, SLH-DSA)",
+     re.compile(r"(?i)openssl[-=:\s/v]+(\d+)\.(\d+)(?:\.\d+)?")),
+    ("openssh", (10, 0), "OpenSSH 10.0+ defaults to mlkem768x25519-sha256 hybrid key exchange",
+     re.compile(r"(?i)openssh(?:[-_](?:server|client))?[-=:\s/v]+(\d+)\.(\d+)")),
+    ("jdk", (24, 0), "JDK 24+ ships JEP 496 (ML-KEM) and JEP 497 (ML-DSA)",
+     re.compile(r"(?i)(?:(?:eclipse-temurin|openjdk|amazoncorretto)[:\s/-]+|java\.version['\"\s:=<>]+|sourceCompatibility\s*=?\s*['\"]?)(\d+)(?:\.(\d+))?")),
+)
+LIBOQS_RE = re.compile(r"(?i)(?<![A-Za-z0-9])(?:liboqs|oqs-provider|oqsprovider|py-liboqs)(?![A-Za-z0-9])")
+RUNTIME_FILENAMES = frozenset({
+    "dockerfile", "go.mod", "pyproject.toml", "package.json", "pom.xml",
+    "build.gradle", "build.gradle.kts", ".tool-versions", "cargo.toml",
+})
+
+
+def _is_runtime_manifest(rel_path):
+    name = Path(rel_path).name.lower()
+    return (name in RUNTIME_FILENAMES or name.startswith("dockerfile.")
+            or (name.startswith("requirements") and name.endswith(".txt")))
+
+
+def detect_runtime_signals(raw, path):
+    """Identify declared runtime/library versions below standardized PQC support floors."""
+    if not _is_runtime_manifest(path):
+        return []
+    signals, seen = [], set()
+    for number, line in enumerate(raw.decode("utf-8", "replace").splitlines(), 1):
+        if len(line) > MAX_LINE:
+            line = line[:MAX_LINE]
+        if LIBOQS_RE.search(line) and ("liboqs", number) not in seen:
+            seen.add(("liboqs", number))
+            signals.append({
+                "path": path, "line": number, "component": "liboqs",
+                "status": "prototyping-only",
+                "guidance": "liboqs describes itself as a prototyping library; use standardized FIPS 203/204/205 platform libraries in production.",
+            })
+        for component, floor, guidance, pattern in RUNTIME_FLOORS:
+            match = pattern.search(line)
+            if not match:
+                continue
+            groups = [g for g in match.groups() if g is not None]
+            major = int(groups[0])
+            minor = int(groups[1]) if len(groups) > 1 else 0
+            # Avoid matching JDK 1.8 legacy notation as major 1 vs minor 8 -> normalize 1.8 to (8, 0)
+            if component == "jdk" and major == 1 and minor > 0:
+                major, minor = minor, 0
+            if (major, minor) < floor and (component, major, minor, number) not in seen:
+                seen.add((component, major, minor, number))
+                signals.append({
+                    "path": path, "line": number, "component": component,
+                    "declared_version": f"{major}.{minor}" if component != "jdk" else str(major),
+                    "minimum_pqc_version": f"{floor[0]}.{floor[1]}" if component != "jdk" else str(floor[0]),
+                    "status": "below-pqc-floor",
+                    "guidance": guidance,
+                })
+    return signals
 
 
 def inventory(raw, name=None):
@@ -86,11 +213,251 @@ def inventory(raw, name=None):
     algorithms = {}
     for row in candidates:
         algorithms[row["algorithm"]] = algorithms.get(row["algorithm"], 0) + 1
-    return {"schema": SCHEMA, "path": path, "source_sha256": hashlib.sha256(raw).hexdigest(),
-            "state": "needs-review", "candidates": candidates,
-            "by_class": {kind: count for kind, count in classes.items() if count},
-            "by_algorithm": dict(sorted(algorithms.items())),
-            "class_notes": {kind: NOTES[kind] for kind, count in classes.items() if count},
-            "long_lines_truncated": truncated,
-            "basis": "Identifier matches in one file. A match is not proof of use, and no match is not "
-                     "proof of absence: libraries, configuration defaults and negotiated protocols are not inspected."}
+    result = {
+        "schema": SCHEMA, "path": path, "source_sha256": hashlib.sha256(raw).hexdigest(),
+        "state": "needs-review", "candidates": candidates,
+        "by_class": {kind: count for kind, count in classes.items() if count},
+        "by_algorithm": dict(sorted(algorithms.items())),
+        "class_notes": {kind: NOTES[kind] for kind, count in classes.items() if count},
+        "long_lines_truncated": truncated,
+        "basis": "Identifier matches in one file. A match is not proof of use, and no match is not "
+                 "proof of absence: libraries, configuration defaults and negotiated protocols are not inspected.",
+    }
+    if path is not None:
+        runtime = detect_runtime_signals(raw, path)
+        if runtime:
+            result["runtime_signals"] = runtime
+    return result
+
+
+def inventory_directory(scope, *, max_files=MAX_SCAN_FILES):
+    """Scan bounded text files inside a declared directory without following symbolic links."""
+    if not (1 <= max_files <= MAX_SCAN_FILES):
+        raise ValueError(f"max_files must be between 1 and {MAX_SCAN_FILES}")
+    root = Path(scope)
+    if is_link(root) or not root.is_dir():
+        raise ValueError("The declared scope must be a real directory")
+
+    skipped = {"binary": 0, "too-large": 0, "symlink": 0, "unsupported-path": 0, "limit-reached": 0}
+    files_scanned = 0
+    total_candidates = 0
+    file_reports = []
+    runtime_signals = []
+    manifest_entries = []
+    by_class = {}
+    by_algorithm = {}
+
+    for current, dirnames, filenames in os.walk(root, followlinks=False):
+        current_path = Path(current)
+        kept = []
+        for dirname in sorted(dirnames):
+            candidate_dir = current_path / dirname
+            if dirname in SKIP_DIRS:
+                continue
+            if is_link(candidate_dir):
+                skipped["symlink"] += 1
+                continue
+            kept.append(dirname)
+        dirnames[:] = kept
+
+        for filename in sorted(filenames):
+            file_path = current_path / filename
+            if is_link(file_path):
+                skipped["symlink"] += 1
+                continue
+            if file_path.suffix.lower() in BINARY_EXTENSIONS:
+                skipped["binary"] += 1
+                continue
+            rel = file_path.relative_to(root).as_posix()
+            safe_rel = finding.relative_location(rel)
+            if safe_rel is None:
+                skipped["unsupported-path"] += 1
+                continue
+            if files_scanned >= max_files:
+                skipped["limit-reached"] += 1
+                continue
+            try:
+                if file_path.stat().st_size > MAX_BYTES:
+                    skipped["too-large"] += 1
+                    continue
+                raw = read_scoped(root, safe_rel, limit=MAX_BYTES)
+            except (OSError, ValueError):
+                skipped["too-large"] += 1
+                continue
+            if b"\x00" in raw:
+                skipped["binary"] += 1
+                continue
+
+            files_scanned += 1
+            report = inventory(raw, safe_rel)
+            manifest_entries.append(f"{safe_rel}:{report['source_sha256']}")
+            runtime_signals.extend(report.get("runtime_signals", []))
+            if not report["candidates"]:
+                continue
+            total_candidates += len(report["candidates"])
+            if total_candidates > MAX_TOTAL_CANDIDATES:
+                raise ValueError("Too many candidates across directory; narrow the scope")
+            for kind, count in report["by_class"].items():
+                by_class[kind] = by_class.get(kind, 0) + count
+            for alg, count in report["by_algorithm"].items():
+                by_algorithm[alg] = by_algorithm.get(alg, 0) + count
+            file_reports.append({
+                "path": safe_rel,
+                "source_sha256": report["source_sha256"],
+                "by_class": report["by_class"],
+                "candidates": report["candidates"],
+            })
+
+    manifest_hash = hashlib.sha256("\n".join(manifest_entries).encode("utf-8")).hexdigest()
+    return {
+        "schema": DIR_SCHEMA,
+        "manifest_sha256": manifest_hash,
+        "state": "needs-review",
+        "files_scanned": files_scanned,
+        "files_with_candidates": len(file_reports),
+        "files_skipped": {k: v for k, v in skipped.items() if v},
+        "by_class": {k: by_class[k] for k in NOTES if k in by_class},
+        "by_algorithm": dict(sorted(by_algorithm.items())),
+        "class_notes": {k: NOTES[k] for k in NOTES if k in by_class},
+        "runtime_signals": runtime_signals,
+        "files": file_reports,
+        "basis": "Identifier matches across bounded text files in the declared directory. "
+                 "A match is not proof of use, and skipped/unscanned files or runtime defaults require separate evidence.",
+    }
+
+
+def _extract_occurrences(report):
+    schema = report.get("schema")
+    if schema == SCHEMA:
+        path = report.get("path") or "<inline>"
+        digest = report.get("source_sha256")
+        return [(path, digest, row["line"], row["algorithm"], row["class"])
+                for row in report.get("candidates", [])]
+    if schema == DIR_SCHEMA:
+        rows = []
+        for entry in report.get("files", []):
+            path, digest = entry["path"], entry["source_sha256"]
+            for row in entry.get("candidates", []):
+                rows.append((path, digest, row["line"], row["algorithm"], row["class"]))
+        return rows
+    raise ValueError("Expected crypto-inventory@1 or crypto-inventory-directory@1 report")
+
+
+def to_cbom(report):
+    """Export a crypto-inventory report as CycloneDX 1.7 CBOM JSON without echoing source code."""
+    occurrences = _extract_occurrences(report)
+    grouped = {}
+    for path, digest, line, algorithm, kind in occurrences:
+        bucket = grouped.setdefault((algorithm, kind), {"occurrences": [], "digests": set()})
+        bucket["occurrences"].append({"location": path, "line": line})
+        if digest:
+            bucket["digests"].add(digest)
+
+    components = []
+    for (algorithm, kind), info in sorted(grouped.items()):
+        primitive, param_set, classical_bits, nist_level = CBOM_META.get(algorithm, ("other", None, 0, 0))
+        alg_props = {
+            "primitive": primitive,
+            "classicalSecurityLevel": classical_bits,
+            "nistQuantumSecurityLevel": nist_level,
+        }
+        if param_set is not None:
+            alg_props["parameterSetIdentifier"] = param_set
+        bom_ref = f"crypto:{kind}:{algorithm.lower().replace(' ', '-').replace('/', '-')}"
+        components.append({
+            "type": "cryptographic-asset",
+            "bom-ref": bom_ref,
+            "name": algorithm,
+            "cryptoProperties": {
+                "assetType": "algorithm",
+                "algorithmProperties": alg_props,
+            },
+            "evidence": {
+                "occurrences": info["occurrences"],
+            },
+            "properties": [
+                {"name": "open-security-agent:class", "value": kind},
+                {"name": "open-security-agent:review-state", "value": "needs-review"},
+            ],
+        })
+
+    return {
+        "bomFormat": "CycloneDX",
+        "specVersion": "1.7",
+        "version": 1,
+        "metadata": {
+            "tools": {
+                "components": [{
+                    "type": "application",
+                    "name": "open-security-agent",
+                    "description": "Local cryptographic inventory candidate exporter (review required).",
+                }],
+            },
+            "properties": [
+                {"name": "open-security-agent:source-schema", "value": report["schema"]},
+                {"name": "open-security-agent:source-digest",
+                 "value": report.get("manifest_sha256") or report.get("source_sha256") or ""},
+            ],
+        },
+        "components": components,
+    }
+
+
+def compare_inventories(before, after):
+    """Compare two crypto-inventory reports to detect newly introduced or removed algorithms."""
+    before_occ = _extract_occurrences(before)
+    after_occ = _extract_occurrences(after)
+
+    def summarize(rows):
+        counts = {}
+        for path, _digest, _line, algorithm, kind in rows:
+            key = (path, algorithm, kind)
+            counts[key] = counts.get(key, 0) + 1
+        return counts
+
+    b_map = summarize(before_occ)
+    a_map = summarize(after_occ)
+    all_keys = sorted(set(b_map) | set(a_map))
+
+    introduced = []
+    removed = []
+    for path, algorithm, kind in all_keys:
+        b_count = b_map.get((path, algorithm, kind), 0)
+        a_count = a_map.get((path, algorithm, kind), 0)
+        if a_count > b_count:
+            introduced.append({
+                "path": path, "algorithm": algorithm, "class": kind,
+                "before_count": b_count, "after_count": a_count, "delta": a_count - b_count,
+            })
+        elif b_count > a_count:
+            removed.append({
+                "path": path, "algorithm": algorithm, "class": kind,
+                "before_count": b_count, "after_count": a_count, "delta": b_count - a_count,
+            })
+
+    regression_classes = {"classically-weak", "quantum-vulnerable", "pre-standard-post-quantum"}
+    pqc_classes = {"post-quantum", "hybrid-key-exchange", "hybrid-signature"}
+    regressions = [row for row in introduced if row["class"] in regression_classes]
+    pqc_adopted = [row for row in introduced if row["class"] in pqc_classes]
+    vulnerable_removed = [row for row in removed if row["class"] in regression_classes]
+
+    if regressions:
+        verdict = "regression"
+    elif pqc_adopted or vulnerable_removed:
+        verdict = "progress"
+    else:
+        verdict = "unchanged"
+
+    return {
+        "schema": DIFF_SCHEMA,
+        "before_digest": before.get("manifest_sha256") or before.get("source_sha256"),
+        "after_digest": after.get("manifest_sha256") or after.get("source_sha256"),
+        "verdict": verdict,
+        "regressions": regressions,
+        "pqc_adopted": pqc_adopted,
+        "vulnerable_removed": vulnerable_removed,
+        "introduced": introduced,
+        "removed": removed,
+        "basis": "Candidate-level comparison between two inventories. Removal of an identifier does not by itself "
+                 "prove that runtime protocol negotiation or stored data migration succeeded.",
+    }

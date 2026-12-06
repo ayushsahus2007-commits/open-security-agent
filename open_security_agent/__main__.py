@@ -8,7 +8,7 @@ import tempfile
 from contextlib import closing
 from pathlib import Path
 
-from . import assessment, catalog, coverage, crypto_inventory, finding, installer, secret_scan, telemetry
+from . import assessment, catalog, coverage, crypto_evidence, crypto_inventory, finding, installer, secret_scan, telemetry
 from .inputs import read_bounded, read_scoped
 from .aws import triage_aws
 from .review import PROFILES, audit, compare, retest_manifests
@@ -109,9 +109,24 @@ def main():
     alerts.add_argument("source", choices=telemetry.SOURCES)
     alerts.add_argument("report")
     alerts.add_argument("--scope", type=Path, required=True)
-    crypto = commands.add_parser("crypto-inventory", help="list cryptographic algorithm names in a scoped text file")
-    crypto.add_argument("source")
+    crypto = commands.add_parser("crypto-inventory", help="inventory cryptographic algorithms in a file or scoped directory")
+    crypto.add_argument("source", nargs="?", help="relative file path inside --scope; omit to scan the whole scoped directory")
     crypto.add_argument("--scope", type=Path, required=True)
+    crypto.add_argument("--format", choices=("json", "cbom"), default="json")
+    crypto_diff = commands.add_parser("compare-crypto-inventory", help="compare two crypto-inventory reports for PQC progress or regressions")
+    crypto_diff.add_argument("before")
+    crypto_diff.add_argument("after")
+    crypto_diff.add_argument("--scope", type=Path, required=True)
+    cbom = commands.add_parser("cbom-triage", help="normalize and classify an external CycloneDX CBOM JSON export")
+    cbom.add_argument("report")
+    cbom.add_argument("--scope", type=Path, required=True)
+    hs = commands.add_parser("handshake-evidence", help="normalize a TLS or SSH handshake transcript for PQC verification")
+    hs.add_argument("source", choices=crypto_evidence.HANDSHAKE_SOURCES)
+    hs.add_argument("report")
+    hs.add_argument("--scope", type=Path, required=True)
+    x509 = commands.add_parser("x509-evidence", help="inspect X.509 PEM certificates for quantum vulnerability and 2030/2035 horizons")
+    x509.add_argument("pem")
+    x509.add_argument("--scope", type=Path, required=True)
     inst = commands.add_parser("install", help="install Open Security Agent plugin files into a project")
     inst.add_argument("--client", choices=installer.SUPPORTED_CLIENTS, default="all")
     inst.add_argument("--project", type=Path, default=Path.cwd())
@@ -167,8 +182,25 @@ def main():
     elif args.command == "telemetry-summary":
         data = telemetry.summarize(args.source, read_scoped(args.scope, args.report, limit=telemetry.MAX_BYTES))
     elif args.command == "crypto-inventory":
-        data = crypto_inventory.inventory(
-            read_scoped(args.scope, args.source, limit=crypto_inventory.MAX_BYTES), args.source)
+        if args.source is None:
+            data = crypto_inventory.inventory_directory(args.scope)
+        else:
+            data = crypto_inventory.inventory(
+                read_scoped(args.scope, args.source, limit=crypto_inventory.MAX_BYTES), args.source)
+        if args.format == "cbom":
+            data = crypto_inventory.to_cbom(data)
+    elif args.command == "compare-crypto-inventory":
+        before = finding.parse(read_scoped(args.scope, args.before))
+        after = finding.parse(read_scoped(args.scope, args.after))
+        data = crypto_inventory.compare_inventories(before, after)
+    elif args.command == "cbom-triage":
+        data = crypto_evidence.import_cbom(read_scoped(args.scope, args.report, limit=crypto_evidence.MAX_BYTES))
+    elif args.command == "handshake-evidence":
+        data = crypto_evidence.inspect_handshake(
+            args.source, read_scoped(args.scope, args.report, limit=crypto_evidence.MAX_BYTES))
+    elif args.command == "x509-evidence":
+        data = crypto_evidence.inspect_x509_pem(
+            read_scoped(args.scope, args.pem, limit=crypto_evidence.MAX_PEM_BYTES), args.pem)
     elif args.command == "install":
         data = installer.install_plugin(args.client, args.project, args.force)
     elif args.command == "replay-demo":

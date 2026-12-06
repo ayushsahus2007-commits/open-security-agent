@@ -31,7 +31,7 @@ Record the inventory as a Cryptography Bill of Materials. CycloneDX describes al
 
 ## Verification
 
-List candidates with `python3 -m open_security_agent crypto-inventory <file> --scope <dir>` and confirm each one against the call site before recording it. Compare the inventory between two releases and require a review when a quantum-vulnerable or classically broken asset appears. Run an algorithm-swap test: change the configured algorithm in a staging build, confirm new data uses it, old data still decrypts and verifies, and a peer that requests a removed algorithm is refused.
+List candidates for one file or a whole scoped directory with `python3 -m open_security_agent crypto-inventory --scope <dir>` (add `--format cbom` to export CycloneDX 1.7 CBOM JSON, or import an external CBOM with `cbom-triage`) and confirm each candidate against the call site before recording it. Compare two release inventories with `python3 -m open_security_agent compare-crypto-inventory <before.json> <after.json> --scope <dir>` and require a review whenever a quantum-vulnerable, classically weak, or pre-standard asset is introduced. Run an algorithm-swap test: change the configured algorithm in a staging build, confirm new data uses it, old data still decrypts and verifies, and a peer that requests a removed algorithm is refused.
 
 ## Primary references
 

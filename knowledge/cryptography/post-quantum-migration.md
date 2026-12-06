@@ -32,7 +32,7 @@ Use the standardized algorithms: ML-KEM (FIPS 203) for key establishment, ML-DSA
 
 ## Verification
 
-Record the negotiated group on each endpoint with `openssl s_client -connect host:443 -groups X25519MLKEM768` (OpenSSL 3.5 or later) and confirm the handshake reports that group. For SSH, list supported exchanges with `ssh -Q kex` and read `kex: algorithm` in `ssh -v` output. Add a regression test that fails when a server stops offering the hybrid group. Test the largest expected handshake through every proxy, load balancer and inspection device on the path. For stored data, test decrypting an old record after switching the active algorithm.
+Record the negotiated group on each endpoint with `openssl s_client -connect host:443 -groups X25519MLKEM768` (OpenSSL 3.5 or later) or `ssh -v`, and normalize the captured transcript with `python3 -m open_security_agent handshake-evidence <openssl-sclient|ssh-verbose|testssl-json> <transcript> --scope <dir>` to verify `pqc_key_exchange_verified: true` without storing hostnames or subjects. Inspect certificate bundles with `python3 -m open_security_agent x509-evidence <cert.pem> --scope <dir>` to verify standardized OIDs, RSA key sizes, and NIST IR 8547 (2030/2035) validity horizons. Add a regression test that fails when a server stops offering the hybrid group. Test the largest expected handshake through every proxy, load balancer and inspection device on the path. For stored data, test decrypting an old record after switching the active algorithm.
 
 ## Primary references
 

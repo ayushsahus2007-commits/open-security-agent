@@ -1,0 +1,7 @@
+# Synthetic OpenSSL s_client transcript for handshake-evidence testing.
+New, TLSv1.3, Cipher is TLS_AES_256_GCM_SHA384
+Server public key is 256 bit
+Protocol  : TLSv1.3
+Cipher    : TLS_AES_256_GCM_SHA384
+Negotiated TLS1.3 group: X25519MLKEM768
+Peer signature type: ECDSA
