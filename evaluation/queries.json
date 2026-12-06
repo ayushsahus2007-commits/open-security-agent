@@ -158,5 +158,37 @@
   [
     "effective identity privileges endpoint",
     "identity-effective-privilege-evidence"
+  ],
+  [
+    "post-quantum ML-KEM",
+    "cryptography-post-quantum-migration"
+  ],
+  [
+    "harvest now decrypt later",
+    "cryptography-post-quantum-migration"
+  ],
+  [
+    "CBOM",
+    "cryptography-crypto-agility-inventory"
+  ],
+  [
+    "Argon2id",
+    "cryptography-algorithm-selection-password-hashing"
+  ],
+  [
+    "tool poisoning",
+    "ai-mcp-tool-poisoning-server-trust"
+  ],
+  [
+    "memory poisoning",
+    "ai-agent-memory-poisoning-exfiltration"
+  ],
+  [
+    "trusted publishing",
+    "supply-chain-release-integrity-dependency-cooldowns"
+  ],
+  [
+    "request smuggling",
+    "web-request-smuggling"
   ]
 ]
