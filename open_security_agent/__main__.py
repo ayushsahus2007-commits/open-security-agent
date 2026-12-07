@@ -11,7 +11,7 @@ from pathlib import Path
 from . import (
     assessment, catalog, coverage, crypto_evidence, crypto_inventory, discover, route_audit, taint_slice, assess, html_reports,
     final_report, finding, findings_ledger, installer, manifests, pqc_readiness,
-    secret_scan, sigma_check, skill_audit, soc_fusion, telemetry,
+    public_response, secret_scan, sigma_check, skill_audit, soc_fusion, telemetry,
 )
 from .inputs import read_bounded, read_scoped
 from .aws import triage_aws
@@ -212,6 +212,11 @@ def main():
     inst.add_argument("--force", action="store_true", help="overwrite differing existing plugin files")
     commands.add_parser("replay-demo", help="replay bundled synthetic security telemetry")
     commands.add_parser("demo", help="run review and retest against two bundled manifests")
+    public = commands.add_parser("public-response", help="review supplied headers or observe one authorized HTTPS root")
+    choice = public.add_mutually_exclusive_group(required=True)
+    choice.add_argument("--artifact", help="relative JSON file with status and header pairs")
+    choice.add_argument("--authorized-host", help="operator-authorized DNS name for one HEAD / request")
+    public.add_argument("--scope", type=Path)
     args = parser.parse_args()
     if args.command == "index":
         rebuild()
@@ -222,6 +227,11 @@ def main():
             data = catalog.catalog(db,args.domain) if args.command=="list" else catalog.search(db,args.query,args.limit,args.domain)
         finally:
             db.close()
+    elif args.command == "public-response":
+        if args.artifact and args.scope is None:
+            parser.error("--artifact requires --scope")
+        data = (public_response.offline(read_scoped(args.scope, args.artifact, limit=65536)) if args.artifact
+                else public_response.observe(args.authorized_host))
     elif args.command == "retrieve":
         with closing(database()) as db:
             data = catalog.retrieve(db, args.query, args.limit, args.domain)

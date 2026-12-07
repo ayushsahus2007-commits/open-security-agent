@@ -52,6 +52,6 @@ Open the local URL printed by Harness, select this checkout as the workspace, se
 
 ## Portable specialty installation
 
-Run `python3 -m open_security_agent install --help` or `python3 integrations/install_skills.py --help`. The universal installer supports `all`, `claude`, `codex`, `antigravity`, `cursor`, `windsurf`, `copilot`, `gemini`, `opencode`, and `deepseek`, installing all eight self-contained specialty skills plus native agent briefs and rules cleanly without overwriting modified user files.
+Run `python3 -m open_security_agent install --help` or `python3 integrations/install_skills.py --help`. The universal installer supports `all`, `claude`, `codex`, `antigravity`, `cursor`, `windsurf`, `copilot`, `gemini`, `opencode`, and `deepseek`, installing all nine self-contained specialty skills plus native agent briefs and rules cleanly without overwriting modified user files.
 
 [Codex skills](https://developers.openai.com/codex/skills/) · [Codex agents](https://developers.openai.com/codex/subagents/) · [Claude Code skills](https://code.claude.com/docs/en/skills) · [Claude subagents](https://code.claude.com/docs/en/sub-agents) · [Cursor rules](https://cursor.com/docs/context/rules) · [Grok Build](https://x.ai/news/grok-build-cli) · [Antigravity workspace rules](https://antigravity.google/docs/commands/learn/)

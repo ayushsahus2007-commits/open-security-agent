@@ -7,9 +7,9 @@
 [![Python](https://img.shields.io/pypi/pyversions/open-security-agent?labelColor=0b100d)](https://pypi.org/project/open-security-agent/)
 [![License](https://img.shields.io/badge/license-Apache--2.0-a3e635?labelColor=0b100d)](LICENSE)
 
-**An open-source security team for your code and your coding agent.** Point it at a repository and it finds broken access control, injection paths, exposed secrets, weak and quantum-vulnerable cryptography, and risky Kubernetes and AI-agent configuration. It writes two plain-language reports: what was found, and what your fixes actually closed. It also plugs into Claude Code, Codex, Cursor, Gemini CLI and other agents as eight specialist roles backed by 144 cited security notes.
+**Review AI-built software with your coding agent.** Run a local assessment, inspect each candidate at its source, and compare the result after a fix. The built-in analyzers cover selected web frameworks, cryptography, Kubernetes and agent configurations. Mobile and desktop reviews also use owner-supplied evidence and platform tests.
 
-It runs locally, reads code without executing it, needs no account or model key, and never copies source code or secrets into its output.
+**Pilot quickstart (Python 3.11+).** [Download the complete checkout](https://github.com/iannini25/open-security-agent/archive/refs/heads/main.zip), extract it and open a terminal in that directory. Run `python -m open_security_agent assess --scope examples/before --name demo --out ../osa-demo` and open `../osa-demo/findings-report.html`. [Run a pilot from start to finish](docs/pilots.md).
 
 [Project site](https://opensec.bernardoiannini.com/) · [Reports guide](docs/reports.md) · [Install as a plugin](#use-it-inside-your-coding-agent) · [What was measured](#what-was-measured) · [Changelog](CHANGELOG.md)
 
@@ -29,7 +29,7 @@ open-security-agent fixes-report --before reports/before/assessment.json --after
 | [![Findings report for OWASP Juice Shop](site/reports/findings-report.jpg)](https://opensec.bernardoiannini.com/reports/juice-shop-findings.html) | [![Fixes report for dvpwa](site/reports/fixes-report.jpg)](https://opensec.bernardoiannini.com/reports/dvpwa-fixes.html) |
 | Counts, severity, the types of problem in plain language, the files most affected, and each finding's location and fix. [Live example](https://opensec.bernardoiannini.com/reports/juice-shop-findings.html) · [PT](https://opensec.bernardoiannini.com/reports/juice-shop-findings-pt.html) | Fix rate, fixed, still open and new findings, progress by severity and type, and proof that the code changed for every fix. [Live example](https://opensec.bernardoiannini.com/reports/dvpwa-fixes.html) · [PT](https://opensec.bernardoiannini.com/reports/dvpwa-fixes-pt.html) |
 
-Each report is one self-contained HTML file in the project's design: it opens offline, makes no network request, prints to PDF, and is available in English or Portuguese (`--lang pt`). A finding only counts as fixed when its file changed or was removed; a finding that disappears while its file is identical is listed apart, because the analyzers, not the code, explain it. Finding identifiers do not depend on line numbers, so moving code does not fake a fix. [How the reports work](docs/reports.md)
+Each report is one self-contained HTML file in the project's design: it opens offline, makes no network request, prints to PDF, and is available in English or Portuguese (`--lang pt`). Comparable assessments use file hashes to measure static closure. Confirm each fix with a regression test. [How the reports work](docs/reports.md)
 
 `assess` runs these analyzers in one pass:
 

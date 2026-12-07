@@ -56,17 +56,13 @@ Tests, documentation, translations, lockfiles, vendored and built files are skip
 
 Every finding has an identifier built from what it is and where it is (file, route, function chain, algorithm), not from its line number. Adding or moving code does not make a finding look fixed or new.
 
-When a finding from the first assessment is missing from the second:
+Static closure requires a finding to disappear and the same path to have different recorded hashes. Missing hashes, deleted files and unchanged files go to the unverified list. A different target name, analyzer set, toolkit version or incomplete run withholds closure credit and the rate. Use the same declared project root and scanner settings for both runs.
 
-- its file changed → **fixed** (*code changed*);
-- its file was deleted → **fixed** (*file removed*);
-- its file is byte-for-byte identical → listed under *Not detected any more, but the file did not change* and **not** counted as fixed, because the difference comes from the analyzers, not the code.
-
-The fix rate is fixed findings divided by findings to act on in the first assessment. The report warns when the two assessments name different software, ran different analyzers or toolkit versions, or did not finish.
+Static closure percentage = 100 × actionable findings meeting these conditions / actionable findings at baseline. A zero denominator produces no percentage. A regression that passes on the fixed revision and fails on the baseline supplies separate behavioral evidence. Keep both outputs.
 
 ## What the reports contain
 
-Locations (relative path and line), types, severity, CWE, counts and fix guidance. They never contain source code, secret values, hostnames or IP addresses. The HTML sets a Content Security Policy that blocks every external request.
+Locations (relative path and line), types, severity, CWE, counts and fix guidance. Review report metadata before sharing. Names, paths, rule identifiers and imported labels may identify a customer. The HTML sets a Content Security Policy that blocks every external request.
 
 ## Limits
 

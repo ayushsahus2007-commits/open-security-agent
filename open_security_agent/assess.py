@@ -16,7 +16,7 @@ from pathlib import Path
 
 from . import (__version__, crypto_inventory, discover, finding, manifests, route_audit, sigma_check,
                skill_audit, taint_slice)
-from .inputs import is_link, read_bounded
+from .inputs import is_link, read_bounded, read_scoped
 
 SCHEMA = "open-security-agent/assessment@1"
 COMPARE_SCHEMA = "open-security-agent/assessment-comparison@1"
@@ -57,10 +57,9 @@ def _file_manifest(root):
                 truncated = True
                 break
             try:
-                if path.stat().st_size > 8 * 1024 * 1024:
-                    continue
-                files[rel] = hashlib.sha256(path.read_bytes()).hexdigest()
-            except OSError:
+                content = read_scoped(root, path.relative_to(root).as_posix(), limit=8 * 1024 * 1024)
+                files[rel] = hashlib.sha256(content).hexdigest()
+            except (OSError, ValueError):
                 continue
         if truncated:
             break
@@ -290,23 +289,32 @@ def compare(before, after):
     after_ids = {f["id"] for f in after["findings"]}
     before_ids = {f["id"] for f in before["findings"]}
     before_files, after_files = before.get("files", {}), after.get("files", {})
+    warnings = []
+    if before["target"]["name"] != after["target"]["name"]:
+        warnings.append("target-name-differs")
+    if {a["analyzer"] for a in before["analyzers"]} != {a["analyzer"] for a in after["analyzers"]}:
+        warnings.append("analyzer-set-differs")
+    if not before.get("complete") or not after.get("complete"):
+        warnings.append("incomplete-scan")
+    if before.get("tool_version") != after.get("tool_version"):
+        warnings.append("tool-version-differs")
     fixed, still_open = [], []
     for f in before["findings"]:
         if f["id"] in after_ids:
             still_open.append(f)
             continue
         path = f.get("path")
-        if path and path not in after_files:
-            evidence = "file-removed"
-        elif path and before_files.get(path) and before_files.get(path) == after_files.get(path):
+        if warnings:
+            evidence = "comparison-limited"
+        elif not path or not before_files.get(path) or not after_files.get(path):
+            evidence = "missing-file-evidence"
+        elif before_files[path] == after_files[path]:
             evidence = "file-unchanged"  # gone without a code change: check analyzer coverage before counting it
-        elif path:
-            evidence = "code-changed"
         else:
-            evidence = "not-detected"
+            evidence = "code-changed"
         fixed.append(dict(f, fix_evidence=evidence))
     new = [f for f in after["findings"] if f["id"] not in before_ids]
-    confirmed = [f for f in fixed if f["fix_evidence"] in ("code-changed", "file-removed")]
+    confirmed = [f for f in fixed if f["fix_evidence"] == "code-changed"]
 
     def by_severity(items):
         counts = {s: 0 for s in SEVERITIES}
@@ -324,15 +332,6 @@ def compare(before, after):
 
     actionable_before = sum(1 for f in before["findings"] if f["severity"] != "info")
     actionable_fixed = sum(1 for f in confirmed if f["severity"] != "info")
-    warnings = []
-    if before["target"]["name"] != after["target"]["name"]:
-        warnings.append("target-name-differs")
-    if {a["analyzer"] for a in before["analyzers"]} != {a["analyzer"] for a in after["analyzers"]}:
-        warnings.append("analyzer-set-differs")
-    if not before.get("complete") or not after.get("complete"):
-        warnings.append("incomplete-scan")
-    if before.get("tool_version") != after.get("tool_version"):
-        warnings.append("tool-version-differs")
     changed_files = sorted(p for p in set(before_files) | set(after_files) if before_files.get(p) != after_files.get(p))
     return {
         "schema": COMPARE_SCHEMA,
@@ -344,7 +343,7 @@ def compare(before, after):
                   "total": len(after["findings"]), "actionable": sum(1 for f in after["findings"] if f["severity"] != "info")},
         "counts": {"fixed": len(confirmed), "fixed_unverified": len(fixed) - len(confirmed),
                    "still_open": len(still_open), "new": len(new)},
-        "fix_rate": round(100 * actionable_fixed / actionable_before, 1) if actionable_before else None,
+        "fix_rate": round(100 * actionable_fixed / actionable_before, 1) if actionable_before and not warnings else None,
         "by_severity": {"before": by_severity(before["findings"]), "fixed": by_severity(confirmed),
                         "open": by_severity(still_open), "new": by_severity(new)},
         "by_category": by_category(("before", before["findings"]), ("fixed", confirmed), ("open", still_open), ("new", new)),
@@ -354,7 +353,7 @@ def compare(before, after):
         "fixed_unverified": [f for f in fixed if f not in confirmed],
         "still_open": still_open,
         "new": new,
-        "basis": "A finding counts as fixed when it is absent from the later assessment and its file changed or was "
-                 "removed. A finding absent while its file is unchanged is listed separately, because the analyzers, "
-                 "not the code, may explain the difference.",
+        "basis": "Static closure requires comparable assessments, disappearance of the finding and different "
+                 "recorded hashes for its file. The rate uses actionable baseline findings as its denominator. "
+                 "Confirm behavior separately with a regression test.",
     }
