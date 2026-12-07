@@ -72,9 +72,9 @@ Run it with:
     git -C /tmp/gitleaks checkout 6eaad039603a4de39fddd1cf5f727391efe9974e
     python evaluation/secrets_benchmark.py /tmp/gitleaks
 
-The committed baseline is `evaluation/baselines/secrets.json`. CI runs:
+The committed baseline is evaluation/baselines/secrets.json. To check against the baseline, run:
 
-    python evaluation/secrets_benchmark.py /tmp/gitleaks --check evaluation/baselines/secrets.json
+  python evaluation/secrets_benchmark.py /tmp/gitleaks --gitleaks <path-to-gitleaks> --check evaluation/baselines/secrets.json
 
 ### Methodology and limits
 
