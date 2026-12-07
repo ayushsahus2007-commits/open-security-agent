@@ -26,3 +26,4 @@ description: "Review access, network controls, deployment configuration and work
 - [Secrets management: stores, workload identity, rotation and leak response](references/data-secrets-management.md)
 - [Cloud IAM privilege escalation paths in AWS, Azure and GCP](references/cloud-iam-privilege-escalation-paths.md)
 - [Container escape and runtime hardening](references/containers-container-escape-runtime-hardening.md)
+- [WebRTC security: signaling authentication, DTLS-SRTP, TURN relays and ICE privacy](references/networking-webrtc-media-signaling.md)

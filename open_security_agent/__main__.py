@@ -11,7 +11,7 @@ from pathlib import Path
 from . import assessment, catalog, coverage, crypto_evidence, crypto_inventory, finding, installer, secret_scan, telemetry
 from .inputs import read_bounded, read_scoped
 from .aws import triage_aws
-from .review import PROFILES, audit, compare, retest_manifests
+from .review import PROFILES, audit, audit_cluster, compare, retest_cluster_manifests, retest_manifests
 from .replay import demo as replay_demo
 from .sarif import triage
 
@@ -63,6 +63,12 @@ def main():
     policy.add_argument("before")
     policy.add_argument("after")
     policy.add_argument("--scope", type=Path, required=True)
+    cluster = commands.add_parser("review-cluster", help="review Kubernetes RBAC, Service, Secret, NetworkPolicy, or List JSON")
+    cluster.add_argument("manifest", type=Path)
+    cluster_retest = commands.add_parser("retest-cluster", help="evaluate two Kubernetes cluster object declarations")
+    cluster_retest.add_argument("before")
+    cluster_retest.add_argument("after")
+    cluster_retest.add_argument("--scope", type=Path, required=True)
     sarif = commands.add_parser("sarif", help="triage an existing SARIF 2.1.0 report")
     sarif.add_argument("report", type=Path)
     aws = commands.add_parser("aws-findings", help="triage an existing IAM Access Analyzer JSON report")
@@ -115,6 +121,10 @@ def main():
     crypto.add_argument("--format", choices=("json", "cbom"), default="json")
     crypto.add_argument("--max-files", type=int, default=crypto_inventory.MAX_SCAN_FILES,
                         help="stop a directory scan after this many text files")
+    crypto.add_argument("--production-only", action="store_true",
+                        help="skip test/fixture/doc paths and comment-only matches during directory scan")
+    crypto.add_argument("--ignore-comments", action="store_true",
+                        help="skip matches that appear only inside code/config comments")
     crypto_diff = commands.add_parser("compare-crypto-inventory", help="compare two crypto-inventory reports for PQC progress or regressions")
     crypto_diff.add_argument("before")
     crypto_diff.add_argument("after")
@@ -185,14 +195,19 @@ def main():
         data = telemetry.summarize(args.source, read_scoped(args.scope, args.report, limit=telemetry.MAX_BYTES))
     elif args.command == "crypto-inventory":
         if args.source is None:
-            data = crypto_inventory.inventory_directory(args.scope, max_files=args.max_files)
+            data = crypto_inventory.inventory_directory(
+                args.scope, max_files=args.max_files,
+                production_only=args.production_only, ignore_comments=args.ignore_comments,
+            )
             if not data["complete"]:
                 print(f"Incomplete inventory: stopped after {data['files_scanned']} files, "
                       f"{data['files_skipped']['limit-reached']} not read. Narrow --scope or raise --max-files.",
                       file=sys.stderr)
         else:
             data = crypto_inventory.inventory(
-                read_scoped(args.scope, args.source, limit=crypto_inventory.MAX_BYTES), args.source)
+                read_scoped(args.scope, args.source, limit=crypto_inventory.MAX_BYTES),
+                args.source, ignore_comments=args.ignore_comments or args.production_only,
+            )
         if args.format == "cbom":
             data = crypto_inventory.to_cbom(data)
     elif args.command == "compare-crypto-inventory":
@@ -213,8 +228,12 @@ def main():
         data = replay_demo()
     elif args.command == "review":
         data = audit(read_bounded(args.manifest), args.profile)
+    elif args.command == "review-cluster":
+        data = audit_cluster(read_bounded(args.manifest))
     elif args.command == "retest-manifests":
         data = retest_manifests(*(read_scoped(args.scope, name) for name in (args.before, args.after)))
+    elif args.command == "retest-cluster":
+        data = retest_cluster_manifests(*(read_scoped(args.scope, name) for name in (args.before, args.after)))
     elif args.command == "sarif":
         data = triage(read_bounded(args.report))
     elif args.command == "aws-findings":

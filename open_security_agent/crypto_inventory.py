@@ -142,6 +142,44 @@ RUNTIME_FILENAMES = frozenset({
     "dockerfile", "go.mod", "pyproject.toml", "package.json", "pom.xml",
     "build.gradle", "build.gradle.kts", ".tool-versions", "cargo.toml",
 })
+NON_PROD_DIRS = frozenset({
+    "test", "tests", "__tests__", "spec", "specs", "fixture", "fixtures",
+    "testdata", "test-data", "mock", "mocks", "__mocks__", "example", "examples",
+    "sample", "samples", "demo", "demos", "doc", "docs", "documentation",
+    "benchmark", "benchmarks", "e2e", "cypress", "playwright",
+})
+DOC_EXTENSIONS = frozenset({".md", ".markdown", ".rst", ".adoc", ".txt"})
+TEST_FILE_RE = re.compile(
+    r"(?i)(?:^ test_|_test\.[a-z0-9]+$|\.(?:test|spec|stories|mock|fixture)\.[a-z0-9]+$|conftest\.py$)"
+    .replace(" ", "")
+)
+COMMENT_SPLIT_RE = re.compile(r"(?:^\s*(?:#(?!!|include\b|define\b|pragma\b)|//|--\s|/\*|\*\s|<!--))|(?:\s+#\s|(?<!:)//)")
+
+
+def classify_surface(rel_path):
+    """Classify a relative repository path as 'production' or 'test-or-doc'."""
+    if not rel_path:
+        return "production"
+    p = Path(rel_path)
+    parts_lower = {part.lower() for part in p.parts[:-1]}
+    if parts_lower & NON_PROD_DIRS:
+        return "test-or-doc"
+    name_lower = p.name.lower()
+    if TEST_FILE_RE.search(name_lower):
+        return "test-or-doc"
+    if p.suffix.lower() in DOC_EXTENSIONS and not _is_runtime_manifest(rel_path):
+        # Plain prose/readme files are doc surfaces; keep .conf/.cfg/.env/.ini/.toml/.yaml as production.
+        if name_lower in ("readme.txt", "license.txt", "notice.txt", "changelog.txt") or p.suffix.lower() != ".txt":
+            return "test-or-doc"
+    return "production"
+
+
+def _code_portion(line):
+    """Return the portion of a line before an obvious line comment marker."""
+    m = COMMENT_SPLIT_RE.search(line)
+    if m is None:
+        return line
+    return line[:m.start()]
 
 
 def _is_runtime_manifest(rel_path):
@@ -187,7 +225,7 @@ def detect_runtime_signals(raw, path):
     return signals
 
 
-def inventory(raw, name=None):
+def inventory(raw, name=None, *, ignore_comments=False):
     if len(raw) > MAX_BYTES:
         raise ValueError("Cryptographic inventory accepts one text file of at most 512 KiB")
     if b"\x00" in raw:
@@ -197,20 +235,32 @@ def inventory(raw, name=None):
         path = finding.relative_location(name)
         if path is None:
             raise ValueError("Use a supported relative source path")
+    surface = classify_surface(path)
     candidates, truncated = [], False
     for number, line in enumerate(raw.decode("utf-8", "replace").splitlines(), 1):
         if len(line) > MAX_LINE:
             line = line[:MAX_LINE]
             truncated = True
+        code_only = _code_portion(line)
+        target_line = code_only if ignore_comments else line
+        if not target_line.strip():
+            continue
         seen = set()
         for kind, label, pattern in COMPILED:
-            if pattern.search(line) is None:
+            if pattern.search(target_line) is None:
                 continue
+            in_code = pattern.search(code_only) is not None
             # Consume the span so a shorter name inside it is not reported again.
-            line = pattern.sub(lambda match: " " * len(match[0]), line)
+            target_line = pattern.sub(lambda match: " " * len(match[0]), target_line)
+            code_only = pattern.sub(lambda match: " " * len(match[0]), code_only)
             if label not in seen:
                 seen.add(label)
-                candidates.append({"line": number, "algorithm": label, "class": kind})
+                candidates.append({
+                    "line": number,
+                    "algorithm": label,
+                    "class": kind,
+                    "in_comment": not in_code,
+                })
         if len(candidates) > MAX_CANDIDATES:
             raise ValueError("Too many candidates; scan a smaller file")
     classes = {kind: sum(row["class"] == kind for row in candidates) for kind in NOTES}
@@ -218,7 +268,8 @@ def inventory(raw, name=None):
     for row in candidates:
         algorithms[row["algorithm"]] = algorithms.get(row["algorithm"], 0) + 1
     result = {
-        "schema": SCHEMA, "path": path, "source_sha256": hashlib.sha256(raw).hexdigest(),
+        "schema": SCHEMA, "path": path, "surface": surface,
+        "source_sha256": hashlib.sha256(raw).hexdigest(),
         "state": "needs-review", "candidates": candidates,
         "by_class": {kind: count for kind, count in classes.items() if count},
         "by_algorithm": dict(sorted(algorithms.items())),
@@ -234,15 +285,20 @@ def inventory(raw, name=None):
     return result
 
 
-def inventory_directory(scope, *, max_files=MAX_SCAN_FILES):
+def inventory_directory(scope, *, max_files=MAX_SCAN_FILES, production_only=False, ignore_comments=False):
     """Scan bounded text files inside a declared directory without following symbolic links."""
     if not (1 <= max_files <= MAX_SCAN_FILES):
         raise ValueError(f"max_files must be between 1 and {MAX_SCAN_FILES}")
     root = Path(scope)
     if is_link(root) or not root.is_dir():
         raise ValueError("The declared scope must be a real directory")
+    if production_only:
+        ignore_comments = True
 
-    skipped = {"binary": 0, "too-large": 0, "unreadable": 0, "symlink": 0, "unsupported-path": 0, "limit-reached": 0}
+    skipped = {
+        "binary": 0, "too-large": 0, "unreadable": 0, "symlink": 0,
+        "unsupported-path": 0, "test-or-doc": 0, "limit-reached": 0,
+    }
     files_scanned = 0
     total_candidates = 0
     file_reports = []
@@ -250,6 +306,9 @@ def inventory_directory(scope, *, max_files=MAX_SCAN_FILES):
     manifest_entries = []
     by_class = {}
     by_algorithm = {}
+    prod_by_class = {}
+    prod_candidates = 0
+    prod_files = 0
 
     for current, dirnames, filenames in os.walk(root, followlinks=False):
         current_path = Path(current)
@@ -260,6 +319,9 @@ def inventory_directory(scope, *, max_files=MAX_SCAN_FILES):
                 continue
             if is_link(candidate_dir):
                 skipped["symlink"] += 1
+                continue
+            if production_only and dirname.lower() in NON_PROD_DIRS:
+                skipped["test-or-doc"] += 1
                 continue
             kept.append(dirname)
         dirnames[:] = kept
@@ -277,6 +339,10 @@ def inventory_directory(scope, *, max_files=MAX_SCAN_FILES):
             if safe_rel is None:
                 skipped["unsupported-path"] += 1
                 continue
+            surface = classify_surface(safe_rel)
+            if production_only and surface == "test-or-doc":
+                skipped["test-or-doc"] += 1
+                continue
             if files_scanned >= max_files:
                 skipped["limit-reached"] += 1
                 continue
@@ -293,7 +359,7 @@ def inventory_directory(scope, *, max_files=MAX_SCAN_FILES):
                 continue
 
             files_scanned += 1
-            report = inventory(raw, safe_rel)
+            report = inventory(raw, safe_rel, ignore_comments=ignore_comments)
             manifest_entries.append(f"{safe_rel}:{report['source_sha256']}")
             runtime_signals.extend(report.get("runtime_signals", []))
             if not report["candidates"]:
@@ -305,8 +371,16 @@ def inventory_directory(scope, *, max_files=MAX_SCAN_FILES):
                 by_class[kind] = by_class.get(kind, 0) + count
             for alg, count in report["by_algorithm"].items():
                 by_algorithm[alg] = by_algorithm.get(alg, 0) + count
+            if surface == "production":
+                non_comment = [c for c in report["candidates"] if not c.get("in_comment")]
+                if non_comment:
+                    prod_files += 1
+                    prod_candidates += len(non_comment)
+                    for c in non_comment:
+                        prod_by_class[c["class"]] = prod_by_class.get(c["class"], 0) + 1
             file_reports.append({
                 "path": safe_rel,
+                "surface": surface,
                 "source_sha256": report["source_sha256"],
                 "by_class": report["by_class"],
                 "candidates": report["candidates"],
@@ -319,11 +393,18 @@ def inventory_directory(scope, *, max_files=MAX_SCAN_FILES):
         "state": "needs-review",
         # False when the file limit stopped the walk: the inventory then covers only part of the scope.
         "complete": not skipped["limit-reached"],
+        "production_only": production_only,
+        "ignore_comments": ignore_comments,
         "files_scanned": files_scanned,
         "files_with_candidates": len(file_reports),
         "files_skipped": {k: v for k, v in skipped.items() if v},
         "by_class": {k: by_class[k] for k in NOTES if k in by_class},
         "by_algorithm": dict(sorted(by_algorithm.items())),
+        "production_summary": {
+            "files_with_candidates": prod_files,
+            "candidates": prod_candidates,
+            "by_class": {k: prod_by_class[k] for k in NOTES if k in prod_by_class},
+        },
         "class_notes": {k: NOTES[k] for k in NOTES if k in by_class},
         "runtime_signals": runtime_signals,
         "files": file_reports,

@@ -65,5 +65,7 @@ The study ran against toolkit commit `db45dbf`. Its findings led to these change
 - A scan stopped by the file limit reports `complete: false`, prints a warning on standard error, and the CBOM export carries an `open-security-agent:complete` property.
 - `review` and `retest-manifests` say that YAML must be converted to JSON and list the supported kinds.
 - A binary input is reported as binary instead of as an oversized text file.
+- In 0.6.0, `crypto-inventory` classifies each file surface (`production` vs `test-or-doc`), records `in_comment`, summarizes `production_summary` separately, and supports `--production-only` and `--ignore-comments` to filter test/fixture/doc and comment noise.
+- In 0.6.0, rules K07 to K16 populate sanitized non-null `observed` values, K07 and K12 point directly to the offending `/volumes/<idx>` and `/ports/<idx>/hostPort` entries, and `review-cluster` / `retest-cluster` cover `Role`, `ClusterRole`, `RoleBinding`, `ClusterRoleBinding`, `Service`, `Secret`, `NetworkPolicy`, and `List` JSON manifests.
 
-Still open: RBAC, Service and Secret objects are not reviewed, `observed` stays `null` for rules K07 to K16, a name in a comment still counts as a candidate, and the inventory does not see key sizes or algorithm-confusion bugs.
+Still open: YAML manifests still require conversion to JSON before static review, and `crypto-inventory` remains a fast lexical identifier scanner rather than a full AST/dataflow analyzer (so key sizes in code variables and algorithm-confusion logic still require human or agent call-site review).

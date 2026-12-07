@@ -78,6 +78,20 @@ def retest_manifests(before_json: str, after_json: str) -> dict[str, Any]:
 
 
 @app.tool(structured_output=True)
+def review_cluster(manifest_json: str) -> dict[str, Any]:
+    """Execute built-in static checks over a Kubernetes RBAC, Service, Secret, NetworkPolicy, or List JSON manifest."""
+    if len(manifest_json) > 8 * 1024 * 1024:
+        raise ValueError("Manifest exceeds 8 MiB")
+    return review.audit_cluster(manifest_json.encode("utf-8"))
+
+
+@app.tool(structured_output=True)
+def retest_cluster(before_json: str, after_json: str) -> dict[str, Any]:
+    """Execute built-in static cluster policy checks over two revisions of a Kubernetes cluster manifest."""
+    return review.retest_cluster_manifests(before_json.encode("utf-8"), after_json.encode("utf-8"))
+
+
+@app.tool(structured_output=True)
 def coverage(ledger_json: str | None = None) -> dict[str, Any]:
     """Describe supported review methods or summarize a supplied coverage ledger."""
     if ledger_json is None:
@@ -111,11 +125,12 @@ def telemetry_summary(source: Literal["wazuh", "suricata"], export_jsonl: str) -
 
 
 @app.tool(structured_output=True)
-def crypto_inventory(source_text: str, output: Literal["json", "cbom"] = "json") -> dict[str, Any]:
+def crypto_inventory(source_text: str, output: Literal["json", "cbom"] = "json",
+                     ignore_comments: bool = False) -> dict[str, Any]:
     """List cryptographic algorithm names in supplied text as review candidates, or export CycloneDX 1.7 CBOM."""
     if len(source_text) > crypto.MAX_BYTES:
         raise ValueError("Cryptographic inventory accepts at most 512 KiB of text")
-    report = crypto.inventory(source_text.encode("utf-8"))
+    report = crypto.inventory(source_text.encode("utf-8"), ignore_comments=ignore_comments)
     return crypto.to_cbom(report) if output == "cbom" else report
 
 

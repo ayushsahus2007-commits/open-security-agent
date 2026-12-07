@@ -93,6 +93,7 @@ class ProtocolTest(unittest.IsolatedAsyncioTestCase):
             tools=await client.list_tools()
             self.assertEqual({t.name for t in tools.tools},{
                 "find_notes","list_domains","scan","verify","compare","retest","coverage","retest_manifests",
+                "review_cluster","retest_cluster",
                 "assessment_plan","verify_assessment","telemetry_summary","retrieve_context","crypto_inventory",
                 "compare_crypto_inventory","cbom_triage","handshake_evidence","x509_evidence",
             })

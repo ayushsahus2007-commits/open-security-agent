@@ -1,5 +1,22 @@
 # Changelog
 
+## 0.6.0 (2026-12-07)
+
+### Added
+
+- crypto-inventory classifies scanned files as production or 	est-or-doc, records in_comment per candidate, reports a separate production_summary, and adds --production-only and --ignore-comments flags to cut test, fixture, documentation and comment noise.
+- 
+eview-cluster and 
+etest-cluster commands (and 
+eview_cluster / 
+etest_cluster MCP tools) with seven cluster-policy rules (C01–C07) covering Kubernetes Role, ClusterRole, RoleBinding, ClusterRoleBinding, Service, Secret, NetworkPolicy, and List manifests without echoing secret keys or values.
+- WebRTC security note (
+etworking-webrtc-media-signaling), completing **17 of 17 chapters** of OWASP ASVS 5.0 (V1–V17) in [docs/standards-coverage.md](docs/standards-coverage.md).
+
+### Improved
+
+- Kubernetes workload rules K07–K16 populate sanitized non-null observed summaries, and K07 / K12 point directly to the offending /volumes/<idx> and /ports/<idx>/hostPort JSON locations.
+
 ## 0.5.1 (2026-12-07)
 
 - First version whose documented install commands use PyPI: `uvx open-security-agent@0.5.1` and `pip install open-security-agent==0.5.1`.

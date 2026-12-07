@@ -36,6 +36,7 @@ def capabilities():
         "builtin_checks": {
             "kubernetes_json": [RULES[key][0] for key in ("K01", "K02", "K03", "K04", "K05")],
             "kubernetes_linux_policy": "Sixteen rule IDs (K01-K16) for scoped manifest review and before/after retest",
+            "kubernetes_cluster_policy": "Seven rule IDs (C01-C07) for RBAC, Service, Secret, NetworkPolicy, and List JSON manifests and before/after retest",
             "local_gitleaks": "CLI scan of a single scoped text file with a trusted local binary",
             "local_html": "Password field and GET submission declaration",
             "telemetry_summary": "Local Wazuh and Suricata alert export summarization",
