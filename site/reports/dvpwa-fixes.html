@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; img-src data:">
+<meta name="referrer" content="no-referrer">
+<title>Applied fixes | Open Security Agent</title>
+<style>
+:root{color-scheme:dark;--bg:#060807;--ink:#0b100d;--panel:#0e1511;--panel-2:#121c16;--line:#1c2a20;--line-2:#2a3d2f;
+--text:#f3f6f4;--muted:#9fb2a6;--lime:#a3e635;--lime-2:#d9f99d;--cmd:#a4e3ff;--r:22px;
+--mono:"JetBrains Mono",ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);line-height:1.55;-webkit-font-smoothing:antialiased}
+.wrap{width:min(1180px,100% - 40px);margin-inline:auto;padding:36px 0 64px}
+h1,h2,h3,p{margin-top:0}h1{font-size:clamp(2.4rem,5vw,4rem);font-weight:600;letter-spacing:-.05em;line-height:1;margin-bottom:14px}
+h2{font-size:clamp(1.5rem,2.6vw,2.1rem);font-weight:600;letter-spacing:-.04em;margin:52px 0 18px}
+h3{font-size:1.05rem;font-weight:600;margin-bottom:6px}em{color:var(--lime);font-style:normal}
+.brand{display:flex;align-items:center;gap:10px;font-weight:600;color:var(--muted);margin-bottom:34px}
+.brand b{color:var(--lime);font:700 1.1em var(--mono)}.meta{display:flex;flex-wrap:wrap;gap:8px 22px;color:var(--muted);font-size:.92rem}
+.meta span b{color:var(--text);font-weight:500}.mono{font-family:var(--mono);font-size:.88em}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:14px;margin-top:34px}
+.stat{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:22px}
+.stat .n{font-size:clamp(2.2rem,4vw,3.2rem);font-weight:600;letter-spacing:-.05em;line-height:1}
+.stat .l{color:var(--muted);font-size:.9rem;margin-top:8px}.stat.hero{background:linear-gradient(160deg,#16230f,var(--panel));border-color:var(--line-2)}
+.stat.hero .n{color:var(--lime)}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:24px}
+.stack{display:flex;height:18px;border-radius:999px;overflow:hidden;background:var(--panel-2);border:1px solid var(--line)}
+.stack i{display:block;height:100%}.legend{display:flex;flex-wrap:wrap;gap:10px 20px;margin-top:14px;color:var(--muted);font-size:.9rem}
+.dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:7px;vertical-align:middle}
+.chip{display:inline-block;padding:2px 10px;border-radius:999px;font-size:.78rem;font-weight:600;color:var(--ink);white-space:nowrap}
+.chip.ghost{background:transparent;border:1px solid var(--line-2);color:var(--muted)}
+table{width:100%;border-collapse:collapse;font-size:.93rem}th{color:var(--muted);font-weight:500;text-align:left;font-size:.82rem;letter-spacing:.02em}
+th,td{padding:12px 10px;border-bottom:1px solid var(--line);vertical-align:top}tr:last-child td{border-bottom:0}td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
+.bar{height:8px;border-radius:999px;background:var(--panel-2);overflow:hidden;min-width:90px}.bar i{display:block;height:100%;background:var(--lime);border-radius:999px}
+.first{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:14px}
+.first .card .n{font-size:2rem;font-weight:600;letter-spacing:-.04em}.muted{color:var(--muted)}.small{font-size:.86rem}
+details{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);margin-bottom:12px}
+summary{cursor:pointer;list-style:none;padding:18px 22px;display:flex;align-items:center;gap:12px;font-weight:600}
+summary::-webkit-details-marker{display:none}summary .count{margin-left:auto;color:var(--muted);font-weight:500}
+.item{border-top:1px solid var(--line);padding:16px 22px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:8px 28px}
+.item .loc{font-family:var(--mono);font-size:.84rem;color:var(--cmd);word-break:break-all}
+.kv{font-size:.86rem;color:var(--muted)}.kv b{color:var(--text);font-weight:500}.fix{font-size:.88rem}
+.fix b{color:var(--lime);font-weight:600}.warn{border:1px solid #5b4a12;background:#1d1906;color:#facc15;border-radius:16px;padding:14px 18px;margin-top:22px}
+.compare{display:flex;gap:18px}.compare>div{flex:1;display:flex;flex-direction:column;align-items:center;text-align:center}
+.compare .area{height:120px;width:70%;display:flex;align-items:flex-end}.compare .area span{display:block;width:100%;border-radius:12px 12px 4px 4px;background:var(--line-2)}
+.compare .after .area span{background:var(--lime)}.compare .big{font-size:1.8rem;font-weight:600;margin-top:10px}
+.foot{margin-top:56px;color:var(--muted);font-size:.84rem;border-top:1px solid var(--line);padding-top:20px}
+@media (max-width:720px){.item{grid-template-columns:1fr}th.hide,td.hide{display:none}.stats{grid-template-columns:repeat(2,1fr)}.stat{padding:16px}.stat .n{font-size:2rem}.wrap{width:calc(100% - 28px)}}
+@media print{:root{color-scheme:light;--bg:#fff;--panel:#fff;--panel-2:#eef2ef;--line:#d7dfd9;--line-2:#b9c6bc;--text:#0b100d;--muted:#4b5d52;--lime:#3f6212;--cmd:#1e3a8a}
+.stat.hero{background:#f4faeb}details{break-inside:avoid}details:not([open]){display:block}.item{break-inside:avoid}}
+</style>
+</head>
+<body><main class="wrap"><div class="brand"><b>›_</b> Open Security Agent</div><h1>Applied fixes <em></em></h1><div class="meta"><span>Software: <b>dvpwa</b></span><span><b>docker · javascript-typescript · python</b></span><span>Before: <b>2026-12-07 06:05 UTC</b> <span class="mono">4a8f4a4</span></span><span>After: <b>2026-12-07 06:05 UTC</b> <span class="mono">4a8f4a4+fix</span></span></div><div class="stats"><div class="stat hero"><div class="n">33.3%</div><div class="l">Fix rate</div></div><div class="stat"><div class="n">1</div><div class="l">Fixed</div></div><div class="stat"><div class="n">2</div><div class="l">Still open</div></div><div class="stat"><div class="n">0</div><div class="l">New</div></div><div class="stat"><div class="n">1</div><div class="l">Files changed</div></div></div><h2>Before → After</h2><div class="card"><div class="compare"><div><div class="area"><span style="height:120px"></span></div><div class="big">3</div><div class="muted small">Before · actionable</div></div><div class="after"><div class="area"><span style="height:80px"></span></div><div class="big">2</div><div class="muted small">After · actionable</div></div></div></div><h2>Progress by severity</h2><div class="card"><table><thead><tr><th></th><th class="num">Before</th><th class="num">Fixed</th><th class="num">Still open</th><th class="num">New</th><th class="hide"></th></tr></thead><tbody><tr><td><span class="chip" style="background:#fb923c">High</span></td><td class="num">1</td><td class="num">1</td><td class="num">0</td><td class="num">0</td><td class="hide"><div class="bar"><i style="width:100.0%"></i></div><div class="muted small">100% fixed</div></td></tr><tr><td><span class="chip" style="background:#a4e3ff">Low</span></td><td class="num">2</td><td class="num">0</td><td class="num">2</td><td class="num">0</td><td class="hide"><div class="bar"><i style="width:0.0%"></i></div><div class="muted small">0% fixed</div></td></tr></tbody></table></div><h2>What was found</h2><div class="card"><table><thead><tr><th>Type</th><th class="num">Before</th><th class="num">Fixed</th><th class="num">Still open</th><th class="num">New</th><th class="hide"></th></tr></thead><tbody><tr><td><b>Outdated algorithm</b></td><td class="num">2</td><td class="num">0</td><td class="num">2</td><td class="num">0</td><td class="hide"><div class="bar"><i style="width:0.0%"></i></div></td></tr><tr><td><b>SQL injection</b></td><td class="num">1</td><td class="num">1</td><td class="num">0</td><td class="num">0</td><td class="hide"><div class="bar"><i style="width:100.0%"></i></div></td></tr></tbody></table></div><h2>What was fixed <span class="muted">(1)</span></h2><details open><summary><span class="chip" style="background:#fb923c">High</span> High<span class="count">1</span></summary><div class="item"><div><span class="chip" style="background:#fb923c">High</span> <b>SQL injection</b> <span class="chip ghost">CWE-89</span> <span class="chip ghost">code changed</span><div class="loc">sqli/dao/student.py:45</div></div><div><div class="kv">Input from: <b>sqli/views.py:55</b></div><div class="kv">Through: <b>students → create</b></div><div class="fix"><b>How to fix:</b> Use bound parameters (placeholders) for every value in a query instead of building the SQL string.</div></div></div></details><h2>Still open <span class="muted">(2)</span></h2><details><summary><span class="chip" style="background:#a4e3ff">Low</span> Low<span class="count">2</span></summary><div class="item"><div><span class="chip" style="background:#a4e3ff">Low</span> <b>Outdated algorithm</b> <span class="chip ghost">CWE-327</span><div class="small muted">MD5</div><div class="loc">migrations/001-fixtures.sql:10</div></div><div><div class="kv">Occurrences: <b>4</b></div><div class="fix"><b>How to fix:</b> Check each use; for security purposes use SHA-256 or better and AES-GCM.</div></div></div><div class="item"><div><span class="chip" style="background:#a4e3ff">Low</span> <b>Outdated algorithm</b> <span class="chip ghost">CWE-327</span><div class="small muted">MD5</div><div class="loc">sqli/dao/user.py:1</div></div><div><div class="kv">Occurrences: <b>2</b></div><div class="fix"><b>How to fix:</b> Check each use; for security purposes use SHA-256 or better and AES-GCM.</div></div></div></details><h2>New since the first assessment <span class="muted">(0)</span></h2><p class="muted">Nothing in this group.</p><div class="foot">A finding counts as fixed when it is absent from the later assessment and its file changed or was removed. Static analysis of the source code. Each finding is a candidate with a location to review; it does not prove that an attack succeeds against the running system. No source code or secret values are included in this report.</div></main></body>
+</html>

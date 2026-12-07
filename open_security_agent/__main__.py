@@ -9,7 +9,7 @@ from contextlib import closing
 from pathlib import Path
 
 from . import (
-    assessment, catalog, coverage, crypto_evidence, crypto_inventory, discover, route_audit, taint_slice,
+    assessment, catalog, coverage, crypto_evidence, crypto_inventory, discover, route_audit, taint_slice, assess, html_reports,
     final_report, finding, findings_ledger, installer, manifests, pqc_readiness,
     secret_scan, sigma_check, skill_audit, soc_fusion, telemetry,
 )
@@ -171,6 +171,24 @@ def main():
     ts = commands.add_parser("taint-slice", help="trace untrusted input to sensitive sinks across functions, statically")
     ts.add_argument("--scope", type=Path, required=True)
     ts.add_argument("--max-files", type=int, default=taint_slice.MAX_FILES)
+    asm = commands.add_parser("assess", help="run every static analyzer on a repository and write assessment.json plus an HTML findings report")
+    asm.add_argument("--scope", type=Path, required=True, help="repository to analyse (read only)")
+    asm.add_argument("--out", type=Path, required=True, help="output folder, outside --scope")
+    asm.add_argument("--name", help="software name shown in the reports")
+    asm.add_argument("--revision", help="commit or release being assessed")
+    asm.add_argument("--scanner", action="append", default=[], metavar="TOOL=FILE",
+                     help=f"also import a scanner export ({', '.join(assess.SCANNERS)}); repeatable")
+    asm.add_argument("--lang", choices=("en", "pt"), default="en")
+    frep = commands.add_parser("findings-report", help="render the HTML findings report from an assessment.json")
+    frep.add_argument("assessment", type=Path)
+    frep.add_argument("--out", type=Path, required=True)
+    frep.add_argument("--lang", choices=("en", "pt"), default="en")
+    xrep = commands.add_parser("fixes-report", help="compare two assessments and render the HTML fixes report")
+    xrep.add_argument("--before", type=Path, required=True)
+    xrep.add_argument("--after", type=Path, required=True)
+    xrep.add_argument("--out", type=Path, required=True)
+    xrep.add_argument("--json", type=Path, help="also write the comparison as JSON")
+    xrep.add_argument("--lang", choices=("en", "pt"), default="en")
     sig = commands.add_parser("sigma-check", help="validate one Sigma rule or a scoped directory of Sigma rules")
     sig.add_argument("rule", nargs="?")
     sig.add_argument("--scope", type=Path, required=True)
@@ -295,6 +313,34 @@ def main():
         data = skill_audit.audit_skills_directory(args.scope)
     elif args.command == "route-audit":
         data = route_audit.audit_routes(args.scope, max_files=args.max_files)
+    elif args.command == "assess":
+        scope, out = args.scope.resolve(), args.out.resolve()
+        if out == scope or scope in out.parents:
+            parser.error("--out must be outside --scope, or later assessments would read their own reports")
+        exports = []
+        for spec in args.scanner:
+            tool, sep, path = spec.partition("=")
+            if not sep or not path:
+                parser.error("--scanner expects TOOL=FILE")
+            exports.append((tool, read_bounded(Path(path))))
+        report = assess.assess(args.scope, name=args.name, revision=args.revision, scanner_exports=exports)
+        out.mkdir(parents=True, exist_ok=True)
+        _write(out / "assessment.json", json.dumps(report, indent=2, ensure_ascii=False))
+        _write(out / "findings-report.html", html_reports.findings_report(report, args.lang))
+        if not report["complete"]:
+            print("Incomplete assessment: an analyzer hit a file or budget limit. Narrow --scope.", file=sys.stderr)
+        data = {"assessment": str(out / "assessment.json"), "report": str(out / "findings-report.html"),
+                "target": report["target"], "summary": {k: v for k, v in report["summary"].items() if k != "top_files"}}
+    elif args.command == "findings-report":
+        _write(args.out, html_reports.findings_report(assess.load(args.assessment), args.lang))
+        data = {"report": str(args.out)}
+    elif args.command == "fixes-report":
+        comparison = assess.compare(assess.load(args.before), assess.load(args.after))
+        _write(args.out, html_reports.fixes_report(comparison, args.lang))
+        if args.json:
+            _write(args.json, json.dumps(comparison, indent=2, ensure_ascii=False))
+        data = {"report": str(args.out), "fix_rate": comparison["fix_rate"], "counts": comparison["counts"],
+                "warnings": comparison["warnings"]}
     elif args.command == "taint-slice":
         data = taint_slice.slice_repository(args.scope, max_files=args.max_files)
         if not data["complete"]:
@@ -345,6 +391,14 @@ def main():
         old, new = [audit((catalog.ROOT/"examples"/stage/"pod.json").read_bytes()) for stage in ("before","after")]
         data = {"resource": old["resource"], "changes": [r for r in compare(old,new) if r["outcome"]!="unchanged"]}
     print(json.dumps(data, indent=2, ensure_ascii=False))
+
+
+def _write(path, text):
+    path = Path(path)
+    if path.is_symlink() or path.is_dir():
+        raise ValueError(f"Refusing to write report to {path}")
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(text, encoding="utf-8", newline="\n")
 
 
 def entrypoint():

@@ -45,6 +45,7 @@ def capabilities():
             "handshake_evidence": "TLS (openssl s_client, testssl.sh) and SSH (ssh -v) negotiated PQC key-exchange evidence normalizer",
             "x509_evidence": "X.509 PEM certificate OID, key-size, and NIST IR 8547 (2030/2035) validity horizon inspector",
             "discover": "Deterministic Phase 0 repository fingerprinter, entry-point/sink mapper, and hypothesis task tree",
+            "assess": "One-command static assessment (routes, taint, crypto, Kubernetes, agent skills, Sigma, imported scanners) with line-independent finding IDs, plus self-contained HTML findings and fixes reports",
             "taint_slice": "Static source-to-sink slicing (Python ast across repository functions; JS/TS per file) from request, route and MCP-tool inputs to SQL, command, eval, deserialization, HTTP, file and template sinks, with category-aware sanitizers",
             "route_audit": "Route-table extraction (Python ast; Express/NestJS/Next.js structural) with neighbour-difference broken-access-control detection",
             "validate_findings": "Proof, authorization, source-to-sink, and adversarial disproof validator for review-findings@1",

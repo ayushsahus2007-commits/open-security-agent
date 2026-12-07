@@ -37,7 +37,7 @@
     const spy = new IntersectionObserver((entries) => {
       for (const e of entries) if (e.isIntersecting) setActive(e.target.id);
     }, { rootMargin: "-45% 0px -50% 0px" });
-    ["agents", "team", "workflow"].forEach((id) => spy.observe(document.getElementById(id)));
+    ["agents", "team", "workflow", "reports"].forEach((id) => spy.observe(document.getElementById(id)));
     new IntersectionObserver(([e]) => { if (e.isIntersecting) setActive(null); }, { threshold: .6 }).observe($(".hero"));
   }
 

@@ -1,21 +1,30 @@
 # Open Security Agent
 
-> Open-source cybersecurity toolkit for AI coding agents, created and maintained by Bernardo Iannini (https://www.bernardoiannini.com). It gives any coding agent eight security teams to review code and cloud evidence, challenge findings, retest fixes and check post-quantum readiness.
+> Open-source security toolkit for code and AI coding agents, created and maintained by Bernardo Iannini (https://www.bernardoiannini.com). It assesses a repository statically, writes a findings report and a fixes report, and gives any coding agent eight security roles backed by a cited knowledge base.
 
 - Author: [Bernardo Iannini](https://www.bernardoiannini.com/), Full Stack Developer & AI Designer
 - Source code: https://github.com/iannini25/open-security-agent (Apache 2.0)
+- Package: https://pypi.org/project/open-security-agent/
 - Portfolio page: https://www.bernardoiannini.com/projetos/open-security-agent.html
 
 ## What it does
 
-- Eight review roles: Red, Blue, Yellow, Purple, Orange, Green, White and Teal teams.
-- 144 local security notes with primary sources (OWASP, CWE, NIST), searchable offline.
-- White-box Phase 0 discovery (`discover`), adversarial disproof gating (`validate-findings`), pre-install AI skill/MCP auditing (`skill-audit`), Sigma validation (`sigma-check`), OCSF/Wazuh/Suricata alert fusion (`soc-correlate`), hash-chained workflow verification (`verify-workflow`), and Trivy/Nuclei/Kubescape offline scan normalization.
-- Post-quantum readiness as a baseline: `crypto-inventory`, `pqc-plan` (five-wave NIST IR 8547 / UK NCSC / CNSA 2.0 roadmap), `handshake-evidence`, and `x509-evidence`, with classical-only key exchange for long-lived data treated as a finding.
+- `assess` runs every static analyzer on a repository and writes `assessment.json` plus a self-contained HTML findings report; `fixes-report` compares two assessments and counts a finding as fixed only when its file changed. Reports are offline, in English or Portuguese, and contain no source code or secrets.
+- `route-audit` finds routes that change data or reach a record by ID without the authorization check their neighbours have (broken access control, IDOR/BOLA). `taint-slice` follows request data, route parameters and AI-tool arguments to SQL, shell, eval, deserialization, HTTP, file and template sinks.
+- Cryptography and post-quantum readiness: private keys, disabled TLS verification, unsafe JWT settings, weak keys and algorithms, and a five-wave NIST IR 8547 migration plan (`crypto-inventory`, `pqc-plan`, `handshake-evidence`, `x509-evidence`, CycloneDX CBOM).
+- Kubernetes manifest review, AI skill and MCP auditing, Sigma rule validation, SOC alert correlation, and import of Checkov, Gitleaks, Kubescape, Nuclei, OSV-Scanner and Trivy exports.
+- Eight review roles (Red, Blue, Yellow, Purple, Orange, Green, White, Teal), nine skills, and 144 local security notes in 22 domains with primary sources, mapped to OWASP Top 10:2025, ASVS 5.0 and MITRE ATT&CK.
 - Works with Claude Code, Codex, Antigravity, Gemini CLI, Cursor, Windsurf, GitHub Copilot, OpenCode and DeepSeek, as a plugin or a local MCP server (24 tools).
+
+## Examples
+
+- [Findings report: OWASP Juice Shop](https://opensec.bernardoiannini.com/reports/juice-shop-findings.html)
+- [Fixes report: dvpwa](https://opensec.bernardoiannini.com/reports/dvpwa-fixes.html)
 
 ## Docs
 
 - [README](https://github.com/iannini25/open-security-agent#readme)
+- [Reports guide](https://github.com/iannini25/open-security-agent/blob/main/docs/reports.md)
+- [Static access-control and taint benchmark](https://github.com/iannini25/open-security-agent/blob/main/docs/case-studies/static-access-control-and-taint.md)
 - [Post-quantum migration note](https://github.com/iannini25/open-security-agent/blob/main/knowledge/cryptography/post-quantum-migration.md)
 - [Security review, December 2026](https://github.com/iannini25/open-security-agent/blob/main/docs/security-review-2026-12.md)

@@ -1,5 +1,24 @@
 # Changelog
 
+## 0.10.0 (2026-12-07)
+
+### Added
+
+- `assess` runs every static analyzer on a repository in one pass (`route-audit`, `taint-slice`, `crypto-inventory`, `review-manifests`, `skill-audit`, `sigma-check`, plus optional Checkov, Gitleaks, Kubescape, Nuclei, OSV-Scanner and Trivy exports) and writes `assessment.json` (`open-security-agent/assessment@1`) with one normalized finding list. Finding identifiers are built from what and where a finding is, not its line number, so moving code neither hides nor duplicates a finding. A hash of every source file is recorded for later comparison.
+- Findings report (`assess`, `findings-report`): one self-contained HTML file in the project site design with findings to act on, severity mix, the three types to fix first, every type explained in plain language with how to fix it, the most affected files, analyzer coverage, and each finding's location and guidance.
+- Fixes report (`fixes-report`): fix rate, fixed, still open and new findings, progress by severity and by type, and the evidence for every fix. A finding counts as fixed only when its file changed or was removed; one that disappears while its file is identical is listed separately and not counted.
+- Both reports are available in English and Portuguese (`--lang pt`), open offline, make no network request (Content Security Policy `default-src 'none'`), print to PDF, escape every value, and contain no source code or secret values. `--out` must be outside `--scope`.
+- Live examples on the project site, generated from OWASP Juice Shop and dvpwa; new [reports guide](docs/reports.md).
+
+### Fixed
+
+- `skill-audit` no longer reports a zero-width joiner inside an emoji sequence (👨‍🏫) as a hidden control character. Bare zero-width, bidirectional and tag characters are still reported.
+
+### Changed
+
+- README, getting started, tool catalog, validation, site, `llms.txt` and plugin descriptions rewritten to match the current toolkit.
+
+
 ## 0.9.0 (2026-12-07)
 
 ### Added

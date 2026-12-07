@@ -7,6 +7,8 @@ description: "Phase 0 discovery: inventory authorized software components and ma
 
 Run this skill first on any unfamiliar codebase (from a small service to a large monorepo) before auditing individual files.
 
+For a fast, deterministic first pass, run `python3 -m open_security_agent assess --scope <repo> --out <folder outside the repo>`. It fingerprints the stack and writes candidate findings for access control, injection paths, cryptography, Kubernetes and agent configuration, with a findings report. Use its output to prioritise the steps below; confirm every candidate before reporting it.
+
 1. **Fingerprint the software stack**: inspect package manifests (`package.json`, `pyproject.toml`, `go.mod`, `Cargo.toml`, `pom.xml`, `Gemfile`), Dockerfiles, Kubernetes/Terraform/IaC configs, CI workflows (`.github/workflows/`), and framework entry points.
 2. **Inventory declared entry points and data boundaries**:
    - External interfaces: HTTP/REST routes, GraphQL schemas, gRPC `.proto` definitions, WebSocket handlers, webhooks, file upload endpoints, CLI args, and AI/MCP tools.

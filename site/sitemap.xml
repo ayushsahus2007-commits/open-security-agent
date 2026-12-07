@@ -2,9 +2,25 @@
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">
   <url>
     <loc>https://opensec.bernardoiannini.com/</loc>
-    <lastmod>2026-12-06</lastmod>
+    <lastmod>2026-12-07</lastmod>
     <image:image>
       <image:loc>https://opensec.bernardoiannini.com/og.jpg</image:loc>
     </image:image>
+  </url>
+  <url>
+    <loc>https://opensec.bernardoiannini.com/reports/juice-shop-findings.html</loc>
+    <lastmod>2026-12-07</lastmod>
+  </url>
+  <url>
+    <loc>https://opensec.bernardoiannini.com/reports/dvpwa-fixes.html</loc>
+    <lastmod>2026-12-07</lastmod>
+  </url>
+  <url>
+    <loc>https://opensec.bernardoiannini.com/reports/juice-shop-findings-pt.html</loc>
+    <lastmod>2026-12-07</lastmod>
+  </url>
+  <url>
+    <loc>https://opensec.bernardoiannini.com/reports/dvpwa-fixes-pt.html</loc>
+    <lastmod>2026-12-07</lastmod>
   </url>
 </urlset>

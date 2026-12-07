@@ -2,35 +2,69 @@
 
 # Open Security Agent
 
-**An AI-powered cybersecurity toolkit for pentest-oriented review, defense, and remediation.** Give your coding agent a scoped change. The team traces risk in code, cloud reports, and configuration, challenges findings against evidence, and retests approved fixes.
+[![PyPI](https://img.shields.io/pypi/v/open-security-agent?color=a3e635&labelColor=0b100d)](https://pypi.org/project/open-security-agent/)
+[![Check](https://github.com/iannini25/open-security-agent/actions/workflows/check.yml/badge.svg)](https://github.com/iannini25/open-security-agent/actions/workflows/check.yml)
+[![Python](https://img.shields.io/pypi/pyversions/open-security-agent?labelColor=0b100d)](https://pypi.org/project/open-security-agent/)
+[![License](https://img.shields.io/badge/license-Apache--2.0-a3e635?labelColor=0b100d)](LICENSE)
 
-[Project site](https://opensec.bernardoiannini.com/) · [Install as a plugin](#install-as-a-plugin) · [Getting started](docs/getting-started.md) · [Security roadmap](docs/security-roadmap.md) · [Adaptive checklists](docs/adaptive-checklists.md) · [Agent setup](docs/clients.md) · [Coverage and validation](docs/validation.md)
+**An open-source security team for your code and your coding agent.** Point it at a repository and it finds broken access control, injection paths, exposed secrets, weak and quantum-vulnerable cryptography, and risky Kubernetes and AI-agent configuration. It writes two plain-language reports: what was found, and what your fixes actually closed. It also plugs into Claude Code, Codex, Cursor, Gemini CLI and other agents as eight specialist roles backed by 144 cited security notes.
 
-## Install as a plugin
+It runs locally, reads code without executing it, needs no account or model key, and never copies source code or secrets into its output.
 
-### Option 1 — Paste one prompt into your AI coding agent (easiest)
+[Project site](https://opensec.bernardoiannini.com/) · [Reports guide](docs/reports.md) · [Install as a plugin](#use-it-inside-your-coding-agent) · [What was measured](#what-was-measured) · [Changelog](CHANGELOG.md)
 
-Open **your project** in **Antigravity, Claude Code, Codex, Cursor, Windsurf, GitHub Copilot, Gemini CLI, OpenCode, or DeepSeek** and paste this prompt:
+## Two reports in three commands
 
-> Install the Open Security Agent plugin from `https://github.com/iannini25/open-security-agent` into this project. Run `uvx open-security-agent@0.9.0 install --client all --project .` (or clone the repo and run `python3 -m open_security_agent install --client all --project <this-project>` if `uvx` is unavailable). Once installed, activate the `cybersec-discovery` skill, fingerprint this repository's stack, map trust boundaries and STRIDE threats, and lead an evidence-based Red Team review of our highest-risk controls.
+```bash
+pip install "open-security-agent[yaml]"
 
-### Option 2 — Direct 1-command plugin install per agent
+open-security-agent assess --scope ./my-app --out ./reports/before --name "My App"
+# ...fix what the findings report lists...
+open-security-agent assess --scope ./my-app --out ./reports/after --name "My App"
+open-security-agent fixes-report --before reports/before/assessment.json --after reports/after/assessment.json --out reports/fixes-report.html
+```
 
-| Coding Agent | Native / CLI Plugin Install |
+| Findings report | Fixes report |
 | --- | --- |
-| **Install all supported layouts** | `uvx open-security-agent@0.9.0 install --client all --project .` |
+| [![Findings report for OWASP Juice Shop](site/reports/findings-report.jpg)](https://opensec.bernardoiannini.com/reports/juice-shop-findings.html) | [![Fixes report for dvpwa](site/reports/fixes-report.jpg)](https://opensec.bernardoiannini.com/reports/dvpwa-fixes.html) |
+| Counts, severity, the types of problem in plain language, the files most affected, and each finding's location and fix. [Live example](https://opensec.bernardoiannini.com/reports/juice-shop-findings.html) · [PT](https://opensec.bernardoiannini.com/reports/juice-shop-findings-pt.html) | Fix rate, fixed, still open and new findings, progress by severity and type, and proof that the code changed for every fix. [Live example](https://opensec.bernardoiannini.com/reports/dvpwa-fixes.html) · [PT](https://opensec.bernardoiannini.com/reports/dvpwa-fixes-pt.html) |
+
+Each report is one self-contained HTML file in the project's design: it opens offline, makes no network request, prints to PDF, and is available in English or Portuguese (`--lang pt`). A finding only counts as fixed when its file changed or was removed; a finding that disappears while its file is identical is listed apart, because the analyzers, not the code, explain it. Finding identifiers do not depend on line numbers, so moving code does not fake a fix. [How the reports work](docs/reports.md)
+
+`assess` runs these analyzers in one pass:
+
+| Analyzer | Finds |
+| --- | --- |
+| `route-audit` | Routes that change data or reach a record by ID with no authorization check while their neighbours have one — the broken-access-control class (IDOR, BOLA) a flat scan misses. Python via `ast`; Express, NestJS, Next.js structurally. |
+| `taint-slice` | Request data, route parameters and AI-tool arguments that reach SQL, shell commands, `eval`, unsafe deserialization, outbound HTTP, file paths or templates — across functions in Python, within files in JavaScript/TypeScript. A sanitizer only counts for the category it neutralises. |
+| `crypto-inventory` | Private keys in the repository, disabled TLS verification, unsafe JWT settings, weak keys and algorithms, and RSA/ECC/DH that needs a post-quantum migration (NIST IR 8547). |
+| `review-manifests` | Kubernetes workloads and cluster objects in JSON or YAML: privileged containers, privilege escalation, root users, host mounts and ports, wildcard RBAC, Secrets and Service exposure. |
+| `skill-audit` | AI-agent skills, rules and MCP configuration: download-and-run steps, hidden instructions and Unicode, unpinned launchers, credential harvesting. |
+| `sigma-check` | Sigma detection rules: metadata, log source, condition integrity, ATT&CK tags. |
+
+Bring results from scanners you already use with `--scanner trivy=trivy.json` (Checkov, Gitleaks, Kubescape, Nuclei, OSV-Scanner, Trivy).
+
+## Use it inside your coding agent
+
+Open your project in Antigravity, Claude Code, Codex, Cursor, Windsurf, GitHub Copilot, Gemini CLI, OpenCode or DeepSeek and paste:
+
+> Install the Open Security Agent plugin from `https://github.com/iannini25/open-security-agent` into this project. Run `uvx open-security-agent@0.10.0 install --client all --project .` (or clone the repo and run `python3 -m open_security_agent install --client all --project <this-project>` if `uvx` is unavailable). Once installed, activate the `cybersec-discovery` skill, fingerprint this repository's stack, map trust boundaries and STRIDE threats, and lead an evidence-based Red Team review of our highest-risk controls.
+
+| Coding agent | Install |
+| --- | --- |
+| **All supported layouts** | `uvx open-security-agent@0.10.0 install --client all --project .` |
 | **Claude Code** | `/plugin marketplace add iannini25/open-security-agent` then `/plugin install open-security-agent@open-security-agent` |
-| **Antigravity** | `git clone --branch v0.9.0 --depth 1 https://github.com/iannini25/open-security-agent.git ~/.gemini/config/plugins/open-security-agent` (or `--client antigravity`) |
+| **Antigravity** | `git clone --branch v0.10.0 --depth 1 https://github.com/iannini25/open-security-agent.git ~/.gemini/config/plugins/open-security-agent` (or `--client antigravity`) |
 | **Gemini CLI** | `gemini extensions install https://github.com/iannini25/open-security-agent` |
-| **Codex** | `uvx open-security-agent@0.9.0 install --client codex --project .` |
-| **Cursor** | `uvx open-security-agent@0.9.0 install --client cursor --project .` |
-| **Windsurf** | `uvx open-security-agent@0.9.0 install --client windsurf --project .` |
-| **GitHub Copilot** | `uvx open-security-agent@0.9.0 install --client copilot --project .` |
-| **OpenCode / DeepSeek** | `uvx open-security-agent@0.9.0 install --client opencode --project .` (or `--client deepseek`) |
+| **Codex** | `uvx open-security-agent@0.10.0 install --client codex --project .` |
+| **Cursor** | `uvx open-security-agent@0.10.0 install --client cursor --project .` |
+| **Windsurf** | `uvx open-security-agent@0.10.0 install --client windsurf --project .` |
+| **GitHub Copilot** | `uvx open-security-agent@0.10.0 install --client copilot --project .` |
+| **OpenCode / DeepSeek** | `uvx open-security-agent@0.10.0 install --client opencode --project .` (or `--client deepseek`) |
 
-These commands install version 0.9.0 from [PyPI](https://pypi.org/project/open-security-agent/), not the head of the default branch. With pip: `pip install open-security-agent==0.9.0`. Each [release](https://github.com/iannini25/open-security-agent/releases) carries the built wheel and source archive with a build provenance attestation you can check with `gh attestation verify <file> --repo iannini25/open-security-agent`.
+These commands install version 0.10.0 from [PyPI](https://pypi.org/project/open-security-agent/). With pip: `pip install open-security-agent==0.10.0`. Every [release](https://github.com/iannini25/open-security-agent/releases) carries the wheel, the source archive, a CycloneDX SBOM and a build provenance attestation you can check with `gh attestation verify <file> --repo iannini25/open-security-agent`. The installer never overwrites files you changed unless you pass `--force`. [Agent setup guide](docs/clients.md)
 
-The installer writes skills, native agent definitions, and client rules safely without overwriting modified local files (pass `--force` only if you want to update an existing installation). See the full [Agent setup guide](docs/clients.md).
+The agents get nine skills (discovery, audit, architecture, web and API, infrastructure, dependencies, AI and MCP, offensive methodology, retest), 24 read-only MCP tools, and the knowledge base: 144 notes in 22 domains, each with primary sources and mapped to OWASP Top 10:2025, OWASP ASVS 5.0 and MITRE ATT&CK.
 
 ## Meet the team
 
@@ -54,188 +88,58 @@ The mascots represent eight roles your coding agent can use during a review.
 </tr>
 </table>
 
-## Final security report
-
-Generate the handoff in Markdown or JSON. It lists reviewed areas, missing evidence and next actions. Supply a before/after Kubernetes workload pair to include the executed retest. [Sample report](examples/final-report.md) · [Commands](docs/security-handoff.md) · [Comparative review](docs/comparative-review.md)
-
-## Review coverage
-
-Run `python3 -m open_security_agent coverage` to see built-in checks, supported report imports, and review areas. A scoped coverage ledger makes pending, omitted and out-of-scope areas visible. Coverage describes the reviewed revision and available evidence. An empty findings list says nothing about omitted work. See the [coverage guide](docs/defensive-coverage.md).
-
-## Start with a scoped assessment
-
-Choose **black-box**, **gray-box**, or **white-box** according to the artifacts available. Red leads the review, Security Review challenges the evidence, and Purple retests the same property after a fix. Run the sample inventory to see the plan and its citations.
-
-```bash
-python -m open_security_agent discover --scope . --emit-inventory
-python -m open_security_agent route-audit --scope .
-python -m open_security_agent taint-slice --scope .
-python -m open_security_agent validate-findings findings.json --scope .
-python -m open_security_agent skill-audit --scope skills
+```mermaid
+flowchart TD
+    D["Discover: stack, entry points, trust boundaries (Red)"] --> R["Trace and verify across layers (Red)"]
+    R --> V["Security Review challenges the evidence"]
+    V -->|"Evidence missing"| R
+    V -->|"Supported"| Y["Yellow designs the systemic control"]
+    V -->|"Supported"| B["Blue designs the detection"]
+    Y --> F["Teal implements the fix with tests"]
+    Y --> O["Orange writes developer guidance"]
+    B --> G["Green prepares the rollout"]
+    F --> P["Purple retests the same property"]
+    B --> P
+    P --> H["Fixes report: what closed, what is still open"]
 ```
 
-`discover` fingerprints stacks, HTTP/RPC/CLI entry points, sensitive sinks, and a Hypothesis Task Tree offline; `validate-findings` enforces explicit authorization, source-to-sink reachability, adversarial `disproof_attempt`, and no severity on `needs-validation` items; `route-audit` extracts the route table (Python via `ast`; Express, NestJS and Next.js structurally) and reports mutating or object-scoped routes whose same-resource siblings are guarded and which are not — the broken-access-control class a flat scan misses; `taint-slice` follows request fields, route parameters and MCP-tool arguments through assignments and repository functions to SQL, shell, `eval`, deserialization, HTTP, file and template sinks, and marks a flow sanitized only when the sanitizer neutralises that sink ([benchmark](docs/case-studies/static-access-control-and-taint.md)); `skill-audit` statically inspects `SKILL.md`, `*.mdc`, and MCP/plugin bundles before installation. The planner links declared surfaces to control objectives and verified local catalog excerpts across 144 indexed notes. Use `verify-assessment` to check that evidence references resolve before independent review. [Mode and inventory guide](docs/assessment-modes.md) · [Upstream research](docs/upstream-research.md)
+Use only the roles a change needs; a one-file configuration fix may need just Red, Security Review and a retest. Each role has a [short operating brief](agents/).
 
-## Retrieve cited context
+## All commands
 
-Use `retrieve` for an English security question. The CLI and MCP tool `retrieve_context` return a bounded, hash-verified section with its article, heading and line. They distinguish exact keyword coverage, partial coverage, and no match.
+The analysis commands read local files inside a declared `--scope`, never run the code they review, and print JSON. `open-security-agent <command> --help` shows the options.
 
-```bash
-python -m open_security_agent retrieve "How should we reconcile Wazuh and Suricata alert evidence?" --domain detection
-```
+| Area | Commands |
+| --- | --- |
+| Assessment and reports | `assess`, `findings-report`, `fixes-report`, `discover`, `assessment-plan`, `verify-assessment`, `validate-findings`, `final-report`, `coverage` |
+| Application code | `route-audit`, `taint-slice`, `skill-audit` |
+| Cryptography and post-quantum | `crypto-inventory` (with CycloneDX 1.7 CBOM export), `compare-crypto-inventory`, `pqc-plan`, `cbom-triage`, `handshake-evidence`, `x509-evidence` |
+| Kubernetes | `review-manifests`, `review`, `review-cluster`, `retest-manifests`, `retest-cluster`, `compare` |
+| Existing scanner output | `scan` (Checkov, Gitleaks, Kubescape, Nuclei, OSV-Scanner, Trivy), `sarif`, `aws-findings`, `scan-secrets`, `verify`, `compare-findings`, `retest` |
+| Detection and SOC | `sigma-check`, `soc-correlate`, `telemetry-summary`, `verify-workflow` |
+| Knowledge base | `search`, `retrieve`, `list`, `index` |
+| Setup and demos | `install`, `demo`, `replay-demo` |
 
-Use the result as reference material during review. Questions with insufficient topical overlap return no notes. [SOC and source review](docs/soc-source-review.md)
-
-## Cryptographic inventory and post-quantum readiness
-
-Inventory cryptographic algorithm names across a single file or an entire scoped repository, check runtime version floors (Go 1.24+, OpenSSL 3.5+, OpenSSH 10.0+, JDK 24+, and `liboqs` prototyping flags), export or triage **CycloneDX 1.7 CBOM** JSON, diff releases for PQC progress/regressions, and normalize **TLS/SSH handshake transcripts** and **X.509 PEM certificates** (including NIST FIPS 203/204/205 OIDs and NIST IR 8547 2030/2035 validity horizons). None of these commands ever echo raw source lines, hostnames, IPs, or certificate subjects.
-
-```bash
-python3 -m open_security_agent crypto-inventory service-config.txt --scope examples/crypto
-python3 -m open_security_agent crypto-inventory --scope examples/crypto --format cbom
-python3 -m open_security_agent pqc-plan examples/crypto
-python3 -m open_security_agent handshake-evidence openssl-sclient tls-handshake.txt --scope examples/crypto
-python3 -m open_security_agent retrieve "How do we plan a post-quantum migration?" --domain cryptography
-```
-
-Use `pqc-plan <repo> [--handshake ...] [--x509 ...]` to generate a five-wave NIST IR 8547 / UK NCSC / CNSA 2.0 migration roadmap, `compare-crypto-inventory <before.json> <after.json> --scope <dir>` in CI to catch newly introduced quantum-vulnerable, classically weak, or pre-standard algorithms, `cbom-triage <cbom.json> --scope <dir>` for external CycloneDX CBOMs, and `x509-evidence <cert.pem> --scope <dir>` to check certificate chains. Post-quantum readiness is a baseline area in every coverage ledger and assessment plan, and the role briefs treat classical-only key exchange for long-lived data as a finding. Confirm each candidate at its call site, then follow the [post-quantum migration](knowledge/cryptography/post-quantum-migration.md), [PQC side-channel pitfalls](knowledge/cryptography/pqc-side-channels-implementation.md), [PQC tokens and composite PKI](knowledge/cryptography/pqc-tokens-jose-cose-pki.md), and [cryptographic inventory](knowledge/cryptography/crypto-agility-inventory.md) notes.
-
-## Standards coverage and real-use studies
-
-Every note declares the OWASP Top 10:2025 categories, OWASP ASVS 5.0 chapters and MITRE ATT&CK techniques it helps review. The generated [standards coverage](docs/standards-coverage.md) page lists the notes per category and shows the categories with no note yet.
-
-The [case studies](docs/case-studies/README.md) record the toolkit run against three public projects that are deliberately vulnerable or official demos: Kubernetes Goat, OWASP Juice Shop and the Google microservices demo. They give the exact commands, the pinned commits, the counts, the confirmed and false-positive tallies, and what the tool missed.
-
-## Review a whole directory of Kubernetes manifests
-
-```bash
-pip install "open-security-agent[yaml]"
-open-security-agent review-manifests --scope ./deploy
-```
-
-One run reviews every workload and every RBAC, Service, Secret and NetworkPolicy object under the directory, in JSON or multi-document YAML. The report gives counts per rule, the objects with rows to review, the kinds it does not cover and the templates it skipped. Helm and Go templates are not rendered.
-
-`crypto-inventory --production-only` skips tests, documentation, translations, lockfiles and built output, and adds misuse signals: weak RSA key sizes, disabled TLS verification, the JWT `none` algorithm, mixed JWT algorithm families, undersized RSA public keys and private key blocks.
-
-## Scanner evidence and incident replay
-
-Summarize existing Wazuh, Suricata, and OCSF alerts without exposing private event fields, correlate multi-source incidents into 15-minute cases (`soc-correlate`), validate Sigma rules against `S01`–`S06` (`sigma-check`), and verify hash-chained response approval ledgers (`verify-workflow`). [Local telemetry guide](docs/telemetry-evidence.md)
-
-Import an existing Checkov, Gitleaks, OSV-Scanner, Trivy, Nuclei (JSON or JSONL), or Kubescape export. The local CLI and MCP normalize it to traceable candidates. Review the evidence, record your authorized regression outcomes, and compare the reports before and after a fix.
-
-```bash
-python3 -m open_security_agent scan checkov checkov.json --scope examples/scanner-exports
-python3 -m open_security_agent replay-demo
-```
-
-The incident demo replays fictional authorization events and reports repeated denials, a grant after revocation, and a telemetry gap. See the [defensive coverage map](docs/defensive-coverage.md). The [evidence contract](docs/finding-schema.md) explains JSON, SARIF, scoped input and the review handoff.
-
-## Install and try
-
-Run directly from GitHub with [uv](https://docs.astral.sh/uv/):
-
-```bash
-uvx open-security-agent@0.9.0 search "SQL injection"
-```
-
-The package on PyPI bundles its English catalog. The [publishing guide](docs/publish-pypi.md) describes how a release is published.
-
-## Automated policy retest
-
-Run the before and after declarations through the same rules. The report includes input hashes, pointers, and the observed transition for each declaration.
-
-```bash
-python3 -m open_security_agent review examples/before/pod.json --profile linux-policy
-python3 -m open_security_agent retest-manifests before/pod.json after/pod.json --scope examples
-```
-
-The Linux policy profile has 16 rule IDs and checks supported Kubernetes workload manifests as data. The pinned [Kubernetes benchmark](docs/validation.md#kubernetes-policy-benchmark) measures precision and recall at Pod level. A local Gitleaks scan is available for an explicitly selected file. See [scanner setup and output](docs/finding-schema.md#run-gitleaks-locally).
-
-## Try it in a minute
-
-Open a terminal in this folder. The core uses Python 3.11+ and SQLite with FTS5. The searchable index is included. No account or model key is required to try it.
-
-```bash
-python3 -m open_security_agent demo
-python3 -m open_security_agent aws-findings examples/aws-findings.json
-```
-
-The demo reviews two local versions of an invoice worker. The first requests privileged mode and allows privilege escalation. The second disables both. The output identifies the same two declarations on both sides of the change.
+Try it without installing anything else: `uvx open-security-agent@0.10.0 demo` reviews two versions of a Kubernetes worker and shows which risky declarations the fix removed.
 
 ![Manifest retest for invoice-worker. Both privileged mode and privilege escalation changed from true to false.](assets/retest.png)
 
-To use an agent, open this checkout in your client and paste:
-
-> Read AGENTS.md and use Open Security Agent Red Team to review examples/before/pod.json. Give each finding a file or JSON pointer. Have Security Review challenge it, then use examples/after/pod.json to verify which properties changed. Report what still needs runtime evidence.
-
-## How a review moves
-
-![Review workflow from scope to independent verification, approved fix and retest](assets/review-flow.png)
-
-```mermaid
-flowchart TD
-    D["Phase 0: Discovery & Stack Fingerprinting (Red + cybersec-discovery)"] --> T["Phase 1-2: Trust Boundaries, STRIDE & Adaptive Checklists"]
-    T --> R["Phase 3: Multi-Layer Trace & Verification (Red)"]
-    R --> V["Security Review challenges the evidence"]
-    V -->|"Evidence missing / deeper trace"| R
-    V -->|"Supported"| B["Blue Team designs a detection"]
-    V -->|"Supported"| Y["Yellow Team designs a systemic control"]
-    Y --> F["Security Builder implements the fix + tests"]
-    Y --> O["Orange writes developer guidance"]
-    B --> G["Green prepares the rollout"]
-    B --> P["Purple independently retests & verifies coverage"]
-    F --> P
-    P --> H["Red delivers prioritized findings and remaining gaps"]
-```
-
-Red leads the review—starting with Phase 0 discovery (`skills/cybersec-discovery`) and the [stack-adaptive checklists](docs/adaptive-checklists.md) so the assessment adapts automatically to any codebase, from a single-service app to a distributed platform. Use only the roles a change needs. For a one-file configuration fix, Red, Security Review and a retest may be enough. Each role has a [short operating brief](agents/). On hosts with native delegation, the reviewer can work in its own context. In a single session, identify a second pass as a self-review.
-
-## Install from source
-
-With [uv](https://docs.astral.sh/uv/), install and run the CLI in one command from the repository:
-
-```sh
-uvx open-security-agent@0.9.0 demo
-```
-
-## The layers
-
-| Layer | What ships | What you get |
-| --- | --- | --- |
-| [Knowledge](knowledge/) | 118 technical notes in English across web, APIs, identity, data, cloud, containers, cryptography, AI/LLM, supply chain, detection and other domains | A searchable section, file hash, CWE mappings and primary sources |
-| [Architecture](architecture/) | Seven original guides and decisions, including the adaptive end-to-end assessment workflow | Worked cases for discovery-to-retest workflow, tenant jobs, policy adapters, approval independence, tool permissions and monitoring |
-| [Skills](skills/) | Eight portable specialties (starting with Phase 0 discovery) plus a project entry point | Fingerprint any software stack and load the review methods relevant to the change |
-| [Agents](agents/) | Red, Blue, Yellow, Purple, Orange, Green, Security Review and Security Builder | Scoped handoffs from evidence to change ownership |
-| [Tools](tools/) | Local manifest review, SARIF triage, AWS finding import, browser form inspection and checkpoints | Structured evidence you can inspect or compare |
-| [Integrations](integrations/) | Native plugin manifests (`plugin.json`, `.claude-plugin/`, `.cursor-plugin/`, `gemini-extension.json`), universal `install` CLI, native role definitions, and optional read-only MCP | One cybersecurity plugin installed across Claude Code, Antigravity, Codex, Cursor, Windsurf, Copilot, Gemini CLI, OpenCode, and DeepSeek |
-
-## How evidence is produced
-
-```mermaid
-flowchart LR
-    A["Scoped artifact"] --> Q{"Input type"}
-    Q -->|"Manifest"| M["Check declarations"]
-    Q -->|"SARIF"| S["Index reported locations"]
-    Q -->|"HTML"| D["Inspect form declarations"]
-    Q -->|"AWS report"| W["Review access findings"]
-    M --> E["Evidence for review"]
-    S --> E
-    D --> E
-    W --> E
-    K["Local notes and sources"] --> E
-```
-
-- **Browse the knowledge base.** Run `python3 -m open_security_agent list` to see article IDs, domains and paths. Try `python3 -m open_security_agent search "Kubernetes RBAC" --domain containers`. A miss returns an empty list. Use short English keywords or the technical terms in the notes.
-- **Review a manifest.** Run `python3 -m open_security_agent review examples/before/pod.json`. Each observation carries a JSON pointer, a stable ID, its state and the hash of the input. An omitted field stays unresolved. [Review semantics](docs/evidence.md)
-- **Bring existing scanner output.** Run `python3 -m open_security_agent sarif examples/results.sarif`. Use the SARIF pointer to reopen the original result. A scanner result enters the queue for human or agent review. [SARIF profile](docs/evidence.md)
-- **Review cloud evidence.** Run `python3 -m open_security_agent aws-findings examples/aws-findings.json`. The synthetic export shows an active and an archived IAM Access Analyzer finding. [Tool catalog](docs/tool-catalog.md)
-- **Inspect a browser form.** Open `tools/browser.html` through the local server in the guide and select an HTML snapshot. The page runs the analysis locally. The optional Playwright CLI can also read one development page on loopback and inspect its static HTML. [Browser guide](docs/browser.md)
-- **Connect an agent.** The MCP server lists individual articles as resources and offers domain listing and ranked search. The CLI works independently. [Client guide](docs/clients.md)
-
 ## What was measured
 
-The offline inventory was also evaluated on 482 labeled Java cryptography cases from OWASP. Cipher recall was 100% with 27 false positives. Hash recall was 68.99% with zero false positives. [Method, missed cases and reproduction](docs/validation.md#independent-java-cryptography-cases)
+- **Static benchmark on five public applications** (OWASP Juice Shop, pygoat, dvpwa, Vulnerable-Flask-App, Google microservices-demo) at pinned commits, every finding classified by hand. `taint-slice` found the one SQL injection in dvpwa through two functions with no false positive, all 7 pygoat lab weaknesses, and Juice Shop's login and search SQL injection; `route-audit` reports 19 of Juice Shop's 560 routes, including its known access-control challenges. Known misses are listed. [Results](docs/case-studies/static-access-control-and-taint.md)
+- **Earlier case studies** on Kubernetes Goat, Juice Shop and microservices-demo record each command, the counts, and what changed in later releases. [Case studies](docs/case-studies/README.md)
+- **Kubernetes policy** against the official Pod Security Admission restricted test cases: 100% precision and 100% recall on 98 labeled Pods with the Linux profile. [Method](docs/validation.md#kubernetes-policy-benchmark)
+- **Cryptography** on 482 labeled Java cases from OWASP BenchmarkJava: cipher recall 100% with 27 false positives, hash recall 68.99% with none. [Method](docs/validation.md#independent-java-cryptography-cases)
+- **Sigma**: without PyYAML, the validator's own YAML reader produces the same result as PyYAML on every YAML file of the public SigmaHQ repository (3,802 files). [Changelog](CHANGELOG.md)
+- **Retrieval**: the expected note ranks first for 93 of 93 labeled queries, and all 3 unrelated queries return nothing. `python3 evaluation/benchmark.py` reproduces it. [Cases](evaluation/results.json)
+- **Tests**: 171 unit and integration tests run on Linux (Python 3.11 and 3.12) and Windows on every push, together with CodeQL. [Validation](docs/validation.md)
 
-The included retrieval benchmark places the expected document first on 72 of 72 positive keyword queries across web, APIs, identity, data, cloud, cryptography, AI/LLM, supply chain, and architecture domains. All three deliberately unrelated queries returned empty. Run `python3 evaluation/benchmark.py` to measure the same workload on your machine. [Cases and timings](evaluation/results.json)
+## Limits
+
+The analyzers read source code; they do not run it. A finding is a candidate with a location to review, not proof that an attack succeeds against the deployed system, and an empty report does not prove the software is safe. Dynamic dispatch, reflection and cross-file JavaScript calls are not followed, and Helm templates are not rendered. Confirm each finding at its location, cover the fix with a regression test, and test runtime behaviour only within an authorized engagement.
+
+## Learn more
+
+[Reports guide](docs/reports.md) · [Getting started](docs/getting-started.md) · [Assessment modes](docs/assessment-modes.md) · [Adaptive checklists](docs/adaptive-checklists.md) · [Evidence contract](docs/finding-schema.md) · [Standards coverage](docs/standards-coverage.md) · [Tool catalog](docs/tool-catalog.md) · [Security review of this project](docs/security-review-2026-12.md) · [Comparative review](docs/comparative-review.md)
 
 For contributions, start with one control, one example with evidence and one example where the control should stay quiet. [Contributing](CONTRIBUTING.md) · [Security reports](SECURITY.md) · [Apache 2.0](LICENSE) · [Attribution](NOTICE)

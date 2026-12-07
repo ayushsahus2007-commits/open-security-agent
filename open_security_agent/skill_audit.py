@@ -34,6 +34,22 @@ HIDDEN_UNICODE_RE = re.compile(
     r"[\u200b-\u200f\u202a-\u202e\u2060-\u2069\ufeff\U000e0000-\U000e007f]"
 )
 
+
+
+def _is_emoji(ch):
+    code = ord(ch)
+    return code >= 0x1F000 or 0x2600 <= code <= 0x27BF or code in (0xFE0F, 0x2640, 0x2642, 0x2695, 0x2696, 0x2708)
+
+
+def _hidden_unicode(line):
+    """A hidden control character, except a zero-width joiner that only glues an emoji sequence (👨‍🏫)."""
+    for match in HIDDEN_UNICODE_RE.finditer(line):
+        position = match.start()
+        if line[position] == "‍" and 0 < position < len(line) - 1 and _is_emoji(line[position - 1]) and _is_emoji(line[position + 1]):
+            continue
+        return True
+    return False
+
 SKILL_SIGNALS = (
     ("curl-pipe-shell", "high", "CWE-829",
      "Downloads remote content and pipes it directly into a shell or interpreter.",
@@ -135,7 +151,12 @@ def _has_unpinned_runner(line):
     return False
 
 
-def audit_skills_directory(scope, *, max_files=MAX_FILES):
+def _wanted_dir(rel, only):
+    """True when a directory is one of the requested paths, inside one, or on the way to one."""
+    return any(rel == p or rel.startswith(p + "/") or p.startswith(rel + "/") for p in only)
+
+
+def audit_skills_directory(scope, *, max_files=MAX_FILES, only=None):
     """Scan all files in a scoped plugin/skills directory for pre-installation security hazards."""
     if not (1 <= max_files <= MAX_FILES):
         raise ValueError(f"max_files must be between 1 and {MAX_FILES}")
@@ -165,6 +186,7 @@ def audit_skills_directory(scope, *, max_files=MAX_FILES):
         current_path = Path(current)
         dirnames[:] = sorted(
             d for d in dirnames if d not in crypto_inventory.SKIP_DIRS and not is_link(current_path / d)
+            and (only is None or _wanted_dir((current_path / d).relative_to(root).as_posix(), only))
         )
         for filename in sorted(filenames):
             file_path = current_path / filename
@@ -173,6 +195,8 @@ def audit_skills_directory(scope, *, max_files=MAX_FILES):
                 continue
             rel = finding.relative_location(file_path.relative_to(root).as_posix())
             if rel is None:
+                continue
+            if only is not None and not any(rel == prefix or rel.startswith(prefix + "/") for prefix in only):
                 continue
             suffix = file_path.suffix.lower()
             if suffix in SAFE_ASSET_EXTENSIONS:
@@ -215,7 +239,7 @@ def audit_skills_directory(scope, *, max_files=MAX_FILES):
             for number, line in enumerate(lines, 1):
                 if len(line) > MAX_LINE:
                     line = line[:MAX_LINE]
-                if HIDDEN_UNICODE_RE.search(line):
+                if _hidden_unicode(line):
                     add_finding(
                         rel, number, kind, "hidden-unicode-control", "high", "CWE-1427",
                         "Contains hidden zero-width, bidirectional override, or Unicode tag control characters.",
