@@ -9,7 +9,8 @@ else:
     from mcp.server import MCPServer
 
 from open_security_agent import (
-    assessment, coverage as review_coverage, crypto_evidence, crypto_inventory as crypto, finding, review, telemetry,
+    assessment, coverage as review_coverage, crypto_evidence, crypto_inventory as crypto,
+    finding, findings_ledger, review, sigma_check as sigma_validator, soc_fusion, telemetry,
 )
 from open_security_agent.__main__ import database
 from open_security_agent.catalog import catalog, read_article, retrieve, search
@@ -44,7 +45,7 @@ def list_domains() -> list[dict]:
 
 
 @app.tool(structured_output=True)
-def scan(tool: Literal["checkov", "gitleaks", "osv"], report_json: str,
+def scan(tool: Literal["checkov", "gitleaks", "kubescape", "nuclei", "osv", "trivy"], report_json: str,
          output: Literal["json", "sarif"] = "json") -> dict[str, Any]:
     """Normalize a supplied local scanner export as data. Does not run a scanner."""
     report = finding.scan(tool, report_json.encode("utf-8"))
@@ -179,6 +180,40 @@ def final_report(ledger_json: str, artifacts_json: list[str], manifest_pair: lis
         raise ValueError("Supply a pair of manifests of at most 8 MiB each")
     pair = [item.encode("utf-8") for item in manifest_pair] if manifest_pair is not None else None
     return reports.assemble(ledger_json.encode("utf-8"), [item.encode("utf-8") for item in artifacts_json], pair)
+
+
+@app.tool(structured_output=True)
+def validate_findings(findings_json: str, artifacts_json: list[str] | None = None) -> dict[str, Any]:
+    """Validate review-findings@1 against authorization, source-to-sink, no-speculative-severity, and disproof rules."""
+    if len(findings_json) > finding.MAX_BYTES:
+        raise ValueError("Findings ledger exceeds 8 MiB")
+    arts = [item.encode("utf-8") for item in (artifacts_json or [])[:assessment.MAX_ARTIFACTS]]
+    return findings_ledger.validate_findings(findings_json.encode("utf-8"), arts)
+
+
+@app.tool(structured_output=True)
+def sigma_check(rule_text: str) -> dict[str, Any]:
+    """Validate a Sigma detection rule (YAML or JSON) against S01-S06 quality and performance gates."""
+    if len(rule_text) > sigma_validator.MAX_BYTES:
+        raise ValueError("Sigma rule exceeds 256 KiB")
+    return sigma_validator.validate_sigma(rule_text.encode("utf-8"))
+
+
+@app.tool(structured_output=True)
+def soc_correlate(source: Literal["wazuh", "suricata", "ocsf"], export_jsonl: str) -> dict[str, Any]:
+    """Fuse Wazuh, Suricata, or OCSF JSONL alerts into bounded investigation cases without echoing private fields."""
+    if len(export_jsonl) > soc_fusion.MAX_BYTES:
+        raise ValueError("SOC alert export exceeds 2 MiB")
+    return soc_fusion.fuse_alerts(source, export_jsonl.encode("utf-8"))
+
+
+@app.tool(structured_output=True)
+def verify_workflow(ledger_json: str, artifacts_json: list[str] | None = None) -> dict[str, Any]:
+    """Verify hash-chain integrity, human approval gates, and input freshness of a workflow-run@1 ledger."""
+    if len(ledger_json) > finding.MAX_BYTES:
+        raise ValueError("Workflow ledger exceeds 8 MiB")
+    arts = [item.encode("utf-8") for item in (artifacts_json or [])[:assessment.MAX_ARTIFACTS]]
+    return soc_fusion.verify_workflow_ledger(ledger_json.encode("utf-8"), arts)
 
 
 @app.resource("open-security-agent://notes/{article_id}", name="legacy-article", mime_type="text/markdown")

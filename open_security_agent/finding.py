@@ -8,7 +8,7 @@ MAX_BYTES = 8 * 1024 * 1024
 MAX_FINDINGS = 20_000
 TOKEN = re.compile(r"[A-Za-z0-9_.:@/+~-]{1,200}\Z")
 DIGEST = re.compile(r"[0-9a-f]{64}\Z")
-TOOLS = {"checkov", "gitleaks", "osv"}
+TOOLS = {"checkov", "gitleaks", "kubescape", "nuclei", "osv", "trivy"}
 # Route groups, scoped packages and generated names are common in real repositories.
 PATH_PART = re.compile(r"[A-Za-z0-9_. ()\[\]@+,=~-]+")
 CHECKOV_SUMMARY = {"passed", "failed", "skipped", "parsing_errors", "resource_count", "checkov_version"}
@@ -99,6 +99,46 @@ def observations(tool, data):
                 resource = item.get("resource")
                 component = resource if isinstance(resource, str) and TOKEN.fullmatch(resource) else ""
                 yield token(item.get("check_id")), *located(item.get("file_path"), True), line_number(lines[0]) if lines else None, component, f"{prefix}/results/failed_checks/{j}"
+    elif tool == "trivy":
+        results = array_at(object_at(data).get("Results", []))
+        for i, raw_res in enumerate(results):
+            res = object_at(raw_res)
+            target = res.get("Target")
+            for j, raw_v in enumerate(array_at(res.get("Vulnerabilities") or [])):
+                v = object_at(raw_v)
+                pkg = v.get("PkgName")
+                comp = pkg if isinstance(pkg, str) and TOKEN.fullmatch(pkg) else ""
+                yield token(v.get("VulnerabilityID")), *located(target), None, comp, f"/Results/{i}/Vulnerabilities/{j}"
+            for j, raw_m in enumerate(array_at(res.get("Misconfigurations") or [])):
+                m = object_at(raw_m)
+                if str(m.get("Status", "FAIL")).upper() == "PASS":
+                    continue
+                cause = m.get("CauseMetadata")
+                start_line = line_number(cause.get("StartLine")) if isinstance(cause, dict) else None
+                res_name = cause.get("Resource") if isinstance(cause, dict) else None
+                comp = res_name if isinstance(res_name, str) and TOKEN.fullmatch(res_name) else ""
+                yield token(m.get("ID")), *located(target), start_line, comp, f"/Results/{i}/Misconfigurations/{j}"
+    elif tool == "nuclei":
+        for i, raw_item in enumerate(array_at(data)):
+            item = object_at(raw_item)
+            tid = item.get("template-id") or item.get("templateID")
+            loc = item.get("matched-at") or item.get("host")
+            kind = item.get("type")
+            comp = kind if isinstance(kind, str) and TOKEN.fullmatch(kind) else ""
+            yield token(tid), *located(loc), None, comp, f"/{i}"
+    elif tool == "kubescape":
+        for i, raw_res in enumerate(array_at(object_at(data).get("results") or [])):
+            res = object_at(raw_res)
+            rid = res.get("resourceID")
+            for j, raw_ctrl in enumerate(array_at(res.get("controls") or [])):
+                ctrl = object_at(raw_ctrl)
+                st = ctrl.get("status")
+                status_val = st.get("status") if isinstance(st, dict) else st
+                if str(status_val or "").lower() != "failed":
+                    continue
+                cid = ctrl.get("controlID") or ctrl.get("id")
+                comp = rid if isinstance(rid, str) and TOKEN.fullmatch(rid) else ""
+                yield token(cid), *located(rid), None, comp, f"/results/{i}/controls/{j}"
     else:
         for i, raw in enumerate(array_at(object_at(data).get("results"))):
             result = object_at(raw)
@@ -116,7 +156,13 @@ def observations(tool, data):
 def scan(tool, raw):
     if not isinstance(tool, str) or tool not in TOOLS:
         raise ValueError("Unsupported report tool")
-    data = parse(raw)
+    if tool == "nuclei" and raw.lstrip().startswith(b"{"):
+        if len(raw) > MAX_BYTES:
+            raise ValueError("Input exceeds 8 MiB")
+        data = [json.loads(line, object_pairs_hook=unique_fields)
+                for line in raw.decode("utf-8").splitlines() if line.strip()]
+    else:
+        data = parse(raw)
     digest = hashlib.sha256(raw).hexdigest()
     findings = {}
     for count, (rule, path, surrogate, line, component, pointer) in enumerate(observations(tool, data), 1):

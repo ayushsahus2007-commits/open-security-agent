@@ -102,4 +102,5 @@ class ProtocolTest(unittest.IsolatedAsyncioTestCase):
                 "review_cluster","retest_cluster",
                 "assessment_plan","verify_assessment","telemetry_summary","retrieve_context","crypto_inventory",
                 "compare_crypto_inventory","cbom_triage","handshake_evidence","x509_evidence",
+                "validate_findings","sigma_check","soc_correlate","verify_workflow",
             })

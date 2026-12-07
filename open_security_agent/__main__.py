@@ -8,7 +8,11 @@ import tempfile
 from contextlib import closing
 from pathlib import Path
 
-from . import assessment, catalog, coverage, crypto_evidence, crypto_inventory, final_report, finding, installer, manifests, secret_scan, telemetry
+from . import (
+    assessment, catalog, coverage, crypto_evidence, crypto_inventory, discover,
+    final_report, finding, findings_ledger, installer, manifests, pqc_readiness,
+    secret_scan, sigma_check, skill_audit, soc_fusion, telemetry,
+)
 from .inputs import read_bounded, read_scoped
 from .aws import triage_aws
 from .review import PROFILES, audit, audit_cluster, compare, retest_cluster_manifests, retest_manifests
@@ -148,6 +152,34 @@ def main():
     x509 = commands.add_parser("x509-evidence", help="inspect X.509 PEM certificates for quantum vulnerability and 2030/2035 horizons")
     x509.add_argument("pem")
     x509.add_argument("--scope", type=Path, required=True)
+    disc = commands.add_parser("discover", help="fingerprint stacks, entry points, sinks, and generate a hypothesis task tree")
+    disc.add_argument("--scope", type=Path, required=True)
+    disc.add_argument("--max-files", type=int, default=discover.MAX_FILES)
+    disc.add_argument("--emit-inventory", action="store_true", help="output an assessment-input@1 JSON inventory")
+    disc.add_argument("--revision", default="HEAD")
+    disc.add_argument("--mode", choices=tuple(assessment.MODES), default="white-box")
+    vfind = commands.add_parser("validate-findings", help="validate review-findings@1 ledger against proof, scope, and disproof gates")
+    vfind.add_argument("findings")
+    vfind.add_argument("--artifact", action="append", default=[], help="relative JSON evidence file, up to eight")
+    vfind.add_argument("--scope", type=Path, required=True)
+    sk = commands.add_parser("skill-audit", help="audit AI skills, plugins, and MCP configs in a scoped directory")
+    sk.add_argument("--scope", type=Path, required=True)
+    sig = commands.add_parser("sigma-check", help="validate one Sigma rule or a scoped directory of Sigma rules")
+    sig.add_argument("rule", nargs="?")
+    sig.add_argument("--scope", type=Path, required=True)
+    soc = commands.add_parser("soc-correlate", help="fuse Wazuh, Suricata, or OCSF JSONL alerts into investigation cases")
+    soc.add_argument("source", choices=soc_fusion.SOURCES)
+    soc.add_argument("report")
+    soc.add_argument("--scope", type=Path, required=True)
+    wf = commands.add_parser("verify-workflow", help="verify hash-chain integrity, approval gates, and input freshness of a workflow run")
+    wf.add_argument("ledger")
+    wf.add_argument("--artifact", action="append", default=[], help="relative input artifact file to verify freshness")
+    wf.add_argument("--scope", type=Path, required=True)
+    pqc = commands.add_parser("pqc-plan", help="build a 5-wave NIST IR 8547 / UK NCSC post-quantum migration plan")
+    pqc.add_argument("--scope", type=Path, required=True)
+    pqc.add_argument("--handshake", action="append", default=[], help="relative normalized handshake-evidence@1 JSON file")
+    pqc.add_argument("--x509", action="append", default=[], help="relative normalized x509-evidence@1 JSON file")
+    pqc.add_argument("--max-files", type=int, default=2000)
     inst = commands.add_parser("install", help="install Open Security Agent plugin files into a project")
     inst.add_argument("--client", choices=installer.SUPPORTED_CLIENTS, default="all")
     inst.add_argument("--project", type=Path, default=Path.cwd())
@@ -238,6 +270,34 @@ def main():
     elif args.command == "x509-evidence":
         data = crypto_evidence.inspect_x509_pem(
             read_scoped(args.scope, args.pem, limit=crypto_evidence.MAX_PEM_BYTES), args.pem)
+    elif args.command == "discover":
+        report = discover.discover_repository(args.scope, max_files=args.max_files)
+        data = (discover.to_assessment_inventory(report, revision=args.revision, mode=args.mode)
+                if args.emit_inventory else report)
+    elif args.command == "validate-findings":
+        if len(args.artifact) > assessment.MAX_ARTIFACTS:
+            parser.error("Supply at most eight evidence documents")
+        artifacts = [read_scoped(args.scope, name, limit=assessment.MAX_ARTIFACT_BYTES) for name in args.artifact]
+        data = findings_ledger.validate_findings(read_scoped(args.scope, args.findings), artifacts)
+    elif args.command == "skill-audit":
+        data = skill_audit.audit_skills_directory(args.scope)
+    elif args.command == "sigma-check":
+        if args.rule is None:
+            data = sigma_check.validate_sigma_directory(args.scope)
+        else:
+            data = sigma_check.validate_sigma(
+                read_scoped(args.scope, args.rule, limit=sigma_check.MAX_BYTES), args.rule)
+    elif args.command == "soc-correlate":
+        data = soc_fusion.fuse_alerts(
+            args.source, read_scoped(args.scope, args.report, limit=soc_fusion.MAX_BYTES))
+    elif args.command == "verify-workflow":
+        artifacts = [read_scoped(args.scope, name, limit=assessment.MAX_ARTIFACT_BYTES) for name in args.artifact]
+        data = soc_fusion.verify_workflow_ledger(read_scoped(args.scope, args.ledger), artifacts)
+    elif args.command == "pqc-plan":
+        hs_reports = [finding.parse(read_scoped(args.scope, name)) for name in args.handshake]
+        x509_reports = [finding.parse(read_scoped(args.scope, name)) for name in args.x509]
+        data = pqc_readiness.build_pqc_plan(
+            args.scope, handshake_reports=hs_reports, x509_reports=x509_reports, max_files=args.max_files)
     elif args.command == "install":
         data = installer.install_plugin(args.client, args.project, args.force)
     elif args.command == "replay-demo":
