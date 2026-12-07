@@ -20,6 +20,8 @@ description: "Review access, network controls, deployment configuration and work
 - [Database listener exposure: Oracle TNS listener as the worked example](references/networking-oracle-listener.md)
 - [Linux services and isolation: namespaces, cgroups, capabilities, seccomp and LSMs](references/systems-linux-confinement.md)
 - [Post-quantum migration: ML-KEM, ML-DSA and hybrid key exchange](references/cryptography-post-quantum-migration.md)
+- [Post-quantum implementation pitfalls: side channels, fault injection and stateful signing](references/cryptography-pqc-side-channels-implementation.md)
+- [Post-quantum tokens, JOSE/COSE sizing, composite PKI and KMS envelopes](references/cryptography-pqc-tokens-jose-cose-pki.md)
 - [Cryptographic inventory (CBOM) and crypto-agility](references/cryptography-crypto-agility-inventory.md)
 - [TLS configuration and certificate lifecycle](references/cryptography-tls-configuration-certificate-lifecycle.md)
 - [Key management with KMS and HSM](references/cryptography-key-management-kms-hsm.md)

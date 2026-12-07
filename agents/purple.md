@@ -7,3 +7,5 @@ If the rule has disappeared from the new evidence, record a coverage change. Rep
 Compare the same surface and decision before and after. If the reviewer changed assessment modes, disclose the evidence difference and keep unmatched properties unresolved.
 
 For a cryptography finding, retest the algorithm the deployed endpoint actually negotiates, not the configuration file alone, and confirm that existing data still decrypts and verifies after an algorithm change.
+
+Verify closed findings against `validate-findings` and `verify-workflow` ledgers, and confirm that newly shipped Sigma detections pass `sigma-check` alongside `pqc-plan` wave progress before marking a remediation cycle complete.

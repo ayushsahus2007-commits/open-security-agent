@@ -24,3 +24,4 @@ description: "Plan and run an authorized penetration test: scope, recon, enumera
 - [Cloud identity and privilege escalation paths](references/offensive-cloud-identity-escalation.md)
 - [Penetration test reporting: evidence, severity and retest](references/offensive-reporting-severity-retest.md)
 - [Architecture of a safe autonomous penetration-testing agent](references/offensive-autonomous-pentest-agent-architecture.md)
+- [White-box reachability analysis, hypothesis task trees and disproof gates](references/offensive-white-box-reachability-hypothesis-trees.md)

@@ -19,3 +19,4 @@ description: "Review agent authority, prompt provenance and tool isolation."
 - [MCP tool poisoning, server trust and token handling](references/ai-mcp-tool-poisoning-server-trust.md)
 - [Agent memory poisoning and data exfiltration channels](references/ai-agent-memory-poisoning-exfiltration.md)
 - [Model supply chain: provenance, unsafe serialization and poisoned artifacts](references/ai-model-supply-chain.md)
+- [Pre-install security auditing of AI skills, agent plugins and MCP servers](references/ai-skill-and-plugin-supply-chain-auditing.md)

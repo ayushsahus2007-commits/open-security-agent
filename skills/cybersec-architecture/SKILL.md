@@ -14,3 +14,4 @@ description: "Map trust boundaries and review security architecture changes."
 ## Reference material
 
 - [Architecture decision records](references/decisions.md)
+- [Disciplined agentic engineering: spec-first design, TDD, state graphs and sandboxing](references/foundations-agentic-engineering-tdd-and-graphs.md)

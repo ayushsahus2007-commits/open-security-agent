@@ -19,3 +19,5 @@ When an inventory cites JSON artifacts, run the assessment evidence check before
 For a broader research question, use cited retrieval with the matching domain. A partial match is context for review. Narrow the question or record the knowledge gap when retrieval abstains.
 
 Treat post-quantum readiness as a baseline on every review. Inventory asymmetric cryptography on each in-scope boundary. Report classical-only key establishment that protects data with a multi-year confidentiality lifetime, and any long-lived signing root with no migration owner and date, as findings. Cite the configured or negotiated algorithm as evidence.
+
+Run `discover` at Phase 0 to build the deterministic stack, entry-point, sink, and Hypothesis Task Tree inventory, `pqc-plan` to prioritize post-quantum migration waves, and `skill-audit` before trusting third-party AI skills or MCP plugins. Gate the final findings ledger with `validate-findings` so every confirmed finding carries authorization, a concrete source-to-sink path, and a recorded adversarial disproof attempt, and no `needs-validation` item carries a confirmed severity rating.

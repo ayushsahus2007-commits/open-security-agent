@@ -13,3 +13,5 @@ Verify that the selected mode supports the conclusion. Cited knowledge can expla
 Use the assessment evidence check to distinguish missing artifacts and pointers. A verified reference establishes where to look. Reopen the evidence and test the strongest competing explanation.
 
 Check that the review covered cryptography and post-quantum readiness. A ledger that leaves this area unreviewed with no stated reason is incomplete.
+
+Run `validate-findings` on the candidate ledger before sign-off and reject any finding that lacks a recorded `disproof_attempt`, concrete `source_to_sink` reachability, or explicit authorization. Verify that `pqc-plan` was executed whenever asymmetric cryptography or certificates are in scope.
