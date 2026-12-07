@@ -1,13 +1,7 @@
-"""Run every static analyzer on one scoped repository and normalize the results.
+"""Build a static assessment and compare it with a later revision.
 
-`assess` produces `open-security-agent/assessment@1`: one list of findings with a common shape
-(analyzer, category, severity, CWE, file, line, plain-language detail, fix guidance) and an
-identifier that does not depend on line numbers, so the same weakness can be matched before and
-after a fix. It also records a hash of every source file it saw, which lets the fixes report tell a
-real code change apart from a finding that simply stopped being detected.
-
-`compare` matches two assessments of the same software and classifies every finding as fixed,
-still open, or new. Nothing is executed and no source line or secret value is copied.
+Finding IDs survive line-number changes. File hashes let the comparison
+distinguish a changed file from a finding that disappeared on a second scan.
 """
 import hashlib
 import os
@@ -282,7 +276,7 @@ def load(path):
 
 
 def compare(before, after):
-    """Classify every finding of two assessments of the same software as fixed, open or new."""
+    """Match finding IDs across runs and check the file evidence for each closure."""
     for label, data in (("before", before), ("after", after)):
         if data.get("schema") != SCHEMA:
             raise ValueError(f"{label}: expected {SCHEMA}")
@@ -298,7 +292,7 @@ def compare(before, after):
         warnings.append("incomplete-scan")
     if before.get("tool_version") != after.get("tool_version"):
         warnings.append("tool-version-differs")
-    fixed, still_open = [], []
+    confirmed, unverified, still_open = [], [], []
     for f in before["findings"]:
         if f["id"] in after_ids:
             still_open.append(f)
@@ -309,12 +303,12 @@ def compare(before, after):
         elif not path or not before_files.get(path) or not after_files.get(path):
             evidence = "missing-file-evidence"
         elif before_files[path] == after_files[path]:
-            evidence = "file-unchanged"  # gone without a code change: check analyzer coverage before counting it
+            evidence = "file-unchanged"
         else:
-            evidence = "code-changed"
-        fixed.append(dict(f, fix_evidence=evidence))
+            confirmed.append(dict(f, fix_evidence="code-changed"))
+            continue
+        unverified.append(dict(f, fix_evidence=evidence))
     new = [f for f in after["findings"] if f["id"] not in before_ids]
-    confirmed = [f for f in fixed if f["fix_evidence"] == "code-changed"]
 
     def by_severity(items):
         counts = {s: 0 for s in SEVERITIES}
@@ -341,7 +335,7 @@ def compare(before, after):
                    "total": len(before["findings"]), "actionable": actionable_before},
         "after": {"generated_at": after["generated_at"], "revision": after["target"].get("revision"),
                   "total": len(after["findings"]), "actionable": sum(1 for f in after["findings"] if f["severity"] != "info")},
-        "counts": {"fixed": len(confirmed), "fixed_unverified": len(fixed) - len(confirmed),
+        "counts": {"fixed": len(confirmed), "fixed_unverified": len(unverified),
                    "still_open": len(still_open), "new": len(new)},
         "fix_rate": round(100 * actionable_fixed / actionable_before, 1) if actionable_before and not warnings else None,
         "by_severity": {"before": by_severity(before["findings"]), "fixed": by_severity(confirmed),
@@ -350,7 +344,7 @@ def compare(before, after):
         "files_changed": len(changed_files),
         "warnings": warnings,
         "fixed": confirmed,
-        "fixed_unverified": [f for f in fixed if f not in confirmed],
+        "fixed_unverified": unverified,
         "still_open": still_open,
         "new": new,
         "basis": "Static closure requires comparable assessments, disappearance of the finding and different "

@@ -7,9 +7,15 @@
 [![Python](https://img.shields.io/pypi/pyversions/open-security-agent?labelColor=0b100d)](https://pypi.org/project/open-security-agent/)
 [![License](https://img.shields.io/badge/license-Apache--2.0-a3e635?labelColor=0b100d)](LICENSE)
 
-**Review AI-built software with your coding agent.** Run a local assessment, inspect each candidate at its source, and compare the result after a fix. The built-in analyzers cover selected web frameworks, cryptography, Kubernetes and agent configurations. Mobile and desktop reviews also use owner-supplied evidence and platform tests.
+Open Security Agent helps you and your coding agent review a change before shipping it. Run the checks against a checkout, open the findings report, then run them again after the fix. Each finding points to the file to inspect. Built-in checks cover selected web frameworks, cryptography, Kubernetes and agent configuration. Mobile and desktop reviews also need evidence from the platform build and its tests.
 
-**Pilot quickstart (Python 3.11+).** [Download the complete checkout](https://github.com/iannini25/open-security-agent/archive/refs/heads/main.zip), extract it and open a terminal in that directory. Run `python -m open_security_agent assess --scope examples/before --name demo --out ../osa-demo` and open `../osa-demo/findings-report.html`. [Run a pilot from start to finish](docs/pilots.md).
+**Try it on the sample project.** [Download the repository](https://github.com/iannini25/open-security-agent/archive/refs/heads/main.zip) and extract it. From the project root, run this command with Python 3.11 or later:
+
+```sh
+python -m open_security_agent assess --scope examples/before --name demo --out ../osa-demo
+```
+
+Open `../osa-demo/findings-report.html` to see the findings for the sample Kubernetes worker. The [pilot guide](docs/pilots.md) walks through the second scan and the fixes report.
 
 [Project site](https://opensec.bernardoiannini.com/) · [Reports guide](docs/reports.md) · [Install as a plugin](#use-it-inside-your-coding-agent) · [What was measured](#what-was-measured) · [Changelog](CHANGELOG.md)
 
@@ -19,7 +25,7 @@
 pip install "open-security-agent[yaml]"
 
 open-security-agent assess --scope ./my-app --out ./reports/before --name "My App"
-# ...fix what the findings report lists...
+# Review reports/before/findings-report.html and apply the agreed fixes in my-app.
 open-security-agent assess --scope ./my-app --out ./reports/after --name "My App"
 open-security-agent fixes-report --before reports/before/assessment.json --after reports/after/assessment.json --out reports/fixes-report.html
 ```

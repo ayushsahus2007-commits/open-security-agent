@@ -1,6 +1,6 @@
 # Run a pilot with a coding agent
 
-Use Python 3.11 or later. Clone or extract the full project, then run the commands below from its root. Use the same toolkit commit for both assessments. PyYAML enables the full YAML parser. The bundled example uses JSON. Each pilot keeps its own private output directory outside the application checkout.
+Start in the toolkit checkout with Python 3.11 or later. Keep this checkout at the same commit for both runs and write the reports to a private directory outside the application. The example uses JSON. Install PyYAML if your project needs the full YAML parser.
 
 ## Scope and checkpoints
 
@@ -18,7 +18,7 @@ Use the same opaque control ID for the same property across phases. Merge one in
 python -m open_security_agent phase-summary --scope examples --inventory assessment-inventory.json --artifact assessment-artifact.json
 ```
 
-For an end-to-end rehearsal run the following commands after the baseline above.
+Once the white-box command above has written `../pilot/before/assessment.json`, scan the revised worker and compare the two reports.
 
 ```sh
 python -m open_security_agent assess --scope examples/after --name pilot --revision after --out ../pilot/after
