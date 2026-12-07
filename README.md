@@ -12,23 +12,23 @@
 
 Open **your project** in **Antigravity, Claude Code, Codex, Cursor, Windsurf, GitHub Copilot, Gemini CLI, OpenCode, or DeepSeek** and paste this prompt:
 
-> Install the Open Security Agent plugin from `https://github.com/iannini25/open-security-agent` into this project. Run `uvx open-security-agent@0.8.2 install --client all --project .` (or clone the repo and run `python3 -m open_security_agent install --client all --project <this-project>` if `uvx` is unavailable). Once installed, activate the `cybersec-discovery` skill, fingerprint this repository's stack, map trust boundaries and STRIDE threats, and lead an evidence-based Red Team review of our highest-risk controls.
+> Install the Open Security Agent plugin from `https://github.com/iannini25/open-security-agent` into this project. Run `uvx open-security-agent@0.9.0 install --client all --project .` (or clone the repo and run `python3 -m open_security_agent install --client all --project <this-project>` if `uvx` is unavailable). Once installed, activate the `cybersec-discovery` skill, fingerprint this repository's stack, map trust boundaries and STRIDE threats, and lead an evidence-based Red Team review of our highest-risk controls.
 
 ### Option 2 — Direct 1-command plugin install per agent
 
 | Coding Agent | Native / CLI Plugin Install |
 | --- | --- |
-| **Install all supported layouts** | `uvx open-security-agent@0.8.2 install --client all --project .` |
+| **Install all supported layouts** | `uvx open-security-agent@0.9.0 install --client all --project .` |
 | **Claude Code** | `/plugin marketplace add iannini25/open-security-agent` then `/plugin install open-security-agent@open-security-agent` |
-| **Antigravity** | `git clone --branch v0.8.2 --depth 1 https://github.com/iannini25/open-security-agent.git ~/.gemini/config/plugins/open-security-agent` (or `--client antigravity`) |
+| **Antigravity** | `git clone --branch v0.9.0 --depth 1 https://github.com/iannini25/open-security-agent.git ~/.gemini/config/plugins/open-security-agent` (or `--client antigravity`) |
 | **Gemini CLI** | `gemini extensions install https://github.com/iannini25/open-security-agent` |
-| **Codex** | `uvx open-security-agent@0.8.2 install --client codex --project .` |
-| **Cursor** | `uvx open-security-agent@0.8.2 install --client cursor --project .` |
-| **Windsurf** | `uvx open-security-agent@0.8.2 install --client windsurf --project .` |
-| **GitHub Copilot** | `uvx open-security-agent@0.8.2 install --client copilot --project .` |
-| **OpenCode / DeepSeek** | `uvx open-security-agent@0.8.2 install --client opencode --project .` (or `--client deepseek`) |
+| **Codex** | `uvx open-security-agent@0.9.0 install --client codex --project .` |
+| **Cursor** | `uvx open-security-agent@0.9.0 install --client cursor --project .` |
+| **Windsurf** | `uvx open-security-agent@0.9.0 install --client windsurf --project .` |
+| **GitHub Copilot** | `uvx open-security-agent@0.9.0 install --client copilot --project .` |
+| **OpenCode / DeepSeek** | `uvx open-security-agent@0.9.0 install --client opencode --project .` (or `--client deepseek`) |
 
-These commands install version 0.8.2 from [PyPI](https://pypi.org/project/open-security-agent/), not the head of the default branch. With pip: `pip install open-security-agent==0.8.2`. Each [release](https://github.com/iannini25/open-security-agent/releases) carries the built wheel and source archive with a build provenance attestation you can check with `gh attestation verify <file> --repo iannini25/open-security-agent`.
+These commands install version 0.9.0 from [PyPI](https://pypi.org/project/open-security-agent/), not the head of the default branch. With pip: `pip install open-security-agent==0.9.0`. Each [release](https://github.com/iannini25/open-security-agent/releases) carries the built wheel and source archive with a build provenance attestation you can check with `gh attestation verify <file> --repo iannini25/open-security-agent`.
 
 The installer writes skills, native agent definitions, and client rules safely without overwriting modified local files (pass `--force` only if you want to update an existing installation). See the full [Agent setup guide](docs/clients.md).
 
@@ -69,11 +69,12 @@ Choose **black-box**, **gray-box**, or **white-box** according to the artifacts 
 ```bash
 python -m open_security_agent discover --scope . --emit-inventory
 python -m open_security_agent route-audit --scope .
+python -m open_security_agent taint-slice --scope .
 python -m open_security_agent validate-findings findings.json --scope .
 python -m open_security_agent skill-audit --scope skills
 ```
 
-`discover` fingerprints stacks, HTTP/RPC/CLI entry points, sensitive sinks, and a Hypothesis Task Tree offline; `validate-findings` enforces explicit authorization, source-to-sink reachability, adversarial `disproof_attempt`, and no severity on `needs-validation` items; `route-audit` extracts the route table (Python via `ast`; Express, NestJS and Next.js structurally) and reports mutating or object-scoped routes whose same-resource siblings are guarded and which are not — the broken-access-control class a flat scan misses; `skill-audit` statically inspects `SKILL.md`, `*.mdc`, and MCP/plugin bundles before installation. The planner links declared surfaces to control objectives and verified local catalog excerpts across 143 indexed notes. Use `verify-assessment` to check that evidence references resolve before independent review. [Mode and inventory guide](docs/assessment-modes.md) · [Upstream research](docs/upstream-research.md)
+`discover` fingerprints stacks, HTTP/RPC/CLI entry points, sensitive sinks, and a Hypothesis Task Tree offline; `validate-findings` enforces explicit authorization, source-to-sink reachability, adversarial `disproof_attempt`, and no severity on `needs-validation` items; `route-audit` extracts the route table (Python via `ast`; Express, NestJS and Next.js structurally) and reports mutating or object-scoped routes whose same-resource siblings are guarded and which are not — the broken-access-control class a flat scan misses; `taint-slice` follows request fields, route parameters and MCP-tool arguments through assignments and repository functions to SQL, shell, `eval`, deserialization, HTTP, file and template sinks, and marks a flow sanitized only when the sanitizer neutralises that sink ([benchmark](docs/case-studies/static-access-control-and-taint.md)); `skill-audit` statically inspects `SKILL.md`, `*.mdc`, and MCP/plugin bundles before installation. The planner links declared surfaces to control objectives and verified local catalog excerpts across 144 indexed notes. Use `verify-assessment` to check that evidence references resolve before independent review. [Mode and inventory guide](docs/assessment-modes.md) · [Upstream research](docs/upstream-research.md)
 
 ## Retrieve cited context
 
@@ -134,7 +135,7 @@ The incident demo replays fictional authorization events and reports repeated de
 Run directly from GitHub with [uv](https://docs.astral.sh/uv/):
 
 ```bash
-uvx open-security-agent@0.8.2 search "SQL injection"
+uvx open-security-agent@0.9.0 search "SQL injection"
 ```
 
 The package on PyPI bundles its English catalog. The [publishing guide](docs/publish-pypi.md) describes how a release is published.
@@ -194,7 +195,7 @@ Red leads the review—starting with Phase 0 discovery (`skills/cybersec-discove
 With [uv](https://docs.astral.sh/uv/), install and run the CLI in one command from the repository:
 
 ```sh
-uvx open-security-agent@0.8.2 demo
+uvx open-security-agent@0.9.0 demo
 ```
 
 ## The layers

@@ -9,7 +9,7 @@ from contextlib import closing
 from pathlib import Path
 
 from . import (
-    assessment, catalog, coverage, crypto_evidence, crypto_inventory, discover, route_audit,
+    assessment, catalog, coverage, crypto_evidence, crypto_inventory, discover, route_audit, taint_slice,
     final_report, finding, findings_ledger, installer, manifests, pqc_readiness,
     secret_scan, sigma_check, skill_audit, soc_fusion, telemetry,
 )
@@ -168,6 +168,9 @@ def main():
     ra = commands.add_parser("route-audit", help="extract a route table and report neighbour-difference auth gaps")
     ra.add_argument("--scope", type=Path, required=True)
     ra.add_argument("--max-files", type=int, default=route_audit.MAX_FILES)
+    ts = commands.add_parser("taint-slice", help="trace untrusted input to sensitive sinks across functions, statically")
+    ts.add_argument("--scope", type=Path, required=True)
+    ts.add_argument("--max-files", type=int, default=taint_slice.MAX_FILES)
     sig = commands.add_parser("sigma-check", help="validate one Sigma rule or a scoped directory of Sigma rules")
     sig.add_argument("rule", nargs="?")
     sig.add_argument("--scope", type=Path, required=True)
@@ -292,6 +295,10 @@ def main():
         data = skill_audit.audit_skills_directory(args.scope)
     elif args.command == "route-audit":
         data = route_audit.audit_routes(args.scope, max_files=args.max_files)
+    elif args.command == "taint-slice":
+        data = taint_slice.slice_repository(args.scope, max_files=args.max_files)
+        if not data["complete"]:
+            print("Incomplete slice: file limit or analysis budget reached. Narrow --scope.", file=sys.stderr)
     elif args.command == "sigma-check":
         if args.rule is None:
             data = sigma_check.validate_sigma_directory(args.scope)

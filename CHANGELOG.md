@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.9.0 (2026-12-07)
+
+### Added
+
+- `taint-slice` command: static source-to-sink slicing. Python is read with `ast`; untrusted values start at request accessors (Flask, Django, aiohttp, Starlette), route-handler parameters and MCP or agent-tool arguments, and are followed through assignments, string building and calls into repository functions up to depth four, with `Class.method` calls resolved to the named class. JavaScript and TypeScript are followed within one file, including TypeScript-annotated declarations. Sinks: SQL, shell and argument lists, `eval`/`exec`, unsafe deserialization, outbound HTTP, file paths, templates and redirects. Bound SQL parameters are not reported. A sanitizer marks a flow `review` only when it neutralises that sink category, so `secure_filename` no longer hides a `yaml.load` of the uploaded content. Measured on five public applications in [docs/case-studies/static-access-control-and-taint.md](docs/case-studies/static-access-control-and-taint.md). New knowledge note `offensive-source-to-sink-taint-slicing` (144 total).
+
+### Fixed
+
+- **SOC entity pseudonyms could be reversed**: `soc-correlate` hashed IPs and host names with a fixed prefix, so a published value could be matched by hashing every address in a /16 in a fraction of a second. Pseudonyms are now HMAC-SHA-256 under a random key generated per run and never written out; they compare within one report and cannot be reversed by guessing. Reports state `entity_pseudonyms: hmac-sha256-per-run-key`.
+
+
 ## 0.8.2 (2026-12-07)
 
 ### Added

@@ -378,5 +378,9 @@
   [
     "route table authorization gap neighbour",
     "offensive-access-control-route-auditing"
+  ],
+  [
+    "source to sink taint slicing",
+    "offensive-source-to-sink-taint-slicing"
   ]
 ]

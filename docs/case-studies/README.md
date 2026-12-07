@@ -81,3 +81,7 @@ The same pinned commits were scanned again with release 0.7.0.
 The earlier studies needed 42 and 168 separate `review` runs after converting YAML by hand. The insecure RBAC binding and the Secrets in Kubernetes Goat, which the first study could not see, are now reported.
 
 Still open: Helm and Go templates are not rendered, so a chart must be rendered first. The misuse signals are line patterns. They do not follow a key size held in a variable or a verifier configured in another file.
+
+## Static access-control and taint benchmark
+
+`route-audit` and `taint-slice` measured on five public applications, with every finding classified by hand: [results](static-access-control-and-taint.md).

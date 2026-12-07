@@ -9,7 +9,7 @@
 ## What it does
 
 - Eight review roles: Red, Blue, Yellow, Purple, Orange, Green, White and Teal teams.
-- 143 local security notes with primary sources (OWASP, CWE, NIST), searchable offline.
+- 144 local security notes with primary sources (OWASP, CWE, NIST), searchable offline.
 - White-box Phase 0 discovery (`discover`), adversarial disproof gating (`validate-findings`), pre-install AI skill/MCP auditing (`skill-audit`), Sigma validation (`sigma-check`), OCSF/Wazuh/Suricata alert fusion (`soc-correlate`), hash-chained workflow verification (`verify-workflow`), and Trivy/Nuclei/Kubescape offline scan normalization.
 - Post-quantum readiness as a baseline: `crypto-inventory`, `pqc-plan` (five-wave NIST IR 8547 / UK NCSC / CNSA 2.0 roadmap), `handshake-evidence`, and `x509-evidence`, with classical-only key exchange for long-lived data treated as a finding.
 - Works with Claude Code, Codex, Antigravity, Gemini CLI, Cursor, Windsurf, GitHub Copilot, OpenCode and DeepSeek, as a plugin or a local MCP server (24 tools).

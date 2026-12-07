@@ -6,6 +6,8 @@ hostnames, or usernames), and verifies internal hash-chain consistency, optional
 head anchoring, declared approval references, and input digest freshness.
 """
 import hashlib
+import hmac
+import secrets
 import json
 import re
 from datetime import datetime, timezone
@@ -39,18 +41,20 @@ def _bucket_15m(ts_text):
         return "unknown-window"
 
 
-def _hash_entity(kind, value):
+def _hash_entity(key, kind, value):
+    """Keyed pseudonym for an IP, host or user. An unkeyed hash of an IPv4 address or a short host name
+    can be reversed by trying every candidate, so the key is random per run and never leaves the process."""
     if not isinstance(value, (str, int)) or isinstance(value, bool):
         return None
     text = str(value).strip().lower()
     if not text:
         return None
-    return hashlib.sha256(f"osa-entity-v1:{kind}:{text}".encode("utf-8")).hexdigest()[:16]
+    return hmac.new(key, f"{kind}:{text}".encode("utf-8"), hashlib.sha256).hexdigest()[:16]
 
 
-def _first_entity(kind, *candidates):
+def _first_entity(key, kind, *candidates):
     for cand in candidates:
-        hashed = _hash_entity(kind, cand)
+        hashed = _hash_entity(key, kind, cand)
         if hashed is not None:
             return hashed
     return None
@@ -65,7 +69,7 @@ def _nested_get(obj, *keys):
     return cur
 
 
-def _extract_alert(source, obj):
+def _extract_alert(source, obj, key):
     if source == "wazuh":
         rule = finding.object_at(obj.get("rule") or {})
         rid = str(rule.get("id", "unknown"))
@@ -75,13 +79,13 @@ def _extract_alert(source, obj):
         mitre = rule.get("mitre") if isinstance(rule.get("mitre"), dict) else {}
         techs = [t for t in (mitre.get("id") or []) if isinstance(t, str) and TECH_RE.fullmatch(t)]
         target = _first_entity(
-            "target",
+            key, "target",
             _nested_get(obj, "agent", "id"),
             _nested_get(obj, "agent", "name"),
             _nested_get(obj, "data", "dstip"),
         )
         actor = _first_entity(
-            "source",
+            key, "source",
             _nested_get(obj, "data", "srcip"),
             _nested_get(obj, "data", "srcuser"),
         )
@@ -95,8 +99,8 @@ def _extract_alert(source, obj):
         sev = (4 - sev_raw) * 3 if isinstance(sev_raw, int) and 1 <= sev_raw <= 3 else 0
         cat = str(alert.get("category", ""))
         techs = TECH_RE.findall(cat)
-        target = _first_entity("target", obj.get("dest_ip"), obj.get("host"))
-        actor = _first_entity("source", obj.get("src_ip"))
+        target = _first_entity(key, "target", obj.get("dest_ip"), obj.get("host"))
+        actor = _first_entity(key, "source", obj.get("src_ip"))
         return sid, sev, techs, _bucket_15m(obj.get("timestamp")), target, actor
 
     # OCSF Detection Finding
@@ -112,7 +116,7 @@ def _extract_alert(source, obj):
             if isinstance(tech, dict) and isinstance(tech.get("uid"), str) and TECH_RE.fullmatch(tech["uid"]):
                 techs.append(tech["uid"])
     target = _first_entity(
-        "target",
+        key, "target",
         _nested_get(obj, "device", "uid"),
         _nested_get(obj, "device", "hostname"),
         _nested_get(obj, "device", "ip"),
@@ -121,7 +125,7 @@ def _extract_alert(source, obj):
         _nested_get(obj, "dst_endpoint", "ip"),
     )
     actor = _first_entity(
-        "source",
+        key, "source",
         _nested_get(obj, "src_endpoint", "ip"),
         _nested_get(obj, "src_endpoint", "hostname"),
         _nested_get(obj, "actor", "user", "uid"),
@@ -151,6 +155,7 @@ def fuse_alerts(source, raw):
     if raw.startswith((b"\xff\xfe", b"\xfe\xff")):
         raise ValueError("Alert export must be UTF-8")
     text = raw.decode("utf-8-sig")
+    run_key = secrets.token_bytes(32)  # pseudonyms are comparable within this report only
 
     clusters = {}
     raw_count = 0
@@ -159,7 +164,7 @@ def fuse_alerts(source, raw):
             continue
         obj = finding.object_at(json.loads(line, object_pairs_hook=finding.unique_fields))
         raw_count += 1
-        rid, sev, techs, window, target_hash, source_hash = _extract_alert(source, obj)
+        rid, sev, techs, window, target_hash, source_hash = _extract_alert(source, obj, run_key)
         tech_key = tuple(sorted(set(techs)))
         key = (window, rid, tech_key)
         bucket = clusters.setdefault(key, {
@@ -208,9 +213,12 @@ def fuse_alerts(source, raw):
         "compression_ratio": ratio,
         "truncated": truncated,
         "containment_requires_human_approval": True,
+        "entity_pseudonyms": "hmac-sha256-per-run-key",
         "cases": cases,
-        "basis": "Deterministic 15-minute rule/technique fusion over supplied JSONL alerts with domain-separated "
-                 "SHA-256 entity hashes and target-spread counts. Omits raw IPs, hostnames, usernames, and payloads.",
+        "basis": "Deterministic 15-minute rule/technique fusion over supplied JSONL alerts with per-run keyed "
+                 "HMAC-SHA-256 entity pseudonyms and target-spread counts. Pseudonyms compare only within one "
+                 "report and cannot be reversed by trying candidate IPs or host names. Omits raw IPs, hostnames, "
+                 "usernames, and payloads.",
     }
 
 

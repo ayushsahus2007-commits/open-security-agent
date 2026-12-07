@@ -18,6 +18,7 @@ description: "Plan and run an authorized penetration test: scope, recon, enumera
 - [Active enumeration, service discovery and vulnerability validation](references/offensive-active-enumeration-service-discovery.md)
 - [Web application assessment: the OWASP testing methodology](references/offensive-web-application-assessment.md)
 - [Broken access control: route-table extraction and neighbour-difference auditing](references/offensive-access-control-route-auditing.md)
+- [Source-to-sink taint slicing for injection review](references/offensive-source-to-sink-taint-slicing.md)
 - [Credential access: password attacks, dumping and relay](references/offensive-credential-access-password-attacks.md)
 - [Privilege escalation on Linux and Windows](references/offensive-privilege-escalation.md)
 - [Lateral movement, pivoting and network segmentation](references/offensive-lateral-movement-pivoting.md)
