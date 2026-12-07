@@ -96,13 +96,15 @@ def _parse_simple_yaml_block(text):
             continue
 
         if ":" not in stripped:
-            continue
+            raise ValueError("Invalid YAML syntax in Sigma rule")
         key, _, rest = stripped.partition(":")
         key = key.strip()
         rest = rest.strip()
         if not isinstance(parent, dict):
             continue
         if rest:
+            if (rest.startswith("[") and not rest.endswith("]")) or (rest.startswith("{") and not rest.endswith("}")):
+                raise ValueError("Invalid YAML syntax in Sigma rule")
             parent[key] = _parse_scalar(rest)
         else:
             is_list = False
