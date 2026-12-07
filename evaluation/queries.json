@@ -233,7 +233,7 @@
   ],
   [
     "Kerberoasting",
-    "identity-ad-privilege-graph"
+    "offensive-active-directory-attack-paths"
   ],
   [
     "seccomp",
@@ -273,7 +273,7 @@
   ],
   [
     "rules of engagement",
-    "purple-roe-metrics"
+    "offensive-engagement-authorization-scope"
   ],
   [
     "D3FEND",
@@ -298,5 +298,57 @@
   [
     "WebRTC",
     "networking-webrtc-media-signaling"
+  ],
+  [
+    "penetration test authorization and scope",
+    "offensive-engagement-authorization-scope"
+  ],
+  [
+    "attack surface mapping and reconnaissance",
+    "offensive-reconnaissance-attack-surface"
+  ],
+  [
+    "service enumeration and vulnerability validation",
+    "offensive-active-enumeration-service-discovery"
+  ],
+  [
+    "web application testing methodology WSTG",
+    "offensive-web-application-assessment"
+  ],
+  [
+    "password spraying and credential stuffing",
+    "offensive-credential-access-password-attacks"
+  ],
+  [
+    "privilege escalation SUID sudo token",
+    "offensive-privilege-escalation"
+  ],
+  [
+    "lateral movement pass the hash segmentation",
+    "offensive-lateral-movement-pivoting"
+  ],
+  [
+    "Active Directory privilege graph effective rights",
+    "identity-ad-privilege-graph"
+  ],
+  [
+    "DCSync delegation certificate services",
+    "offensive-active-directory-attack-paths"
+  ],
+  [
+    "cloud role escalation metadata service",
+    "offensive-cloud-identity-escalation"
+  ],
+  [
+    "penetration test report severity retest",
+    "offensive-reporting-severity-retest"
+  ],
+  [
+    "autonomous pentest agent architecture",
+    "offensive-autonomous-pentest-agent-architecture"
+  ],
+  [
+    "purple team telemetry contract",
+    "purple-roe-metrics"
   ]
 ]

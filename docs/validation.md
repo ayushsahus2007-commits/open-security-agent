@@ -4,7 +4,7 @@
 
 | Surface | Reproduction |
 | --- | --- |
-| English knowledge | `python tools/verify_release.py` verifies links, 125 document hashes, and 75 labeled keyword queries. Tests check first results and CWE mappings across OWASP ASVS 5.0 and CWE Top 25 domains. |
+| English knowledge | `python tools/verify_release.py` verifies links, 136 document hashes, and 88 labeled keyword queries. Tests check first results and CWE mappings across OWASP ASVS 5.0 and CWE Top 25 domains. |
 | Assessment planner | CLI and MCP use the same implementation. Tests cover all area mappings, mode restrictions, missing inputs, and stale catalog detection. |
 | Assessment evidence | The CLI and MCP check exact document digests and JSON pointers. Tests cover valid references, missing documents, missing pointers, duplicate keys in artifacts, and omission of private values. |
 | Cited retrieval | Thirteen English cases verify exact and partial results, citation locators, domain restrictions, and abstention on irrelevant or underspecified input. A tampered source cannot be returned. |

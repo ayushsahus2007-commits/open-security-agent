@@ -1,16 +1,16 @@
 {
   "profile": "warm FTS only, one process, top 3, 20 repetitions",
-  "python": "3.12.16",
-  "sqlite": "3.53.1",
-  "index_bytes": 1159168,
-  "queries_timed": 1500,
-  "positive": 72,
-  "top1": 72,
-  "top3": 72,
+  "python": "3.13.15",
+  "sqlite": "3.50.4",
+  "index_bytes": 1277952,
+  "queries_timed": 1760,
+  "positive": 85,
+  "top1": 85,
+  "top3": 85,
   "negative": 3,
   "empty_as_expected": 3,
-  "median_ms": 0.023,
-  "p95_ms": 0.034,
+  "median_ms": 0.07,
+  "p95_ms": 0.123,
   "results": {
     "TNS listener": [
       "networking-oracle-listener"
@@ -28,7 +28,7 @@
     "Kubernetes RBAC": [
       "containers-network-rbac",
       "containers-oci-k8s",
-      "data-secrets-management"
+      "offensive-active-enumeration-service-discovery"
     ],
     "nonce AEAD": [
       "cryptography-aead-kdf",
@@ -43,7 +43,8 @@
       "architecture-adaptive-assessment-workflow"
     ],
     "AD CS": [
-      "identity-adcs-federation"
+      "identity-adcs-federation",
+      "offensive-active-directory-attack-paths"
     ],
     "approval payroll": [
       "architecture-assurance"
@@ -72,21 +73,23 @@
     ],
     "SSRF": [
       "web-ssrf",
-      "apis-webhooks-async-messaging",
-      "web-xxe-unsafe-parsers"
+      "offensive-cloud-identity-escalation",
+      "apis-webhooks-async-messaging"
     ],
     "prompt injection": [
       "ai-prompt-injection",
-      "ai-llm-output-agency-consumption",
-      "architecture-adaptive-assessment-workflow"
+      "offensive-autonomous-pentest-agent-architecture",
+      "ai-llm-output-agency-consumption"
     ],
     "path traversal": [
       "web-path-traversal-file-upload",
-      "architecture-adaptive-assessment-workflow"
+      "offensive-web-application-assessment",
+      "offensive-active-directory-attack-paths"
     ],
     "command injection": [
       "web-command-code-injection",
-      "architecture-adaptive-assessment-workflow"
+      "architecture-adaptive-assessment-workflow",
+      "offensive-web-application-assessment"
     ],
     "prototype pollution": [
       "web-deserialization-prototype-pollution",
@@ -147,7 +150,8 @@
       "detection-sigma-logsource-validation"
     ],
     "OWASP WSTG control coverage": [
-      "web-wstg-control-evidence"
+      "web-wstg-control-evidence",
+      "offensive-web-application-assessment"
     ],
     "effective identity privileges endpoint": [
       "identity-effective-privilege-evidence"
@@ -164,7 +168,8 @@
     ],
     "Argon2id": [
       "cryptography-algorithm-selection-password-hashing",
-      "identity-authn-mfa-recovery"
+      "identity-authn-mfa-recovery",
+      "offensive-credential-access-password-attacks"
     ],
     "tool poisoning": [
       "ai-mcp-tool-poisoning-server-trust",
@@ -191,10 +196,12 @@
     ],
     "passkeys WebAuthn": [
       "identity-passkeys-webauthn-sessions",
+      "offensive-credential-access-password-attacks",
       "identity-authn-mfa-recovery"
     ],
     "PassRole privilege escalation": [
-      "cloud-iam-privilege-escalation-paths"
+      "cloud-iam-privilege-escalation-paths",
+      "offensive-cloud-identity-escalation"
     ],
     "container escape": [
       "containers-container-escape-runtime-hardening"
@@ -212,6 +219,7 @@
       "foundations-side-channels"
     ],
     "Kerberoasting": [
+      "offensive-active-directory-attack-paths",
       "identity-ad-privilege-graph"
     ],
     "seccomp": [
@@ -247,10 +255,12 @@
       "mobile-ios"
     ],
     "rules of engagement": [
+      "offensive-engagement-authorization-scope",
       "purple-roe-metrics"
     ],
     "D3FEND": [
-      "purple-control-countermeasures"
+      "purple-control-countermeasures",
+      "offensive-privilege-escalation"
     ],
     "chain of custody": [
       "forensics-chain-of-custody"
@@ -267,13 +277,52 @@
     ],
     "WebRTC": [
       "networking-webrtc-media-signaling"
+    ],
+    "penetration test authorization and scope": [
+      "offensive-engagement-authorization-scope"
+    ],
+    "attack surface mapping and reconnaissance": [
+      "offensive-reconnaissance-attack-surface"
+    ],
+    "service enumeration and vulnerability validation": [
+      "offensive-active-enumeration-service-discovery"
+    ],
+    "web application testing methodology WSTG": [
+      "offensive-web-application-assessment"
+    ],
+    "password spraying and credential stuffing": [
+      "offensive-credential-access-password-attacks"
+    ],
+    "privilege escalation SUID sudo token": [
+      "offensive-privilege-escalation"
+    ],
+    "lateral movement pass the hash segmentation": [
+      "offensive-lateral-movement-pivoting"
+    ],
+    "Active Directory privilege graph effective rights": [
+      "identity-ad-privilege-graph"
+    ],
+    "DCSync delegation certificate services": [
+      "offensive-active-directory-attack-paths"
+    ],
+    "cloud role escalation metadata service": [
+      "offensive-cloud-identity-escalation"
+    ],
+    "penetration test report severity retest": [
+      "offensive-reporting-severity-retest"
+    ],
+    "autonomous pentest agent architecture": [
+      "offensive-autonomous-pentest-agent-architecture"
+    ],
+    "purple team telemetry contract": [
+      "purple-roe-metrics"
     ]
   },
   "cited_retrieval": {
     "profile": "Warm cited retrieval, limit 3, includes article reads and SHA-256 verification",
     "queries_timed": 260,
-    "median_ms": 0.15,
-    "p95_ms": 0.443,
+    "median_ms": 0.495,
+    "p95_ms": 0.901,
     "positive": 9,
     "strict_top1": 3,
     "cited_top1": 9,

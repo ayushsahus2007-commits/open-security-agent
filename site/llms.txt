@@ -9,7 +9,7 @@
 ## What it does
 
 - Eight review roles: Red, Blue, Yellow, Purple, Orange, Green, White and Teal teams.
-- 123 local security notes with primary sources (OWASP, CWE, NIST), searchable offline.
+- 136 local security notes with primary sources (OWASP, CWE, NIST), searchable offline.
 - Evidence-backed findings with file pointers and input hashes, independent review and before/after retesting.
 - Post-quantum readiness as a baseline: a crypto-inventory command classes RSA, ECDSA, ECDH, MD5, SHA-1 and ML-KEM use, and the agents treat classical-only key exchange for long-lived data as a finding.
 - Works with Claude Code, Codex, Antigravity, Gemini CLI, Cursor, Windsurf, GitHub Copilot, OpenCode and DeepSeek, as a plugin or a local MCP server.
