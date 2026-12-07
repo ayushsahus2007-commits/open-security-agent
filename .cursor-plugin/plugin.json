@@ -21,6 +21,7 @@
     "./skills/cybersec-infrastructure",
     "./skills/cybersec-dependencies",
     "./skills/cybersec-ai-mcp",
-    "./skills/cybersec-retest"
+    "./skills/cybersec-retest",
+    "./skills/cybersec-offensive"
   ]
 }
