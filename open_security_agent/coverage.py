@@ -45,6 +45,7 @@ def capabilities():
             "handshake_evidence": "TLS (openssl s_client, testssl.sh) and SSH (ssh -v) negotiated PQC key-exchange evidence normalizer",
             "x509_evidence": "X.509 PEM certificate OID, key-size, and NIST IR 8547 (2030/2035) validity horizon inspector",
             "discover": "Deterministic Phase 0 repository fingerprinter, entry-point/sink mapper, and hypothesis task tree",
+            "route_audit": "Route-table extraction (Python ast; Express/NestJS/Next.js structural) with neighbour-difference broken-access-control detection",
             "validate_findings": "Proof, authorization, source-to-sink, and adversarial disproof validator for review-findings@1",
             "skill_audit": "Pre-installation static security auditor for third-party AI skills, plugins, and MCP configs",
             "sigma_check": "Static Sigma rule validator (S01-S06) for metadata, logsource, condition integrity, and wildcard hazards",

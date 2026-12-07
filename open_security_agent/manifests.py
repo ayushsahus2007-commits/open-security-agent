@@ -37,6 +37,10 @@ def _documents(raw, suffix, yaml):
     text = raw.decode("utf-8")
     if "{{" in text:
         raise LookupError("template")
+    # A YAML alias can expand one small node into an exponential structure (a billion-laughs DoS).
+    # A manifest has no use for aliases, so refuse any before safe_load_all builds the documents.
+    if any(isinstance(event, yaml.AliasEvent) for event in yaml.parse(text, Loader=yaml.SafeLoader)):
+        raise ValueError("YAML aliases are not accepted in manifests")
     return [doc for doc in yaml.safe_load_all(text) if doc is not None]
 
 

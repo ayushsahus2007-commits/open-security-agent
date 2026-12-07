@@ -1,5 +1,21 @@
 # Changelog
 
+## 0.8.2 (2026-12-07)
+
+### Added
+
+- `route-audit` command: deterministic route-table extraction (Python with the standard-library `ast`; Express, NestJS and Next.js with a brace-balanced structural reader) and neighbour-difference broken-access-control detection. It reports a mutating (`POST`/`PUT`/`DELETE`/`PATCH`) or object-scoped (`/:id`, `/{id}`, `/<int:pk>`) route that carries no authorization guard while a sibling route in the same resource does — the IDOR/BOLA/BFLA class (`CWE-862`, `CWE-639`) that counting routes and guards separately cannot see. Conventionally public endpoints (login, registration, token, webhook, health) are excluded, blanket `app.use(auth)` downgrades a finding to low confidence, and each finding names the guarded sibling as evidence. New knowledge note `offensive-access-control-route-auditing` (143 total).
+
+### Fixed
+
+- **Denial of service via YAML aliases**: `review-manifests` and `sigma-check` called `yaml.safe_load_all` on untrusted input, so a small alias-expansion ("billion laughs") document could exhaust memory and CPU. Both now refuse any YAML alias before building the document.
+- **Sigma validator recall and portability**: `sigma-check` accepted only underscore ATT&CK tactic tags, failing 45% of real SigmaHQ rules; it now accepts the official hyphenated tactics and the ATT&CK v19 Stealth/Defense-Impairment tactics, and software/group/datasource tags. Without PyYAML it now parses rules with a standard-library YAML reader whose output matches PyYAML on the full public SigmaHQ corpus, instead of rejecting one rule in three. Every report names the `parser` used and, for multi-document files, the state of every document.
+
+### Changed
+
+- `route_audit` capability advertised in `coverage`. README install examples corrected to the real `--scope` / `--emit-inventory` flags.
+
+
 ## 0.8.1 (2026-12-07)
 
 ### Fixed

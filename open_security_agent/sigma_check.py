@@ -1,15 +1,16 @@
 """Validate local Sigma detection rules for metadata, logsource, condition integrity, and wildcard hazards.
 
 Reads JSON or YAML Sigma rules (including multi-document action: global collections and
-correlation rules) without echoing untrusted prose. Works with PyYAML when installed and
-falls back to a bounded pure-stdlib YAML subset parser.
+correlation rules) without echoing untrusted prose. Uses PyYAML when installed and otherwise
+the bounded reader in yaml_subset, and names the reader it used in every report. YAML
+aliases are refused by both readers.
 """
 import hashlib
 import os
 import re
 from pathlib import Path
 
-from . import crypto_inventory, finding
+from . import crypto_inventory, finding, yaml_subset
 from .inputs import is_link, read_scoped
 
 SCHEMA = "open-security-agent/sigma-validation@1"
@@ -30,6 +31,9 @@ ATTACK_TACTICS = frozenset({
     "attack.persistence",
     "attack.privilege-escalation", "attack.privilege_escalation",
     "attack.defense-evasion", "attack.defense_evasion",
+    # ATT&CK v19 replaced Defense Evasion with Stealth (TA0005) and Defense Impairment (TA0112).
+    "attack.stealth",
+    "attack.defense-impairment", "attack.defense_impairment",
     "attack.credential-access", "attack.credential_access",
     "attack.discovery",
     "attack.lateral-movement", "attack.lateral_movement",
@@ -48,7 +52,6 @@ COND_KEYWORDS = frozenset({
     "and", "or", "not", "of", "them", "all", "1", "by", "near", "count",
 })
 COND_TOKEN_RE = re.compile(r"[A-Za-z0-9_*.-]+")
-DOC_SEP_RE = re.compile(r"(?m)^---\s*$")
 
 
 def _yaml_loader():
@@ -59,67 +62,9 @@ def _yaml_loader():
     return yaml
 
 
-def _parse_scalar(text):
-    val = text.strip()
-    if not val:
-        return ""
-    if (val.startswith("'") and val.endswith("'")) or (val.startswith('"') and val.endswith('"')):
-        return val[1:-1]
-    if val.lower() == "true":
-        return True
-    if val.lower() == "false":
-        return False
-    if val.lower() in ("null", "~"):
-        return None
-    return val
-
-
-def _parse_simple_yaml_block(text):
-    """Minimal pure-stdlib parser for one indentation-based Sigma YAML document."""
-    lines = text.splitlines()
-    root = {}
-    stack = [(-1, root)]
-
-    for line_idx, raw_line in enumerate(lines):
-        stripped = raw_line.strip()
-        if not stripped or stripped.startswith("#") or stripped == "...":
-            continue
-        indent = len(raw_line) - len(raw_line.lstrip(" "))
-        while len(stack) > 1 and indent <= stack[-1][0]:
-            stack.pop()
-        parent = stack[-1][1]
-
-        if stripped.startswith("- "):
-            val = _parse_scalar(stripped[2:])
-            if isinstance(parent, list):
-                parent.append(val)
-            continue
-
-        if ":" not in stripped:
-            raise ValueError("Invalid YAML syntax in Sigma rule")
-        key, _, rest = stripped.partition(":")
-        key = key.strip()
-        rest = rest.strip()
-        if not isinstance(parent, dict):
-            continue
-        if rest:
-            if (rest.startswith("[") and not rest.endswith("]")) or (rest.startswith("{") and not rest.endswith("}")):
-                raise ValueError("Invalid YAML syntax in Sigma rule")
-            parent[key] = _parse_scalar(rest)
-        else:
-            is_list = False
-            for nxt in lines[line_idx + 1:]:
-                ns = nxt.strip()
-                if not ns or ns.startswith("#"):
-                    continue
-                nindent = len(nxt) - len(nxt.lstrip(" "))
-                if nindent > indent and ns.startswith("- "):
-                    is_list = True
-                break
-            container = [] if is_list else {}
-            parent[key] = container
-            stack.append((indent, container))
-    return root
+def parser_name():
+    """The YAML reader a report was produced with."""
+    return "pyyaml" if _yaml_loader() is not None else "stdlib-subset"
 
 
 def _merge_global(defaults, doc):
@@ -156,12 +101,15 @@ def _parse_rule_documents(raw):
     yaml = _yaml_loader()
     if yaml is not None:
         try:
+            # An alias can repeat one node many times over. A rule file has no use for it, so refuse it
+            # before building the document, as the stdlib reader does.
+            if any(isinstance(event, yaml.AliasEvent) for event in yaml.parse(text, Loader=yaml.SafeLoader)):
+                raise ValueError("YAML aliases are not accepted in Sigma rules")
             loaded = list(yaml.safe_load_all(text))
         except yaml.YAMLError as exc:
             raise ValueError("Invalid YAML syntax in Sigma rule") from exc
     else:
-        blocks = [b for b in DOC_SEP_RE.split(text) if b.strip()]
-        loaded = [_parse_simple_yaml_block(b) for b in blocks]
+        loaded = yaml_subset.load_all(text)
 
     docs = []
     global_defaults = {}
@@ -399,7 +347,11 @@ def _validate_doc(doc, raw_sha256, path=None):
 
 
 def validate_sigma(raw, name=None):
-    """Validate one Sigma rule file (JSON or single/multi-doc YAML) against S01-S06 quality gates."""
+    """Validate one Sigma rule file (JSON or single/multi-doc YAML) against S01-S06 quality gates.
+
+    The report describes the first document. A file with several documents also lists the state
+    of the others, and `file_state` passes only when every document passes.
+    """
     path = None
     if name is not None:
         path = finding.relative_location(name)
@@ -409,7 +361,17 @@ def validate_sigma(raw, name=None):
     if not docs:
         raise ValueError("No Sigma rule document found")
     raw_sha = hashlib.sha256(raw).hexdigest()
-    return _validate_doc(docs[0], raw_sha, path)
+    reports = [_validate_doc(doc, raw_sha, path) for doc in docs[:MAX_FILES]]
+    report = reports[0]
+    report["parser"] = parser_name()
+    report["document_count"] = len(docs)
+    report["file_state"] = "pass" if len(docs) == len(reports) and all(r["state"] == "pass" for r in reports) else "review"
+    if len(reports) > 1:
+        report["other_documents"] = [
+            {"document": index, "rule_id": item["rule_id"], "state": item["state"], "counts": item["counts"],
+             "review": [check["rule"] for check in item["checks"] if check["state"] != "pass"]}
+            for index, item in enumerate(reports[1:], 1)]
+    return report
 
 
 def validate_sigma_directory(scope, *, max_files=MAX_FILES):
@@ -468,6 +430,7 @@ def validate_sigma_directory(scope, *, max_files=MAX_FILES):
 
     return {
         "schema": DIR_SCHEMA,
+        "parser": parser_name(),
         "manifest_sha256": hashlib.sha256("\n".join(manifest_entries).encode("utf-8")).hexdigest(),
         "complete": not (skipped["limit-reached"] or skipped["unparseable"]),
         "rules_checked": rules_checked,

@@ -1,0 +1,482 @@
+"""Structural route-table extraction and neighbor-difference access-control auditing.
+
+Builds a route table (framework, method, path, handler, guards) from Python web frameworks
+with the standard-library `ast` module and from Express/NestJS/Next.js with a brace-balanced
+structural reader, then reports the access-control class that a flat regex misses: a mutating
+or object-scoped route that carries no authorization guard while a sibling route in the same
+router, blueprint, or controller does. The codebase's own neighbours set the expectation, so
+the signal is precise. Nothing is executed and no source line is echoed; findings carry a
+file-and-line locator and name the guarded sibling as evidence.
+"""
+import ast
+import hashlib
+import os
+import re
+from pathlib import Path
+
+from . import crypto_inventory, finding
+from .inputs import is_link, read_scoped
+
+SCHEMA = "open-security-agent/route-audit@1"
+MAX_FILES = 3000
+MAX_BYTES = 512 * 1024
+MAX_ROUTES = 2000
+MAX_FINDINGS = 400
+MUTATING = frozenset({"POST", "PUT", "DELETE", "PATCH"})
+HTTP_METHODS = frozenset({"GET", "POST", "PUT", "DELETE", "PATCH", "OPTIONS", "HEAD", "ALL", "ANY"})
+OBJECT_PARAM = re.compile(r"(?i)(?:^|[_/{:<([-])(id|uuid|guid|pk|slug|key|[a-z]*_?id|[a-z]*(?:id|uid)|user|users|account|accounts|tenant|org|customer|order|invoice|profile|member|document|file|report)(?:$|[}>)\]_/:-])")
+GUARD_TOKEN = re.compile(
+    r"(?i)\b(?:login_required|permission_required|permission_classes|authentication_classes|has_perm"
+    r"|require[_a-z]*|requires?[_a-z]*|authenticated|is_?authenticated|authorize[d]?|is_?authorized"
+    r"|ensure[_a-z]*auth|verify[_a-z]*(?:token|auth|jwt)|check[_a-z]*(?:auth|permission|access|role)"
+    r"|auth_?guard|authguard|useguards|preauthorize|rolesallowed|roles?|guard|jwt[_a-z]*auth|passport"
+    r"|isauth|ensureloggedin|ensureauthenticated|requireauth|requirelogin|withauth|protectroute"
+    r"|access_?control|acl|can_?access|current_?user|get_?current_?(?:active_?)?user|security\.)\b"
+)
+DENY_TOKEN = re.compile(r"(?i)\b(?:deny_?all|denyAll|forbid|block_?all)\b")
+PUBLIC_TOKEN = re.compile(r"(?i)\b(?:allow_?any|AllowAny|public|is_?public|no_?auth|skip_?auth|permit_?all)\b")
+PUBLIC_PATH = re.compile(
+    r"(?i)(?:^|/)(?:login|log-in|signin|sign-in|register|registration|signup|sign-up|logout|sign-out"
+    r"|token|refresh|oauth2?|openid|sso|saml|callback|authorize|authenticate|2fa|mfa|otp|totp|verify"
+    r"|passkey|webauthn|fido|forgot|reset(?:-|_)?password|password(?:-|_)?reset|recover|confirm"
+    r"|health(?:z|check)?|livez|readyz|ping|status|version|metrics|robots|favicon|sitemap|\.well-known"
+    r"|csp[-_]?report|webhooks?|public|anonymous)(?:$|[/._-])"
+)
+APP_LEVEL_AUTH = re.compile(
+    r"(?i)\b(?:require_?auth|ensure(?:_?logged_?in|_?authenticated)|is_?authenticated|passport\.authenticate"
+    r"|auth(?:entication)?_?middleware|jwt_?(?:middleware|verify)|verify_?token|check_?jwt|express[_-]?jwt"
+    r"|protect(?:_?route)?|requirelogin|requireauth)\b"
+)
+
+
+def _resource_key(framework, path, obj, rel):
+    """Group routes by their resource (leading static path segments), so siblings are real neighbours."""
+    if not path:
+        return f"{rel}:{obj}"
+    static = []
+    for seg in path.strip("/").split("/"):
+        if seg and seg[0] not in "{:<[$*?" and "*" not in seg:
+            static.append(seg.lower())
+        else:
+            break
+        if len(static) >= 2:
+            break
+    return f"{framework}:/" + "/".join(static) if static else f"{rel}:{obj}"
+
+
+def _method_label(name):
+    upper = name.upper()
+    return upper if upper in HTTP_METHODS else None
+
+
+def _is_object_scoped(path):
+    return bool(path) and bool(OBJECT_PARAM.search(path))
+
+
+def _neighbourhood_guard_states(routes):
+    """For each neighbourhood key, whether any route there is guarded and any carries an app-level guard."""
+    guarded = {}
+    app_level = {}
+    for route in routes:
+        key = route["neighbourhood"]
+        guarded[key] = guarded.get(key, False) or bool(route["guards"])
+        app_level[key] = app_level.get(key, False) or route["_app_level_guard"]
+    return guarded, app_level
+
+
+# --------------------------------------------------------------------------- Python (ast)
+
+def _str_arg(node):
+    if isinstance(node, ast.Constant) and isinstance(node.value, str):
+        return node.value
+    if isinstance(node, (ast.List, ast.Tuple)) and node.elts:
+        return _str_arg(node.elts[0])
+    return None
+
+
+def _decorator_parts(node):
+    """(object, attribute, call-node) for a decorator that is a call like app.get(...) or login_required(...)."""
+    call = node if isinstance(node, ast.Call) else None
+    func = call.func if call else node
+    if isinstance(func, ast.Attribute):
+        base = func.value.id if isinstance(func.value, ast.Name) else (
+            func.value.attr if isinstance(func.value, ast.Attribute) else "?")
+        return base, func.attr, call
+    if isinstance(func, ast.Name):
+        return None, func.id, call
+    return None, None, call
+
+
+def _guard_text(node):
+    try:
+        return ast.unparse(node)
+    except Exception:
+        return ""
+
+
+def _python_routes(tree, rel):
+    routes = []
+    # Function/method level route decorators (FastAPI, Flask, Starlette, DRF viewset actions).
+    for node in ast.walk(tree):
+        if not isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)):
+            continue
+        methods = []
+        path = None
+        obj = None
+        dependencies_guard = False
+        for deco in node.decorator_list:
+            base, attr, call = _decorator_parts(deco)
+            if attr is None:
+                continue
+            label = _method_label(attr)
+            is_route = attr.lower() in ("route", "api_route", "websocket", "websocket_route")
+            if (label or is_route) and call is not None:
+                obj = base or obj
+                if path is None:
+                    path = _str_arg(call.args[0]) if call.args else None
+                if is_route:
+                    for kw in call.keywords:
+                        if kw.arg == "methods":
+                            methods.extend(m for m in _list_strings(kw.value) if m.upper() in HTTP_METHODS)
+                    if not any(m for m in methods):
+                        methods.append("GET")
+                else:
+                    methods.append(label)
+                for kw in call.keywords:
+                    if kw.arg == "dependencies" and GUARD_TOKEN.search(_guard_text(kw.value)):
+                        dependencies_guard = True
+        if not methods:
+            continue
+        guards = []
+        for deco in node.decorator_list:
+            base, attr, call = _decorator_parts(deco)
+            if attr and (_method_label(attr) or attr.lower() in ("route", "api_route", "websocket", "websocket_route")):
+                continue
+            text = _guard_text(deco)
+            if GUARD_TOKEN.search(text) and not PUBLIC_TOKEN.search(text):
+                guards.append(attr or "guard")
+        if dependencies_guard:
+            guards.append("dependencies=Depends")
+        # FastAPI Depends(...) in the signature, and DRF permission_classes attribute inside the function's class.
+        for arg in list(node.args.args) + list(node.args.kwonlyargs):
+            if arg.annotation is not None and GUARD_TOKEN.search(_guard_text(arg.annotation)):
+                guards.append("Depends")
+        for default in node.args.defaults + node.args.kw_defaults:
+            if default is not None and GUARD_TOKEN.search(_guard_text(default)) and not PUBLIC_TOKEN.search(_guard_text(default)):
+                guards.append("Depends")
+        public = any(PUBLIC_TOKEN.search(_guard_text(d)) for d in node.decorator_list)
+        for method in dict.fromkeys(methods):
+            routes.append(_route("python", method, path, node.name, rel, node.lineno,
+                                  sorted(set(guards)), _resource_key("python", path, obj or "app", rel), public))
+    # Django urlpatterns: path("x/", view) / re_path(r"^x$", view)
+    for node in ast.walk(tree):
+        if isinstance(node, ast.Call):
+            func = node.func
+            name = func.id if isinstance(func, ast.Name) else (func.attr if isinstance(func, ast.Attribute) else None)
+            if name in ("path", "re_path", "url") and node.args:
+                path = _str_arg(node.args[0])
+                if path is None:
+                    continue
+                guards = []
+                view_text = _guard_text(node.args[1]) if len(node.args) > 1 else ""
+                if GUARD_TOKEN.search(view_text) and not PUBLIC_TOKEN.search(view_text):
+                    guards.append("wrapped-view")
+                routes.append(_route("django", "GET", path, "urlconf", rel, node.lineno,
+                                     guards, _resource_key("django", path, "urlpatterns", rel), bool(PUBLIC_TOKEN.search(view_text))))
+    return routes
+
+
+def _list_strings(node):
+    if isinstance(node, (ast.List, ast.Tuple)):
+        return [e.value for e in node.elts if isinstance(e, ast.Constant) and isinstance(e.value, str)]
+    if isinstance(node, ast.Constant) and isinstance(node.value, str):
+        return [node.value]
+    return []
+
+
+# --------------------------------------------------------------------------- JS/TS (structural)
+
+CALL_ROUTE_RE = re.compile(
+    r"\b(?P<obj>[A-Za-z_$][\w$]*)\.(?P<method>get|post|put|delete|patch|options|head|all|use)\s*\(", re.I)
+NEST_METHOD_RE = re.compile(r"@(?P<method>Get|Post|Put|Delete|Patch|All|Options|Head)\s*\(")
+NEST_CONTROLLER_RE = re.compile(r"@Controller\s*\(")
+NEST_GUARD_RE = re.compile(r"@(?:UseGuards|Roles|RolesAllowed|PreAuthorize|Auth)\s*\(")
+NEXT_HANDLER_RE = re.compile(r"\bexport\s+(?:async\s+)?(?:function\s+|const\s+)(?P<method>GET|POST|PUT|DELETE|PATCH)\b")
+
+
+def _split_top_level(text):
+    """Split a call's argument text on top-level commas, honouring (), [], {}, and strings."""
+    parts, depth, start, i, quote = [], 0, 0, 0, None
+    while i < len(text):
+        ch = text[i]
+        if quote:
+            if ch == "\\":
+                i += 2
+                continue
+            if ch == quote:
+                quote = None
+        elif ch in "'\"`":
+            quote = ch
+        elif ch in "([{":
+            depth += 1
+        elif ch in ")]}":
+            depth -= 1
+        elif ch == "," and depth == 0:
+            parts.append(text[start:i])
+            start = i + 1
+        i += 1
+    parts.append(text[start:])
+    return [p.strip() for p in parts]
+
+
+def _balanced(text, open_pos):
+    """Return the substring inside the parenthesis that opens at open_pos, or None if unbalanced within bounds."""
+    depth, i, quote = 0, open_pos, None
+    while i < len(text) and i < open_pos + 4000:
+        ch = text[i]
+        if quote:
+            if ch == "\\":
+                i += 2
+                continue
+            if ch == quote:
+                quote = None
+        elif ch in "'\"`":
+            quote = ch
+        elif ch == "(":
+            depth += 1
+        elif ch == ")":
+            depth -= 1
+            if depth == 0:
+                return text[open_pos + 1:i]
+        i += 1
+    return None
+
+
+def _line_of(text, pos):
+    return text.count("\n", 0, pos) + 1
+
+
+def _js_string_first(arg):
+    match = re.match(r"""\s*(['"`])(.*?)\1""", arg, re.S)
+    return match.group(2) if match else None
+
+
+def _js_routes(text, rel):
+    routes = []
+    app_level_guards = set()
+    # Express / Fastify style: obj.method(path, ...middlewares, handler)
+    for match in CALL_ROUTE_RE.finditer(text):
+        obj, method = match.group("obj"), match.group("method").upper()
+        inner = _balanced(text, match.end() - 1)
+        if inner is None:
+            continue
+        args = _split_top_level(inner)
+        if method == "USE":
+            # Only a path-less app.use(blanketAuth) is a global guard; app.use('/x', mw) is scoped, not global.
+            if args and not _js_string_first(args[0] or "") and APP_LEVEL_AUTH.search(" ".join(args)):
+                app_level_guards.add(obj)
+            continue
+        path = _js_string_first(args[0]) if args else None
+        middlewares = args[1:] if len(args) > 1 else []
+        guard_mw = [m[:40] for m in middlewares if GUARD_TOKEN.search(m)]
+        public = any(PUBLIC_TOKEN.search(m) for m in middlewares)
+        deny = any(DENY_TOKEN.search(m) for m in middlewares)
+        if deny:
+            guard_mw.append("denyAll")
+        routes.append(_route("express", method, path, obj, rel, _line_of(text, match.start()),
+                             sorted(set(guard_mw)), _resource_key("express", path, obj, rel), public, app_obj=obj))
+    for route in routes:
+        if route.get("_app_obj") in app_level_guards:
+            route["_app_level_guard"] = True
+    # NestJS: controller class prefix + method decorators, class/method @UseGuards.
+    routes.extend(_nest_routes(text, rel))
+    # Next.js app router handlers in route.ts/route.js.
+    if re.search(r"(?:^|[\\/])route\.[cm]?[jt]s$", rel) or rel.endswith(("/route.ts", "/route.js")):
+        for match in NEXT_HANDLER_RE.finditer(text):
+            method = match.group("method").upper()
+            window = text[max(0, match.start() - 400):match.start()]
+            guards = ["inline-auth"] if GUARD_TOKEN.search(window) else []
+            routes.append(_route("nextjs", method, rel.rsplit("/", 1)[0] if "/" in rel else "/", "route", rel,
+                                 _line_of(text, match.start()), guards, f"{rel}:route", False))
+    return routes
+
+
+def _nest_routes(text, rel):
+    if "@Controller" not in text:
+        return []
+    class_guarded = bool(re.search(r"@(?:UseGuards|Roles|PreAuthorize)\s*\(", text.split("export class", 1)[0] if "export class" in text else ""))
+    class_guarded = class_guarded or _decorator_before(text, text.find("export class"), NEST_GUARD_RE)
+    routes = []
+    for match in NEST_METHOD_RE.finditer(text):
+        method = match.group("method").upper()
+        inner = _balanced(text, match.end() - 1)
+        path = _js_string_first(inner) if inner else None
+        guarded = class_guarded or _decorator_before(text, match.start(), NEST_GUARD_RE)
+        public = _decorator_before(text, match.start(), re.compile(r"@(?:Public|AllowAnonymous|SkipAuth)\s*\("))
+        routes.append(_route("nestjs", method, path, "handler", rel, _line_of(text, match.start()),
+                             (["UseGuards"] if guarded else []), f"{rel}:controller", public))
+    return routes
+
+
+def _decorator_before(text, pos, pattern):
+    """True when the decorator pattern appears in the small window just above position pos."""
+    if pos < 0:
+        return False
+    window = text[max(0, pos - 300):pos]
+    return bool(pattern.search(window))
+
+
+# --------------------------------------------------------------------------- shared
+
+def _route(framework, method, path, handler, rel, line, guards, neighbourhood, public, app_obj=None):
+    return {
+        "framework": framework,
+        "method": method,
+        "path": path,
+        "handler": handler,
+        "file": rel,
+        "line": line,
+        "guards": list(guards),
+        "mutating": method in MUTATING,
+        "object_scoped": _is_object_scoped(path),
+        "public_marked": bool(public),
+        "neighbourhood": neighbourhood,
+        "_app_level_guard": False,
+        "_app_obj": app_obj,
+    }
+
+
+def audit_routes(scope, *, max_files=MAX_FILES):
+    """Extract a route table from a scoped repository and report neighbour-difference auth gaps."""
+    if not (1 <= max_files <= MAX_FILES):
+        raise ValueError(f"max_files must be between 1 and {max_files}")
+    root = Path(scope)
+    if is_link(root) or not root.is_dir():
+        raise ValueError("The declared scope must be a real directory")
+
+    routes = []
+    files_scanned = 0
+    manifest_entries = []
+    skipped = {"binary": 0, "too-large": 0, "symlink": 0, "test-or-doc": 0, "generated-or-data": 0,
+               "syntax-error": 0, "limit-reached": 0}
+
+    for current, dirnames, filenames in os.walk(root, followlinks=False):
+        current_path = Path(current)
+        dirnames[:] = sorted(d for d in dirnames if d not in crypto_inventory.SKIP_DIRS and not is_link(current_path / d))
+        for filename in sorted(filenames):
+            file_path = current_path / filename
+            suffix = file_path.suffix.lower()
+            if suffix not in (".py", ".js", ".jsx", ".ts", ".tsx", ".mjs", ".cjs"):
+                continue
+            if is_link(file_path):
+                skipped["symlink"] += 1
+                continue
+            rel = finding.relative_location(file_path.relative_to(root).as_posix())
+            if rel is None:
+                continue
+            surface = crypto_inventory.classify_surface(rel)
+            if surface == "test-or-doc":
+                skipped["test-or-doc"] += 1
+                continue
+            if surface == "generated-or-data":
+                skipped["generated-or-data"] += 1
+                continue
+            if files_scanned >= max_files:
+                skipped["limit-reached"] += 1
+                continue
+            try:
+                if file_path.stat().st_size > MAX_BYTES:
+                    skipped["too-large"] += 1
+                    continue
+                raw = read_scoped(root, rel, limit=MAX_BYTES)
+            except (OSError, ValueError):
+                skipped["too-large"] += 1
+                continue
+            if b"\x00" in raw:
+                skipped["binary"] += 1
+                continue
+            files_scanned += 1
+            manifest_entries.append(f"{rel}:{hashlib.sha256(raw).hexdigest()}")
+            text = raw.decode("utf-8", "replace")
+            try:
+                if suffix == ".py":
+                    routes.extend(_python_routes(ast.parse(text), rel))
+                else:
+                    routes.extend(_js_routes(text, rel))
+            except SyntaxError:
+                skipped["syntax-error"] += 1
+            if len(routes) > MAX_ROUTES:
+                skipped["limit-reached"] += 1
+                routes = routes[:MAX_ROUTES]
+                break
+        if len(routes) >= MAX_ROUTES:
+            break
+
+    guarded_neigh, app_level_neigh = _neighbourhood_guard_states(routes)
+    findings = []
+    public_by_convention = 0
+    for route in routes:
+        if route["guards"] or route["public_marked"]:
+            continue
+        if not (route["mutating"] or route["object_scoped"]):
+            continue
+        if route["path"] and PUBLIC_PATH.search(route["path"]):
+            public_by_convention += 1  # login, register, token, webhook, health: unauthenticated by convention
+            continue
+        neighbourhood_guarded = guarded_neigh.get(route["neighbourhood"], False)
+        app_level = app_level_neigh.get(route["neighbourhood"], False)
+        if neighbourhood_guarded and not app_level:
+            signal, severity, confidence = "missing-neighbor-guard", "high", "neighbour-established"
+        elif neighbourhood_guarded and app_level:
+            signal, severity, confidence = "guard-relies-on-app-middleware", "low", "app-level-guard-present"
+        else:
+            continue  # no sibling sets an expectation: not a neighbour-difference finding
+        findings.append({
+            "signal": signal,
+            "severity": severity,
+            "confidence": confidence,
+            "cwe": "CWE-862" if route["mutating"] else "CWE-639",
+            "attack": "T1190",
+            "framework": route["framework"],
+            "method": route["method"],
+            "path": route["path"],
+            "file": route["file"],
+            "line": route["line"],
+            "object_scoped": route["object_scoped"],
+            "guarded_sibling": _a_guarded_sibling(routes, route["neighbourhood"]),
+            "guidance": "A mutating or object-scoped route carries no authorization guard while a sibling route in the "
+                        "same router/controller does. Confirm the server enforces authorization for this route.",
+        })
+        if len(findings) >= MAX_FINDINGS:
+            break
+
+    by_framework = {}
+    for route in routes:
+        by_framework[route["framework"]] = by_framework.get(route["framework"], 0) + 1
+    important = sum(1 for f in findings if f["severity"] == "high")
+    return {
+        "schema": SCHEMA,
+        "manifest_sha256": hashlib.sha256("\n".join(manifest_entries).encode("utf-8")).hexdigest(),
+        "complete": not skipped["limit-reached"],
+        "files_scanned": files_scanned,
+        "files_skipped": {k: v for k, v in skipped.items() if v},
+        "route_count": len(routes),
+        "by_framework": dict(sorted(by_framework.items())),
+        "guarded_route_count": sum(1 for r in routes if r["guards"]),
+        "finding_count": len(findings),
+        "high_confidence_count": important,
+        "public_by_convention_skipped": public_by_convention,
+        "routes": [{k: v for k, v in r.items() if not k.startswith("_")} for r in routes[:MAX_ROUTES]],
+        "findings": findings,
+        "basis": "Deterministic route-table extraction (Python via ast; Express/NestJS/Next.js structurally) and "
+                 "neighbour-difference auth-gap detection. A finding names a route whose same-router siblings are "
+                 "guarded; it is a review candidate, not confirmed exploitability. Cross-file router prefixes and "
+                 "global middleware ordering are not resolved, so pair with call-chain or authorized replay testing.",
+    }
+
+
+def _a_guarded_sibling(routes, neighbourhood):
+    for route in routes:
+        if route["neighbourhood"] == neighbourhood and route["guards"]:
+            return {"method": route["method"], "path": route["path"], "line": route["line"], "guards": route["guards"]}
+    return None

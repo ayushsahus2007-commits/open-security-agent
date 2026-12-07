@@ -2,15 +2,15 @@
   "profile": "warm FTS only, one process, top 3, 20 repetitions",
   "python": "3.13.15",
   "sqlite": "3.50.4",
-  "index_bytes": 1347584,
-  "queries_timed": 1880,
-  "positive": 91,
-  "top1": 91,
-  "top3": 91,
+  "index_bytes": 1359872,
+  "queries_timed": 1900,
+  "positive": 92,
+  "top1": 92,
+  "top3": 92,
   "negative": 3,
   "empty_as_expected": 3,
-  "median_ms": 0.067,
-  "p95_ms": 0.093,
+  "median_ms": 0.065,
+  "p95_ms": 0.089,
   "results": {
     "TNS listener": [
       "networking-oracle-listener"
@@ -341,13 +341,16 @@
     ],
     "spec-first Red-Green-Refactor state graphs ratchets": [
       "foundations-agentic-engineering-tdd-and-graphs"
+    ],
+    "route table authorization gap neighbour": [
+      "offensive-access-control-route-auditing"
     ]
   },
   "cited_retrieval": {
     "profile": "Warm cited retrieval, limit 3, includes article reads and SHA-256 verification",
     "queries_timed": 300,
-    "median_ms": 0.444,
-    "p95_ms": 0.972,
+    "median_ms": 0.414,
+    "p95_ms": 0.907,
     "positive": 11,
     "strict_top1": 4,
     "cited_top1": 11,
