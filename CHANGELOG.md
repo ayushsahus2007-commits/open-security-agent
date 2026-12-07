@@ -1,5 +1,21 @@
 # Changelog
 
+## 0.11.0 (2026-12-07)
+
+### Added
+
+- `authz-replay` runs opt-in differential authorization checks (`open-security-agent/authz-spec@1`) against a loopback server — or an exact `--authorized-host` for local container testing — and compares HTTP status, content type and body digests across an owner principal, an unauthenticated request and peer principals without echoing tokens or response bodies. Credentials come from named environment variables, never inline JSON. `--capture` evaluates pre-recorded responses offline (`authz-capture@1`). HTML SPA fallbacks returned against JSON endpoints are separated from unauthenticated access.
+- `public-response` reviews offline HTTP header captures or observes one `HEAD /` request against an operator-authorized public HTTPS hostname without following redirects (`open-security-agent/public-response@1`). `phase-summary` merges black-box, gray-box and white-box control inventories at a single revision (`phase-summary@1`); see [docs/pilots.md](docs/pilots.md).
+- `taint-slice` follows JavaScript and TypeScript calls across functions in the repository up to depth three, adds `nosql-injection` (`CWE-943`, `$where` and raw request-object filters in Python and JS/TS), and inspects `vm.runInContext` / `vm.runInNewContext` sandbox arguments.
+- `route-audit` resolves FastAPI `APIRouter(prefix=..., dependencies=[...])` and Flask `Blueprint(..., url_prefix=...)` definitions, and reads Next.js App Router handler bodies while grouping sibling `route.ts` endpoints under the same resource prefix.
+- MCP stdio server parity: `route_audit`, `taint_slice`, `assess_files`, `public_response_review`, `phase_summary` and `authz_replay_review` are exposed over MCP using bounded file maps and JSON inputs.
+- `evaluation/vuln_benchmark.py` and [evaluation/vuln-results.json](evaluation/vuln-results.json) check labeled `route-audit`, `taint-slice` and loopback `authz-replay` cases in CI.
+
+### Changed
+
+- `codefixes` directories are classified as non-production (`test-or-doc`) so teaching snippets do not count as served application code.
+
+
 ## 0.10.0 (2026-12-07)
 
 ### Added

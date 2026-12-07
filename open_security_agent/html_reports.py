@@ -81,6 +81,11 @@ CATALOG = {
          "Use bound parameters (placeholders) for every value in a query instead of building the SQL string."),
         ("Injeção de SQL", "Dados enviados pelo usuário são colados dentro de uma consulta ao banco e podem mudar o que ela faz — ler, alterar ou apagar dados.",
          "Use parâmetros (placeholders) para cada valor da consulta em vez de montar o texto do SQL.")),
+    "nosql-injection": (
+        ("NoSQL injection", "User input reaches a document query operator or server-side JavaScript filter ($where), allowing filter bypass or code execution.",
+         "Coerce query inputs to scalar types, reject operator keys starting with $, and never build $where expressions from user input."),
+        ("Injeção de NoSQL", "Dados do usuário chegam a operadores de consulta ou filtros JavaScript ($where), permitindo burlar filtros ou executar código.",
+         "Converta entradas para tipos escalares, rejeite chaves iniciadas por $ e nunca monte expressões $where com dados do usuário.")),
     "command-injection": (
         ("Command injection", "User data reaches an operating-system command, so an attacker may run their own commands on the server.",
          "Pass arguments as a list without a shell, or avoid running commands with user data at all."),

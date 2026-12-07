@@ -5,7 +5,8 @@ Use one tool per question, then capture the artifact alongside the source revisi
 | Layer | Local input | Built-in entry | Optional upstream reference |
 | --- | --- | --- | --- |
 | Whole repository | Source tree | `assess`, then `findings-report` and `fixes-report` ([guide](reports.md)) | [OWASP Top 10:2025](https://owasp.org/Top10/) |
-| Access control | Python, Express, NestJS or Next.js routes | `route-audit` | [OWASP API Security Top 10](https://owasp.org/API-Security/editions/2023/en/0x11-t10/) |
+| Access control | Python, Express, NestJS or Next.js routes; loopback differential spec or capture | `route-audit`, `authz-replay` | [OWASP API Security Top 10](https://owasp.org/API-Security/editions/2023/en/0x11-t10/) |
+| Public HTTP root | Offline header JSON or one operator-authorized HTTPS hostname | `public-response`, `phase-summary` | [MDN HTTP security](https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/CSP) |
 | Injection and data flow | Python and JavaScript/TypeScript source | `taint-slice` | [CWE-89](https://cwe.mitre.org/data/definitions/89.html) · [CWE-918](https://cwe.mitre.org/data/definitions/918.html) |
 | AI agents and MCP | Skills, rules, MCP and plugin configuration | `skill-audit`, `validate-findings` | [OWASP GenAI Security](https://genai.owasp.org/) |
 | Existing scanner output | Checkov, Gitleaks, Kubescape, Nuclei, OSV-Scanner, Trivy or SARIF export | `scan`, `sarif`, `verify`, `compare-findings` | [SARIF](https://docs.oasis-open.org/sarif/sarif/v2.1.0/os/sarif-v2.1.0-os.html) |

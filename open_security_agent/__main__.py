@@ -9,9 +9,9 @@ from contextlib import closing
 from pathlib import Path
 
 from . import (
-    assessment, catalog, coverage, crypto_evidence, crypto_inventory, discover, route_audit, taint_slice, assess, html_reports,
-    final_report, finding, findings_ledger, installer, manifests, pqc_readiness,
-    public_response, secret_scan, sigma_check, skill_audit, soc_fusion, telemetry,
+    assess, assessment, authz_replay, catalog, coverage, crypto_evidence, crypto_inventory, discover,
+    final_report, finding, findings_ledger, html_reports, installer, manifests, pqc_readiness,
+    public_response, route_audit, secret_scan, sigma_check, skill_audit, soc_fusion, taint_slice, telemetry,
 )
 from .inputs import read_bounded, read_scoped
 from .aws import triage_aws
@@ -221,6 +221,12 @@ def main():
     choice.add_argument("--artifact", help="relative JSON file with status and header pairs")
     choice.add_argument("--authorized-host", help="operator-authorized DNS name for one HEAD / request")
     public.add_argument("--scope", type=Path)
+    arep = commands.add_parser("authz-replay", help="run loopback differential authorization checks or review an offline capture")
+    achoice = arep.add_mutually_exclusive_group(required=True)
+    achoice.add_argument("--spec", help="relative authz-spec@1 JSON file for loopback or authorized replay")
+    achoice.add_argument("--capture", help="relative authz-capture@1 JSON file for offline evaluation")
+    arep.add_argument("--scope", type=Path, required=True)
+    arep.add_argument("--authorized-host", default=None, help="exact non-loopback host explicitly authorized for local container testing")
     args = parser.parse_args()
     if args.command == "index":
         rebuild()
@@ -242,6 +248,12 @@ def main():
             parser.error("--artifact requires --scope")
         data = (public_response.offline(read_scoped(args.scope, args.artifact, limit=65536)) if args.artifact
                 else public_response.observe(args.authorized_host))
+    elif args.command == "authz-replay":
+        if args.capture:
+            data = authz_replay.evaluate_capture(read_scoped(args.scope, args.capture, limit=256 * 1024))
+        else:
+            data = authz_replay.run_spec(read_scoped(args.scope, args.spec, limit=256 * 1024),
+                                         allow_host=args.authorized_host)
     elif args.command == "retrieve":
         with closing(database()) as db:
             data = catalog.retrieve(db, args.query, args.limit, args.domain)

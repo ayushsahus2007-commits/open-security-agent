@@ -5,9 +5,9 @@
 | Surface | Reproduction |
 | --- | --- |
 | English knowledge | `python tools/verify_release.py` verifies links, 144 document hashes, and 96 labeled keyword queries. Tests check first results and CWE mappings across OWASP ASVS 5.0 and CWE Top 25 domains. |
-| Test suite | `python -m unittest discover -s tests` runs 171 tests on Linux (Python 3.11 and 3.12) and Windows in CI on every push, alongside CodeQL. |
+| Test suite | `python -m unittest discover -s tests` runs 182 tests on Linux (Python 3.11 and 3.12) and Windows in CI on every push, alongside CodeQL. |
 | Assessment and reports | `assess`, `findings-report` and `fixes-report` are tested end to end through the CLI: findings from every analyzer, line-independent identifiers, a real fix counted only when the file changed, HTML escaping, no external requests, and no source or secret in the output. Live examples: [findings](https://opensec.bernardoiannini.com/reports/juice-shop-findings.html), [fixes](https://opensec.bernardoiannini.com/reports/dvpwa-fixes.html). |
-| Access control and taint | `route-audit` and `taint-slice` are measured on five public applications at pinned commits, every finding classified by hand. [Results](case-studies/static-access-control-and-taint.md) |
+| Access control and taint | `route-audit` and `taint-slice` are measured on five public applications at pinned commits, every finding classified by hand ([results](case-studies/static-access-control-and-taint.md)), and `python evaluation/vuln_benchmark.py --check evaluation/vuln-results.json` checks labeled static and loopback differential cases ([baseline](../evaluation/vuln-results.json)). |
 | Assessment planner | CLI and MCP use the same implementation. Tests cover all area mappings, mode restrictions, missing inputs, and stale catalog detection. |
 | Assessment evidence | The CLI and MCP check exact document digests and JSON pointers. Tests cover valid references, missing documents, missing pointers, duplicate keys in artifacts, and omission of private values. |
 | Cited retrieval | Fifteen English cases verify exact and partial results, citation locators, domain restrictions, and abstention on irrelevant or underspecified input. A tampered source cannot be returned. |

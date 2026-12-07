@@ -1,6 +1,8 @@
 """Expose the packaged catalog over MCP stdio. Start with the environment that has mcp installed."""
 from contextlib import closing
 from importlib.metadata import version
+from pathlib import Path
+import tempfile
 from typing import Any, Literal
 
 if version("mcp").split(".")[0] == "1":
@@ -9,8 +11,10 @@ else:
     from mcp.server import MCPServer
 
 from open_security_agent import (
-    assessment, coverage as review_coverage, crypto_evidence, crypto_inventory as crypto,
-    finding, findings_ledger, review, sigma_check as sigma_validator, soc_fusion, telemetry,
+    assess as static_assess, assessment, authz_replay, coverage as review_coverage,
+    crypto_evidence, crypto_inventory as crypto, finding, findings_ledger, public_response,
+    review, route_audit as route_auditor, sigma_check as sigma_validator, soc_fusion,
+    taint_slice as taint_slicer, telemetry,
 )
 from open_security_agent.__main__ import database
 from open_security_agent.catalog import catalog, read_article, retrieve, search
@@ -223,6 +227,87 @@ def verify_workflow(
     arts = [item.encode("utf-8") for item in (artifacts_json or [])[:assessment.MAX_ARTIFACTS]]
     return soc_fusion.verify_workflow_ledger(
         ledger_json.encode("utf-8"), arts, expected_head_sha256=expected_head_sha256)
+
+
+def _with_temp_files(files_map: dict[str, str]):
+    if not isinstance(files_map, dict) or not (1 <= len(files_map) <= 32):
+        raise ValueError("Supply between 1 and 32 relative files")
+    total = 0
+    cleaned = {}
+    for raw_rel, body in files_map.items():
+        if not isinstance(raw_rel, str) or not isinstance(body, str):
+            raise ValueError("File map requires relative path strings and UTF-8 source strings")
+        rel = finding.relative_location(raw_rel)
+        if rel is None:
+            raise ValueError(f"Invalid relative path: {raw_rel}")
+        total += len(body)
+        if total > 512 * 1024:
+            raise ValueError("Total source size exceeds 512 KiB")
+        cleaned[rel] = body
+    temp = tempfile.TemporaryDirectory()
+    root = Path(temp.name)
+    for rel, body in cleaned.items():
+        target = root / rel
+        target.parent.mkdir(parents=True, exist_ok=True)
+        target.write_text(body, encoding="utf-8")
+    return temp, root
+
+
+@app.tool(structured_output=True)
+def route_audit(files: dict[str, str]) -> dict[str, Any]:
+    """Extract a route table and report neighbour-difference authorization gaps across supplied source files."""
+    temp, root = _with_temp_files(files)
+    try:
+        return route_auditor.audit_routes(root)
+    finally:
+        temp.cleanup()
+
+
+@app.tool(structured_output=True)
+def taint_slice(files: dict[str, str]) -> dict[str, Any]:
+    """Trace untrusted inputs to sensitive sinks across supplied Python and JS/TS source files."""
+    temp, root = _with_temp_files(files)
+    try:
+        return taint_slicer.slice_repository(root)
+    finally:
+        temp.cleanup()
+
+
+@app.tool(structured_output=True)
+def assess_files(files: dict[str, str], name: str = "mcp-bundle", revision: str = "HEAD") -> dict[str, Any]:
+    """Run the combined static assessment across supplied source and configuration files."""
+    temp, root = _with_temp_files(files)
+    try:
+        return static_assess.assess(root, name=name, revision=revision)
+    finally:
+        temp.cleanup()
+
+
+@app.tool(structured_output=True)
+def public_response_review(response_json: str) -> dict[str, Any]:
+    """Review an offline {status, headers} HTTP capture for framing, HSTS, CORS, and cookie flags."""
+    if len(response_json) > 65536:
+        raise ValueError("Response capture exceeds 64 KiB")
+    return public_response.offline(response_json.encode("utf-8"))
+
+
+@app.tool(structured_output=True)
+def phase_summary(inventories_json: list[str], artifacts_json: list[str] | None = None) -> dict[str, Any]:
+    """Consolidate phased assessment inventories and evidence references at one revision."""
+    if not (1 <= len(inventories_json) <= 3) or any(len(i) > 256 * 1024 for i in inventories_json):
+        raise ValueError("Supply one to three inventories of at most 256 KiB each")
+    arts = [item.encode("utf-8") for item in (artifacts_json or [])[:assessment.MAX_ARTIFACTS]]
+    if any(len(a) > assessment.MAX_ARTIFACT_BYTES for a in arts):
+        raise ValueError("Artifact exceeds 512 KiB")
+    return assessment.phase_summary([i.encode("utf-8") for i in inventories_json], arts)
+
+
+@app.tool(structured_output=True)
+def authz_replay_review(capture_json: str) -> dict[str, Any]:
+    """Evaluate an offline authz-capture@1 differential replay artifact across principals."""
+    if len(capture_json) > 256 * 1024:
+        raise ValueError("Capture exceeds 256 KiB")
+    return authz_replay.evaluate_capture(capture_json.encode("utf-8"))
 
 
 @app.resource("open-security-agent://notes/{article_id}", name="legacy-article", mime_type="text/markdown")

@@ -114,8 +114,37 @@ def _guard_text(node):
         return ""
 
 
+def _join_prefix(prefix, path):
+    if not prefix:
+        return path
+    if not path:
+        return prefix
+    return "/" + "/".join(p for p in (prefix.strip("/"), path.strip("/")) if p)
+
+
 def _python_routes(tree, rel):
     routes = []
+    router_prefixes = {}
+    router_guards = {}
+    for node in ast.walk(tree):
+        if isinstance(node, ast.Assign) and isinstance(node.value, ast.Call):
+            _, callee, call = _decorator_parts(node.value)
+            if callee in ("APIRouter", "Blueprint"):
+                prefix = None
+                guards = []
+                if callee == "Blueprint" and len(call.args) >= 3:
+                    prefix = _str_arg(call.args[2])
+                for kw in call.keywords:
+                    if kw.arg in ("prefix", "url_prefix"):
+                        prefix = _str_arg(kw.value) or prefix
+                    elif kw.arg == "dependencies" and GUARD_TOKEN.search(_guard_text(kw.value)):
+                        guards.append("router-dependencies")
+                for target in node.targets:
+                    if isinstance(target, ast.Name):
+                        if prefix:
+                            router_prefixes[target.id] = prefix
+                        if guards:
+                            router_guards[target.id] = guards
     # Function/method level route decorators (FastAPI, Flask, Starlette, DRF viewset actions).
     for node in ast.walk(tree):
         if not isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)):
@@ -157,6 +186,9 @@ def _python_routes(tree, rel):
                 guards.append(attr or "guard")
         if dependencies_guard:
             guards.append("dependencies=Depends")
+        if obj in router_guards:
+            guards.extend(router_guards[obj])
+        full_path = _join_prefix(router_prefixes.get(obj), path)
         # FastAPI Depends(...) in the signature, and DRF permission_classes attribute inside the function's class.
         for arg in list(node.args.args) + list(node.args.kwonlyargs):
             if arg.annotation is not None and GUARD_TOKEN.search(_guard_text(arg.annotation)):
@@ -166,8 +198,8 @@ def _python_routes(tree, rel):
                 guards.append("Depends")
         public = any(PUBLIC_TOKEN.search(_guard_text(d)) for d in node.decorator_list)
         for method in dict.fromkeys(methods):
-            routes.append(_route("python", method, path, node.name, rel, node.lineno,
-                                  sorted(set(guards)), _resource_key("python", path, obj or "app", rel), public))
+            routes.append(_route("python", method, full_path, node.name, rel, node.lineno,
+                                  sorted(set(guards)), _resource_key("python", full_path, obj or "app", rel), public))
     # Django urlpatterns: path("x/", view) / re_path(r"^x$", view)
     for node in ast.walk(tree):
         if isinstance(node, ast.Call):
@@ -256,6 +288,41 @@ def _line_of(text, pos):
     return text.count("\n", 0, pos) + 1
 
 
+def _brace_block(text, start_pos):
+    open_brace = text.find("{", start_pos)
+    if open_brace < 0 or open_brace > start_pos + 400:
+        return text[start_pos:start_pos + 600]
+    depth, i, quote = 0, open_brace, None
+    while i < len(text) and i < open_brace + 6000:
+        ch = text[i]
+        if quote:
+            if ch == "\\":
+                i += 2
+                continue
+            if ch == quote:
+                quote = None
+        elif ch in "'\"`":
+            quote = ch
+        elif ch == "{":
+            depth += 1
+        elif ch == "}":
+            depth -= 1
+            if depth == 0:
+                return text[open_brace + 1:i]
+        i += 1
+    return text[open_brace + 1:open_brace + 1200]
+
+
+def _nextjs_route_path(rel):
+    folder = rel.rsplit("/", 1)[0] if "/" in rel else ""
+    parts = [p for p in folder.split("/") if p and not (p.startswith("(") and p.endswith(")"))]
+    if parts[:2] == ["src", "app"]:
+        parts = parts[2:]
+    elif parts[:1] == ["app"]:
+        parts = parts[1:]
+    return "/" + "/".join(parts) if parts else "/"
+
+
 def _js_string_first(arg):
     match = re.match(r"""\s*(['"`])(.*?)\1""", arg, re.S)
     return match.group(2) if match else None
@@ -292,12 +359,14 @@ def _js_routes(text, rel):
     routes.extend(_nest_routes(text, rel))
     # Next.js app router handlers in route.ts/route.js.
     if re.search(r"(?:^|[\\/])route\.[cm]?[jt]s$", rel) or rel.endswith(("/route.ts", "/route.js")):
+        route_path = _nextjs_route_path(rel)
         for match in NEXT_HANDLER_RE.finditer(text):
             method = match.group("method").upper()
-            window = text[max(0, match.start() - 400):match.start()]
-            guards = ["inline-auth"] if GUARD_TOKEN.search(window) else []
-            routes.append(_route("nextjs", method, rel.rsplit("/", 1)[0] if "/" in rel else "/", "route", rel,
-                                 _line_of(text, match.start()), guards, f"{rel}:route", False))
+            body = _brace_block(text, match.end())
+            guards = ["inline-auth"] if (GUARD_TOKEN.search(body) or re.search(r"\b(?:getServerSession|auth\(\)|currentUser\()", body)) else []
+            routes.append(_route("nextjs", method, route_path, "route", rel,
+                                 _line_of(text, match.start()), guards,
+                                 _resource_key("nextjs", route_path, "app", rel), False))
     return routes
 
 

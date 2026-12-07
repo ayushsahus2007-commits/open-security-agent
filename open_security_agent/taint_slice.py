@@ -32,9 +32,9 @@ MAX_WORK = 40000
 MAX_FINDINGS = 500
 
 CWE = {
-    "sql-injection": "CWE-89", "command-injection": "CWE-78", "argument-injection": "CWE-88",
-    "code-injection": "CWE-94", "unsafe-deserialization": "CWE-502", "ssrf": "CWE-918",
-    "path-traversal": "CWE-22", "template-injection": "CWE-1336", "open-redirect": "CWE-601",
+    "sql-injection": "CWE-89", "nosql-injection": "CWE-943", "command-injection": "CWE-78",
+    "argument-injection": "CWE-88", "code-injection": "CWE-94", "unsafe-deserialization": "CWE-502",
+    "ssrf": "CWE-918", "path-traversal": "CWE-22", "template-injection": "CWE-1336", "open-redirect": "CWE-601",
 }
 
 # ----------------------------------------------------------------------------- Python model
@@ -133,6 +133,15 @@ def _sink(call):
         return ("template-injection", first, None)
     if name in ("redirect", "HttpResponseRedirect", "RedirectResponse", "flask.redirect"):
         return ("open-redirect", first, None)
+    if last in ("find", "find_one", "find_one_and_update", "find_one_and_delete", "find_one_and_replace",
+                "update_one", "update_many", "delete_one", "delete_many", "count_documents") and args:
+        filt = args[0]
+        if isinstance(filt, ast.Dict):
+            for k, v in zip(filt.keys, filt.values):
+                if isinstance(k, ast.Constant) and k.value == "$where" and v is not None:
+                    return ("nosql-injection", [v], None)
+        elif not isinstance(filt, ast.Constant):
+            return ("nosql-injection", [filt], None)
     return None
 
 
@@ -441,6 +450,7 @@ JS_ASSIGN = re.compile(
     r"(?:\s*:\s*[^=;\n]{1,80})?\s*=(?!=)\s*(?P<value>[^;\n]{1,400})")
 JS_SINKS = (
     ("sql-injection", re.compile(r"\b(?:sequelize|db|knex|connection|pool|client|models\.sequelize)\.(?:query|raw|execute)\s*\(|\.\$queryRawUnsafe\s*\(|\.\$executeRawUnsafe\s*\(")),
+    ("nosql-injection", re.compile(r"\.(?:find|findOne|findOneAndUpdate|findOneAndDelete|updateOne|updateMany|deleteOne|deleteMany|countDocuments|where)\s*\(")),
     ("command-injection", re.compile(r"\b(?:child_process\.)?(?:exec|execSync)\s*\(")),
     ("code-injection", re.compile(r"(?<![\w.])eval\s*\(|\bnew\s+Function\s*\(|\bvm\.(?:runInNewContext|runInThisContext|runInContext)\s*\(")),
     ("path-traversal", re.compile(r"\bfs\.(?:readFile|readFileSync|writeFile|writeFileSync|createReadStream|createWriteStream|unlink|unlinkSync|readdir)\s*\(|\bres\.(?:sendFile|download)\s*\(")),
@@ -449,6 +459,13 @@ JS_SINKS = (
     ("unsafe-deserialization", re.compile(r"\b(?:serialize\.unserialize|node-serialize|yaml\.load)\s*\(")),
     ("template-injection", re.compile(r"\b(?:ejs\.render|pug\.render|handlebars\.compile|_\.template)\s*\(")),
 )
+JS_FUNC_DEF = re.compile(
+    r"(?:export\s+(?:default\s+)?)?(?:async\s+)?function\s+(?P<fname>[A-Za-z_$][\w$]*)\s*\((?P<fparams>[^)]{0,240})\)\s*\{"
+    r"|(?:export\s+)?(?:const|let|var)\s+(?P<aname>[A-Za-z_$][\w$]*)\s*=\s*(?:async\s+)?\((?P<aparams>[^)]{0,240})\)\s*=>"
+    r"|(?:module\.exports|exports)\.(?P<ename>[A-Za-z_$][\w$]*)\s*=\s*(?:async\s+)?function\s*\((?P<eparams>[^)]{0,240})\)\s*\{"
+)
+JS_CALL = re.compile(r"(?<![\w$.])(?P<callee>[A-Za-z_$][\w$]*)\s*\(")
+JS_KEYWORDS = frozenset({"if", "for", "while", "switch", "catch", "function", "return", "typeof", "delete", "await", "new"})
 JS_SANITIZER = re.compile(r"\b(?:parseInt|parseFloat|Number|Boolean|encodeURIComponent|escape|validator\.\w+|sanitize\w*|xss|DOMPurify\.sanitize|path\.basename|uuidValidate|Joi\.|z\.|zod)\b")
 JS_PARAMETERIZED = re.compile(r"\b(?:replacements|bind)\s*:")
 
@@ -477,58 +494,178 @@ def _balanced_args(text, open_pos):
     return None
 
 
-def _js_findings(text, rel):
-    tainted = {}
+def _balanced_braces(text, open_pos):
+    depth, i, quote = 0, open_pos, None
+    while i < len(text) and i < open_pos + 12000:
+        ch = text[i]
+        if quote:
+            if ch == "\\":
+                i += 2
+                continue
+            if ch == quote:
+                quote = None
+        elif ch in "'\"`":
+            quote = ch
+        elif ch == "{":
+            depth += 1
+        elif ch == "}":
+            depth -= 1
+            if depth == 0:
+                return text[open_pos + 1:i]
+        i += 1
+    return None
+
+
+def _split_js_args(text):
+    parts, depth, start, i, quote = [], 0, 0, 0, None
+    while i < len(text):
+        ch = text[i]
+        if quote:
+            if ch == "\\":
+                i += 2
+                continue
+            if ch == quote:
+                quote = None
+        elif ch in "'\"`":
+            quote = ch
+        elif ch in "([{":
+            depth += 1
+        elif ch in ")]}":
+            depth -= 1
+        elif ch == "," and depth == 0:
+            parts.append(text[start:i].strip())
+            start = i + 1
+        i += 1
+    parts.append(text[start:].strip())
+    return parts
+
+
+def _index_js_functions(rel, text, js_index):
+    for match in JS_FUNC_DEF.finditer(text):
+        name = match["fname"] or match["aname"] or match["ename"]
+        raw_params = match["fparams"] if match["fname"] else (match["aparams"] if match["aname"] else match["eparams"])
+        params = [p.split(":")[0].split("=")[0].strip().lstrip(".") for p in (raw_params or "").split(",") if p.strip()]
+        params = [p for p in params if re.fullmatch(r"[A-Za-z_$][\w$]*", p)]
+        if not name or not params:
+            continue
+        brace = text.find("{", match.end() - 1)
+        if brace < 0 or brace > match.end() + 80:
+            line_end = text.find("\n", match.end())
+            body = text[match.end():line_end if line_end > 0 else len(text)]
+            base_line = text.count("\n", 0, match.end()) + 1
+        else:
+            body = _balanced_braces(text, brace)
+            if body is None:
+                continue
+            base_line = text.count("\n", 0, brace) + 1
+        js_index.setdefault(name, []).append((rel, params, body, base_line))
+
+
+def _js_taint_in_expr(expr, tainted, line):
+    direct = JS_SOURCE.search(expr)
+    if direct:
+        return ((None, line, "request"), bool(JS_SANITIZER.search(expr)))
+    for name, (origin, sanitized, defined) in tainted.items():
+        if defined <= line and re.search(rf"(?<![\w$.]){re.escape(name)}(?![\w$])", expr):
+            return (origin, sanitized or bool(JS_SANITIZER.search(expr)))
+    return None
+
+
+def _js_scan_block(text, rel, base_line, seed_taint, js_index, depth, chain, seen, results):
+    tainted = dict(seed_taint)
     for match in JS_ASSIGN.finditer(text):
         value = match["value"]
-        line = text.count("\n", 0, match.start()) + 1
-        source = JS_SOURCE.search(value)
-        derived = None if source else next((n for n in tainted if re.search(rf"(?<![\w$.]){re.escape(n)}(?![\w$])", value)), None)
-        if not (source or derived):
+        if value.lstrip().startswith("{"):
+            brace_pos = match.start("value") + (len(value) - len(value.lstrip()))
+            block = _balanced_braces(text, brace_pos)
+            if block is not None:
+                value = "{" + block + "}"
+        line = base_line + text.count("\n", 0, match.start())
+        hit = _js_taint_in_expr(value, tainted, line)
+        if hit is None:
             continue
-        sanitized = bool(JS_SANITIZER.search(value))
+        origin, sanitized = hit
+        if origin[0] is None:
+            origin = (rel, origin[1], origin[2])
         names = [match["name"]] if match["name"] else [
             part.split(":")[-1].split("=")[0].strip() for part in match["names"].split(",")]
         for name in names:
             if name and re.fullmatch(r"[A-Za-z_$][\w$]*", name):
-                origin = (line, "request") if source else tainted[derived][0]
-                tainted[name] = (origin, sanitized or (tainted[derived][1] if derived else False), line)
-    results = []
+                tainted[name] = (origin, sanitized, line)
+
+    sink_spans = []
     for category, pattern in JS_SINKS:
         for match in pattern.finditer(text):
             args = _balanced_args(text, match.end() - 1)
             if args is None:
                 continue
-            line = text.count("\n", 0, match.start()) + 1
-            first = args.split(",")[0] if category != "sql-injection" else args
+            sink_spans.append((match.start(), match.end()))
+            line = base_line + text.count("\n", 0, match.start())
+            is_vm = category == "code-injection" and "vm." in match.group(0)
+            target_expr = args if category in ("sql-injection", "nosql-injection") or is_vm else _split_js_args(args)[0]
             if category == "sql-injection" and JS_PARAMETERIZED.search(args):
                 continue
-            direct = JS_SOURCE.search(first)
-            hit = None
-            if direct:
-                hit = ((line, "request"), bool(JS_SANITIZER.search(first)))
-            else:
-                for name, (origin, sanitized, defined) in tainted.items():
-                    if defined <= line and re.search(rf"(?<![\w$.]){re.escape(name)}(?![\w$])", first):
-                        hit = (origin, sanitized or bool(JS_SANITIZER.search(first)))
-                        break
+            hit = _js_taint_in_expr(target_expr, tainted, line)
             if hit is None:
                 continue
-            (source_line, kind), sanitized = hit
+            origin, sanitized = hit
+            if origin[0] is None:
+                origin = (rel, origin[1], origin[2])
             if category == "sql-injection" and not re.search(r"`[^`]*\$\{|['\"]\s*\+|\+\s*['\"]|\.concat\(", args):
-                continue  # a lone variable passed to query() without string building is left to review elsewhere
+                continue
+            if category == "nosql-injection":
+                is_where = bool(re.search(r"\$where\b", args)) or match.group(0).lstrip(".").startswith("where")
+                is_raw_obj = bool(re.match(r"\s*(?:req|request)\.(?:body|query)\s*(?:,|$)", args))
+                if not (is_where or is_raw_obj):
+                    continue
+            source_rel, source_line, kind = origin
+            key = (source_rel, source_line, rel, line, category)
+            if key in seen or len(results) >= MAX_FINDINGS:
+                continue
+            seen.add(key)
             results.append({
                 "category": category,
                 "cwe": CWE[category],
                 "severity": "review" if sanitized else "high",
                 "sanitized": sanitized,
                 "sanitizers": [],
-                "source": {"path": rel, "line": source_line, "kind": kind},
+                "source": {"path": source_rel, "line": source_line, "kind": kind},
                 "sink": {"path": rel, "line": line},
-                "chain": [],
-                "interprocedural": False,
+                "chain": list(chain),
+                "interprocedural": len(chain) > 0,
             })
-    return results
+
+    if depth >= 3 or not js_index:
+        return
+    for match in JS_CALL.finditer(text):
+        callee = match["callee"]
+        if callee in JS_KEYWORDS or callee not in js_index:
+            continue
+        if any(s <= match.start() < e for s, e in sink_spans):
+            continue
+        if match.start() >= 9 and text[max(0, match.start() - 16):match.start()].rstrip().endswith("function"):
+            continue
+        raw_args = _balanced_args(text, match.end() - 1)
+        if not raw_args:
+            continue
+        call_line = base_line + text.count("\n", 0, match.start())
+        call_args = _split_js_args(raw_args)
+        arg_hits = [_js_taint_in_expr(a, tainted, call_line) for a in call_args]
+        if not any(arg_hits):
+            continue
+        for target_rel, params, body, target_line in js_index.get(callee, [])[:3]:
+            if callee in chain:
+                continue
+            inner = {}
+            for param, hit in zip(params, arg_hits):
+                if hit is not None:
+                    origin, san = hit
+                    if origin[0] is None:
+                        origin = (rel, origin[1], origin[2])
+                    inner[param] = (origin, san, 0)
+            if inner:
+                _js_scan_block(body, target_rel, target_line, inner, js_index, depth + 1,
+                               chain + (callee,), seen, results)
 
 
 # ----------------------------------------------------------------------------- driver
@@ -541,7 +678,8 @@ def slice_repository(scope, *, max_files=MAX_FILES):
     if is_link(root) or not root.is_dir():
         raise ValueError("The declared scope must be a real directory")
     index = _Index()
-    python_files, js_findings, entries = [], [], []
+    js_index = {}
+    python_files, js_files, entries = [], [], []
     files_scanned = 0
     skipped = {"symlink": 0, "too-large": 0, "binary": 0, "test-or-doc": 0, "generated-or-data": 0,
                "syntax-error": 0, "limit-reached": 0}
@@ -589,7 +727,11 @@ def slice_repository(scope, *, max_files=MAX_FILES):
                 index.add(rel, tree)
                 python_files.append((rel, tree))
             else:
-                js_findings.extend(_js_findings(text, rel))
+                _index_js_functions(rel, text, js_index)
+                js_files.append((rel, text))
+    js_findings, js_seen = [], set()
+    for rel, text in js_files:
+        _js_scan_block(text, rel, 1, {}, js_index, 0, (), js_seen, js_findings)
     analyzer = _Analyzer(index)
     for rel, tree in python_files:
         for node in ast.walk(tree):
@@ -614,14 +756,14 @@ def slice_repository(scope, *, max_files=MAX_FILES):
         "analysis_budget_exhausted": analyzer.truncated,
         "files_scanned": files_scanned,
         "files_skipped": {k: v for k, v in skipped.items() if v},
-        "functions_indexed": sum(len(v) for v in index.functions.values()),
+        "functions_indexed": sum(len(v) for v in index.functions.values()) + sum(len(v) for v in js_index.values()),
         "finding_count": len(findings),
         "unsanitized_count": sum(1 for f in findings if not f["sanitized"]),
         "interprocedural_count": sum(1 for f in findings if f["interprocedural"]),
         "by_category": dict(sorted(by_category.items())),
         "findings": findings,
-        "basis": "Static source-to-sink slicing. Python: ast, assignments, string building and calls into "
-                 "repository functions up to depth 4; JavaScript/TypeScript: one file at a time. Dynamic "
-                 "dispatch, reflection, framework magic and cross-file JavaScript calls are not followed, so "
-                 "absence of a finding is not proof of safety. Each finding is a review candidate.",
+        "basis": "Static source-to-sink slicing. Python (ast) and JavaScript/TypeScript (structural) follow "
+                 "assignments, string building and calls into repository functions up to bounded depth. Dynamic "
+                 "dispatch, reflection and framework magic are not followed, so absence of a finding is not proof "
+                 "of safety. Each finding is a review candidate.",
     }

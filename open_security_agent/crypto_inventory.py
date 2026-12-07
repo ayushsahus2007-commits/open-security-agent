@@ -146,7 +146,7 @@ NON_PROD_DIRS = frozenset({
     "test", "tests", "__tests__", "spec", "specs", "fixture", "fixtures",
     "testdata", "test-data", "mock", "mocks", "__mocks__", "example", "examples",
     "sample", "samples", "demo", "demos", "doc", "docs", "documentation",
-    "benchmark", "benchmarks", "e2e", "cypress", "playwright",
+    "benchmark", "benchmarks", "e2e", "cypress", "playwright", "codefixes",
 })
 DOC_EXTENSIONS = frozenset({".md", ".markdown", ".rst", ".adoc", ".txt"})
 # Translations, lockfiles, vendored and built output mention algorithm names without using them.

@@ -96,6 +96,11 @@ class ProtocolTest(unittest.IsolatedAsyncioTestCase):
             })
             handoff_data = getattr(handoff, "structured_content", getattr(handoff, "structuredContent", None))
             self.assertEqual(handoff_data["counts"]["references-verified"], 1)
+            ra = await client.call_tool("route_audit", {"files": {
+                "routes.js": "const app = require('express')();\napp.get('/api/items/:id', requireAuth, g);\napp.delete('/api/items/:id', d);\n"
+            }})
+            ra_data = getattr(ra, "structured_content", getattr(ra, "structuredContent", None))
+            self.assertEqual(ra_data["high_confidence_count"], 1)
             tools=await client.list_tools()
             self.assertEqual({t.name for t in tools.tools},{
                 "final_report","find_notes","list_domains","scan","verify","compare","retest","coverage","retest_manifests",
@@ -103,4 +108,5 @@ class ProtocolTest(unittest.IsolatedAsyncioTestCase):
                 "assessment_plan","verify_assessment","telemetry_summary","retrieve_context","crypto_inventory",
                 "compare_crypto_inventory","cbom_triage","handshake_evidence","x509_evidence",
                 "validate_findings","sigma_check","soc_correlate","verify_workflow",
+                "route_audit","taint_slice","assess_files","public_response_review","phase_summary","authz_replay_review",
             })

@@ -50,6 +50,7 @@ jobs:
           python -m open_security_agent index
           python tools/verify_release.py
           python evaluation/benchmark.py
+          python evaluation/vuln_benchmark.py --check evaluation/vuln-results.json
       - name: Check upstream Kubernetes admission fixtures
         if: matrix.mcp == '2.3.0'
         run: |
