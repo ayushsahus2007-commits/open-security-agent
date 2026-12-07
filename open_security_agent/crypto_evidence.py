@@ -78,6 +78,35 @@ def _classify_name(text):
     return None, None
 
 
+def _cbom_components(doc):
+    """Walk component trees with one size budget across all roots."""
+    count = 0
+
+    def visit(component, pointer, depth):
+        nonlocal count
+        count += 1
+        if count > 2000 or depth > 32:
+            raise ValueError("CBOM component count or nesting exceeds the supported limit")
+        component = finding.object_at(component)
+        yield pointer, component
+        for index, child in enumerate(finding.array_at(component.get("components", []))):
+            yield from visit(child, f"{pointer}/components/{index}", depth + 1)
+
+    metadata = finding.object_at(doc.get("metadata", {}))
+    if "component" in metadata:
+        yield from visit(metadata["component"], "/metadata/component", 0)
+    for index, component in enumerate(finding.array_at(doc.get("components", []))):
+        yield from visit(component, f"/components/{index}", 0)
+
+
+def _declared_algorithm(name):
+    if isinstance(name, str) and len(name) <= 120:
+        for kind, label, pattern in crypto_inventory.COMPILED:
+            if name.strip() == label or pattern.fullmatch(name.strip()):
+                return kind, label
+    return "unclassified", "unlisted-asset"
+
+
 def import_cbom(raw):
     """Normalize a CycloneDX CBOM JSON export into classified cryptographic assets."""
     if len(raw) > MAX_BYTES:
@@ -88,19 +117,12 @@ def import_cbom(raw):
     spec = doc.get("specVersion")
     if not isinstance(spec, str) or not re.fullmatch(r"\d+\.\d+(?:\.\d+)?", spec):
         raise ValueError("Expected a valid CycloneDX specVersion")
-    components = finding.array_at(doc.get("components", []))
-    if len(components) > 2000:
-        raise ValueError("CBOM exceeds 2000 components")
-
     assets = []
     by_class = {}
-    for index, raw_comp in enumerate(components):
-        comp = finding.object_at(raw_comp)
+    for pointer, comp in _cbom_components(doc):
         if comp.get("type") != "cryptographic-asset":
             continue
         name = comp.get("name")
-        if not isinstance(name, str) or not name.strip():
-            continue
         crypto_props = comp.get("cryptoProperties")
         asset_type = None
         primitive = None
@@ -116,13 +138,7 @@ def import_cbom(raw):
                 if isinstance(level, int) and not isinstance(level, bool) and 0 <= level <= 5:
                     nist_level = level
 
-        kind, canonical = _classify_name(name)
-        if kind is None:
-            if nist_level is not None and nist_level >= 1 and primitive in ("kem", "signature"):
-                kind, canonical = "post-quantum", name[:64] if SAFE_ID.fullmatch(name) else "unlisted-pqc"
-            else:
-                kind = "unclassified"
-                canonical = name[:64] if SAFE_ID.fullmatch(name) else "unlisted-asset"
+        kind, canonical = _declared_algorithm(name) if asset_type == "algorithm" else ("unclassified", "unlisted-asset")
 
         locations = []
         evidence = comp.get("evidence")
@@ -139,7 +155,7 @@ def import_cbom(raw):
 
         by_class[kind] = by_class.get(kind, 0) + 1
         assets.append({
-            "pointer": f"/components/{index}",
+            "pointer": pointer,
             "algorithm": canonical,
             "class": kind,
             "asset_type": asset_type,
@@ -156,7 +172,7 @@ def import_cbom(raw):
         "asset_count": len(assets),
         "by_class": dict(sorted(by_class.items())),
         "assets": assets,
-        "basis": "Normalized CycloneDX cryptographic-asset components. Confirm runtime usage and migration deadlines separately.",
+        "basis": "Declared component metadata, including nested assets. The reported NIST level is an input claim. Confirm deployment separately.",
     }
 
 
