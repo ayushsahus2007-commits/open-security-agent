@@ -1,22 +1,22 @@
-# Publish Open Security Agent to PyPI
+# Publishing Open Security Agent to PyPI
 
-The maintainer needs a PyPI account. In [PyPI Publishing](https://pypi.org/manage/account/publishing/), add a pending GitHub Trusted Publisher with these values.
+The package is published at [pypi.org/project/open-security-agent](https://pypi.org/project/open-security-agent/) through PyPI Trusted Publishing. No API token or password is stored anywhere: the `Publish to PyPI` workflow receives a short-lived OIDC credential that PyPI accepts only from this repository, the workflow file `publish-pypi.yml` and the `pypi` environment.
 
-| Field | Value |
-| --- | --- |
-| PyPI project name | `open-security-agent` |
-| Owner | `iannini25` |
-| Repository | `open-security-agent` |
-| Workflow filename | `publish-pypi.yml` |
-| Environment name | `pypi` |
+## Publishing a new version
 
-In the repository, configure the `pypi` environment for deployments from `main`. Once the publisher is registered, run **Actions → Publish to PyPI → Run workflow** on `main` and enter the version in `pyproject.toml`. The build job checks both distributions and installs the resulting wheel. The publish job receives a short-lived OIDC credential from PyPI.
+PyPI never accepts the same version twice, so a fix always ships as a new version.
 
-After a successful run, verify from a clean environment outside the checkout.
+1. Set the new version in `pyproject.toml`, `open_security_agent/__init__.py` and the plugin manifests, and add a section to `CHANGELOG.md`. The tests fail if they disagree or if a documented install command names another version.
+2. Merge to `main` and wait for the checks.
+3. Push the tag `v<version>`. The `Release` workflow builds the wheel and source archive, attests their provenance and creates the GitHub release.
+4. Run **Actions → Publish to PyPI → Run workflow** on `main` and enter the version. The build job checks both distributions and installs the wheel before the publish job uploads them.
+
+## Verifying a release
 
 ```bash
-pip install open-security-agent
+pip install open-security-agent==0.5.1
 open-security-agent search "SQL injection"
+gh attestation verify open_security_agent-0.5.1-py3-none-any.whl --repo iannini25/open-security-agent
 ```
 
-Before the first PyPI release, use `uvx --from git+https://github.com/iannini25/open-security-agent.git@v0.5.0 open-security-agent demo`.
+The last command checks a file downloaded from the GitHub release against its build provenance.

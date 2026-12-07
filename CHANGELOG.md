@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.5.1 (2026-12-07)
+
+- First version whose documented install commands use PyPI: `uvx open-security-agent@0.5.1` and `pip install open-security-agent==0.5.1`.
+- Package metadata names the author and links the project site, repository and changelog.
+- Removed one documented command that still ran the default branch.
+
 ## 0.5.0 (2026-12-06)
 
 ### Fixed

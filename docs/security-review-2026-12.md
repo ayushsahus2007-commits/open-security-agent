@@ -83,9 +83,10 @@ Closed since this review was written:
 
 New evidence: three [case studies](case-studies/README.md) on public projects. They found that a directory inventory stopped after 250 files, which is fixed, and list what the tool still misses.
 
+The package is on PyPI since 0.5.0, published through Trusted Publishing with no stored token. See [the publishing guide](publish-pypi.md).
+
 Still open:
 
-- The package is not on PyPI. Publishing needs the maintainer to register the trusted publisher described in [the publishing guide](publish-pypi.md).
 - The Kubernetes review reads workload kinds only. RBAC, Service and Secret objects are not reviewed, and YAML must be converted to JSON first.
 - `crypto-inventory` matches names. It does not see key sizes, algorithm-confusion bugs or names that appear only in comments.
 - Items 8, 9, 12 and 13 above are unchanged. Retrieval queries still do not cover every domain.

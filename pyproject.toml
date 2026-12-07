@@ -4,11 +4,34 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "open-security-agent"
-version = "0.5.0"
+version = "0.5.1"
 description = "AI-powered cybersecurity team plugin and local evidence toolkit for coding agents"
 readme = "README.md"
 requires-python = ">=3.11"
 license = "Apache-2.0"
+authors = [{ name = "Bernardo Iannini" }]
+maintainers = [{ name = "Bernardo Iannini" }]
+keywords = ["security", "ai-agents", "code-review", "post-quantum", "cbom", "mcp", "owasp", "appsec"]
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Intended Audience :: Developers",
+    "Intended Audience :: Information Technology",
+    "Topic :: Security",
+    "Topic :: Software Development :: Quality Assurance",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Operating System :: OS Independent",
+]
+
+[project.urls]
+Homepage = "https://opensec.bernardoiannini.com/"
+Repository = "https://github.com/iannini25/open-security-agent"
+Documentation = "https://github.com/iannini25/open-security-agent#readme"
+Changelog = "https://github.com/iannini25/open-security-agent/blob/main/CHANGELOG.md"
+Issues = "https://github.com/iannini25/open-security-agent/issues"
+Author = "https://www.bernardoiannini.com/"
 
 [project.optional-dependencies]
 mcp = ["mcp>=1.29,<3"]
