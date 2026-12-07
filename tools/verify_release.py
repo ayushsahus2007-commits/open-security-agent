@@ -15,7 +15,8 @@ from open_security_agent.legacy_names import ARTICLES, DOMAINS
 
 def verify():
     for p in ROOT.rglob("*.md"):
-        if any(part in (".git",".venv",".open-security-agent-runs") for part in p.relative_to(ROOT).parts):
+        parts = p.relative_to(ROOT).parts
+        if parts[0] in {"build", "dist"} or any(part in (".git", ".venv", ".open-security-agent-runs") for part in parts):
             continue
         for link in re.findall(r"!?\[[^\]]*\]\(([^)\s]+)\)",p.read_text(encoding="utf-8")):
             target=link.split("#",1)[0]
