@@ -229,6 +229,8 @@ flowchart LR
 
 ## What was measured
 
+The offline inventory was also evaluated on 482 labeled Java cryptography cases from OWASP. Cipher recall was 100% with 27 false positives. Hash recall was 68.99% with zero false positives. [Method, missed cases and reproduction](docs/validation.md#independent-java-cryptography-cases)
+
 The included retrieval benchmark places the expected document first on 72 of 72 positive keyword queries across web, APIs, identity, data, cloud, cryptography, AI/LLM, supply chain, and architecture domains. All three deliberately unrelated queries returned empty. Run `python3 evaluation/benchmark.py` to measure the same workload on your machine. [Cases and timings](evaluation/results.json)
 
 For contributions, start with one control, one example with evidence and one example where the control should stay quiet. [Contributing](CONTRIBUTING.md) · [Security reports](SECURITY.md) · [Apache 2.0](LICENSE) · [Attribution](NOTICE)

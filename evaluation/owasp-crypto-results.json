@@ -1,0 +1,375 @@
+{
+  "upstream": "https://github.com/OWASP-Benchmark/BenchmarkJava",
+  "revision": "cf1a3e951c25e07dee587d5d6f5474f22f81928c",
+  "labels_sha256": "1809f6a690c6cf7dd6685df6ebe2eef8fe3ca93d19a7ca0ce45987ca4f5d78e1",
+  "unit": "one Java test source",
+  "cases": 482,
+  "positive_signals": {
+    "crypto": [
+      "Blowfish",
+      "DES",
+      "ECB mode",
+      "RC4"
+    ],
+    "hash": [
+      "MD5",
+      "SHA-1"
+    ]
+  },
+  "categories": {
+    "crypto": {
+      "tp": 130,
+      "fp": 27,
+      "tn": 89,
+      "fn": 0,
+      "precision": 0.828,
+      "recall": 1.0
+    },
+    "hash": {
+      "tp": 89,
+      "fp": 0,
+      "tn": 107,
+      "fn": 40,
+      "precision": 1.0,
+      "recall": 0.6899
+    }
+  },
+  "disagreements": [
+    {
+      "case": "BenchmarkTest00003",
+      "category": "hash",
+      "outcome": "fn"
+    },
+    {
+      "case": "BenchmarkTest00029",
+      "category": "hash",
+      "outcome": "fn"
+    },
+    {
+      "case": "BenchmarkTest00059",
+      "category": "crypto",
+      "outcome": "fp"
+    },
+    {
+      "case": "BenchmarkTest00074",
+      "category": "hash",
+      "outcome": "fn"
+    },
+    {
+      "case": "BenchmarkTest00127",
+      "category": "crypto",
+      "outcome": "fp"
+    },
+    {
+      "case": "BenchmarkTest00128",
+      "category": "crypto",
+      "outcome": "fp"
+    },
+    {
+      "case": "BenchmarkTest00129",
+      "category": "crypto",
+      "outcome": "fp"
+    },
+    {
+      "case": "BenchmarkTest00130",
+      "category": "crypto",
+      "outcome": "fp"
+    },
+    {
+      "case": "BenchmarkTest00143",
+      "category": "hash",
+      "outcome": "fn"
+    },
+    {
+      "case": "BenchmarkTest00213",
+      "category": "crypto",
+      "outcome": "fp"
+    },
+    {
+      "case": "BenchmarkTest00214",
+      "category": "crypto",
+      "outcome": "fp"
+    },
+    {
+      "case": "BenchmarkTest00226",
+      "category": "hash",
+      "outcome": "fn"
+    },
+    {
+      "case": "BenchmarkTest00227",
+      "category": "hash",
+      "outcome": "fn"
+    },
+    {
+      "case": "BenchmarkTest00273",
+      "category": "hash",
+      "outcome": "fn"
+    },
+    {
+      "case": "BenchmarkTest00274",
+      "category": "hash",
+      "outcome": "fn"
+    },
+    {
+      "case": "BenchmarkTest00357",
+      "category": "crypto",
+      "outcome": "fp"
+    },
+    {
+      "case": "BenchmarkTest00358",
+      "category": "crypto",
+      "outcome": "fp"
+    },
+    {
+      "case": "BenchmarkTest00374",
+      "category": "hash",
+      "outcome": "fn"
+    },
+    {
+      "case": "BenchmarkTest00450",
+      "category": "crypto",
+      "outcome": "fp"
+    },
+    {
+      "case": "BenchmarkTest00451",
+      "category": "crypto",
+      "outcome": "fp"
+    },
+    {
+      "case": "BenchmarkTest00524",
+      "category": "crypto",
+      "outcome": "fp"
+    },
+    {
+      "case": "BenchmarkTest00618",
+      "category": "crypto",
+      "outcome": "fp"
+    },
+    {
+      "case": "BenchmarkTest00638",
+      "category": "hash",
+      "outcome": "fn"
+    },
+    {
+      "case": "BenchmarkTest00710",
+      "category": "hash",
+      "outcome": "fn"
+    },
+    {
+      "case": "BenchmarkTest00796",
+      "category": "hash",
+      "outcome": "fn"
+    },
+    {
+      "case": "BenchmarkTest00797",
+      "category": "hash",
+      "outcome": "fn"
+    },
+    {
+      "case": "BenchmarkTest00875",
+      "category": "hash",
+      "outcome": "fn"
+    },
+    {
+      "case": "BenchmarkTest00876",
+      "category": "hash",
+      "outcome": "fn"
+    },
+    {
+      "case": "BenchmarkTest01021",
+      "category": "crypto",
+      "outcome": "fp"
+    },
+    {
+      "case": "BenchmarkTest01022",
+      "category": "crypto",
+      "outcome": "fp"
+    },
+    {
+      "case": "BenchmarkTest01041",
+      "category": "hash",
+      "outcome": "fn"
+    },
+    {
+      "case": "BenchmarkTest01042",
+      "category": "hash",
+      "outcome": "fn"
+    },
+    {
+      "case": "BenchmarkTest01043",
+      "category": "hash",
+      "outcome": "fn"
+    },
+    {
+      "case": "BenchmarkTest01044",
+      "category": "hash",
+      "outcome": "fn"
+    },
+    {
+      "case": "BenchmarkTest01108",
+      "category": "crypto",
+      "outcome": "fp"
+    },
+    {
+      "case": "BenchmarkTest01124",
+      "category": "hash",
+      "outcome": "fn"
+    },
+    {
+      "case": "BenchmarkTest01153",
+      "category": "crypto",
+      "outcome": "fp"
+    },
+    {
+      "case": "BenchmarkTest01168",
+      "category": "hash",
+      "outcome": "fn"
+    },
+    {
+      "case": "BenchmarkTest01248",
+      "category": "hash",
+      "outcome": "fn"
+    },
+    {
+      "case": "BenchmarkTest01401",
+      "category": "crypto",
+      "outcome": "fp"
+    },
+    {
+      "case": "BenchmarkTest01414",
+      "category": "hash",
+      "outcome": "fn"
+    },
+    {
+      "case": "BenchmarkTest01415",
+      "category": "hash",
+      "outcome": "fn"
+    },
+    {
+      "case": "BenchmarkTest01416",
+      "category": "hash",
+      "outcome": "fn"
+    },
+    {
+      "case": "BenchmarkTest01567",
+      "category": "crypto",
+      "outcome": "fp"
+    },
+    {
+      "case": "BenchmarkTest01579",
+      "category": "hash",
+      "outcome": "fn"
+    },
+    {
+      "case": "BenchmarkTest01580",
+      "category": "hash",
+      "outcome": "fn"
+    },
+    {
+      "case": "BenchmarkTest01654",
+      "category": "hash",
+      "outcome": "fn"
+    },
+    {
+      "case": "BenchmarkTest01765",
+      "category": "hash",
+      "outcome": "fn"
+    },
+    {
+      "case": "BenchmarkTest01766",
+      "category": "hash",
+      "outcome": "fn"
+    },
+    {
+      "case": "BenchmarkTest01901",
+      "category": "crypto",
+      "outcome": "fp"
+    },
+    {
+      "case": "BenchmarkTest01982",
+      "category": "crypto",
+      "outcome": "fp"
+    },
+    {
+      "case": "BenchmarkTest01996",
+      "category": "hash",
+      "outcome": "fn"
+    },
+    {
+      "case": "BenchmarkTest01997",
+      "category": "hash",
+      "outcome": "fn"
+    },
+    {
+      "case": "BenchmarkTest02024",
+      "category": "crypto",
+      "outcome": "fp"
+    },
+    {
+      "case": "BenchmarkTest02103",
+      "category": "crypto",
+      "outcome": "fp"
+    },
+    {
+      "case": "BenchmarkTest02121",
+      "category": "hash",
+      "outcome": "fn"
+    },
+    {
+      "case": "BenchmarkTest02219",
+      "category": "hash",
+      "outcome": "fn"
+    },
+    {
+      "case": "BenchmarkTest02296",
+      "category": "crypto",
+      "outcome": "fp"
+    },
+    {
+      "case": "BenchmarkTest02297",
+      "category": "crypto",
+      "outcome": "fp"
+    },
+    {
+      "case": "BenchmarkTest02298",
+      "category": "crypto",
+      "outcome": "fp"
+    },
+    {
+      "case": "BenchmarkTest02391",
+      "category": "hash",
+      "outcome": "fn"
+    },
+    {
+      "case": "BenchmarkTest02392",
+      "category": "hash",
+      "outcome": "fn"
+    },
+    {
+      "case": "BenchmarkTest02393",
+      "category": "hash",
+      "outcome": "fn"
+    },
+    {
+      "case": "BenchmarkTest02478",
+      "category": "hash",
+      "outcome": "fn"
+    },
+    {
+      "case": "BenchmarkTest02552",
+      "category": "crypto",
+      "outcome": "fp"
+    },
+    {
+      "case": "BenchmarkTest02577",
+      "category": "hash",
+      "outcome": "fn"
+    },
+    {
+      "case": "BenchmarkTest02677",
+      "category": "hash",
+      "outcome": "fn"
+    }
+  ],
+  "basis": "One-file algorithm inventory, comments excluded. Measures candidate selection against upstream labels. No Java code was executed. Provider behavior and data flow are outside this detector."
+}

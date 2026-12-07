@@ -38,3 +38,21 @@ python evaluation/kubernetes_benchmark.py /tmp/osa-kubernetes-fixtures --check e
 A `corrected-declaration` transition means the same built-in rule observed a policy issue before and a passing declaration after. Workload behavior, effective deployment policy, reachability, and third-party scanner findings require their own evidence. Run authorized functional regressions in the owning application's test environment and attach results through the evidence workflow.
 
 Canonical article IDs, catalog domains, filenames, skill names, and help text use English. Historical domain filters and MCP resource identifiers are accepted as aliases. The local installer writes the new English skill directories. Upgrades can leave older skill directories in place for manual review. The catalog checks language metadata, links, and digest parity. Editorial review can continue as domain guidance evolves.
+
+## Independent Java cryptography cases
+
+The offline cryptographic inventory is scored against all 482 Java cases in the crypto (CWE-327) and hash (CWE-328) categories of OWASP BenchmarkJava 1.2. Each case is one source file. Comments are excluded. A positive prediction requires a weak algorithm or mode signal for that category. Ground truth comes from the author's expected-results CSV at the pinned revision. [Labeled corpus](https://github.com/OWASP-Benchmark/BenchmarkJava/tree/cf1a3e951c25e07dee587d5d6f5474f22f81928c) · [Counts and disagreement IDs](../evaluation/owasp-crypto-results.json)
+
+| Category | True positives | False positives | True negatives | False negatives | Precision | Recall |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Cipher and mode | 130 | 27 | 89 | 0 | 82.80% | 100% |
+| Hash | 89 | 0 | 107 | 40 | 100% | 68.99% |
+
+In case 00059 a property supplies the cipher transformation and the fallback mentions ECB. Case 00074 obtains a digest from a property whose fallback names SHA512. Scanning these literals alone cannot determine which value reaches the provider. For an actual Java review, resolve the configuration source, active overlay and precedence before deciding. When the property is unavailable, request the configuration revision and record the decision as unresolved. Preserve both the source and effective configuration hashes for retesting.
+
+```bash
+git clone https://github.com/OWASP-Benchmark/BenchmarkJava.git /tmp/osa-benchmark-java
+python evaluation/owasp_crypto_benchmark.py /tmp/osa-benchmark-java --check evaluation/owasp-crypto-results.json
+```
+
+The script reads immutable blobs by commit, so working-tree edits cannot affect scores. It neither builds nor runs the Java application. The counts characterize candidate selection for two categories of one historical Java corpus. They do not measure post-quantum resilience, production vulnerability prevalence or competing agents. A fair product comparison still needs the same inputs, scope, resource budget, model and independent labels for each participant.
