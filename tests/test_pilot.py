@@ -55,3 +55,20 @@ class PilotTests(unittest.TestCase):
         self.assertFalse(result["followed_redirect"])
         self.assertNotIn("private", json.dumps(result))
         self.assertNotIn("/secret", json.dumps(result))
+
+    def test_phase_summary_shares_evidence_without_double_counting(self):
+        from pathlib import Path
+        from open_security_agent import assessment
+        examples = Path(__file__).resolve().parents[1] / "examples"
+        inventory = json.loads((examples / "assessment-inventory.json").read_bytes())
+        inventories = [json.dumps(dict(inventory, mode=mode)).encode() for mode in assessment.MODES]
+        result = assessment.phase_summary(inventories, [(examples / "assessment-artifact.json").read_bytes()])
+        self.assertEqual(result["reference_coverage"], {"numerator": 1, "denominator": 3, "percent": 33.3})
+        self.assertEqual(len(result["controls"]["invoice-ownership"]["references"]), 1)
+        self.assertEqual(result["missing_phases"], [])
+        self.assertEqual(assessment.phase_summary(inventories, [])["reference_coverage"]["numerator"], 0)
+        with self.assertRaises(ValueError):
+            assessment.phase_summary([inventories[0], inventories[0]], [])
+        mismatched = dict(inventory, revision="other", mode="white-box")
+        with self.assertRaises(ValueError):
+            assessment.phase_summary([inventories[0], json.dumps(mismatched).encode()], [])

@@ -12,6 +12,12 @@ Record a project alias, owner, authorization window, permitted host and operatio
 | Gray box | `python -m open_security_agent assessment-plan assessment-inventory.json --scope examples`; verify its pointers with `verify-assessment assessment-inventory.json --scope examples --artifact assessment-artifact.json`. Set the actual inventory mode to gray-box. | Supply the role matrix, sanitized audit events and synthetic account outcomes. A verified pointer supports traceability. An independent reviewer decides whether the evidence supports the control. |
 | White box | `python -m open_security_agent assess --scope examples/before --name pilot --revision before --out ../pilot/before` | Review the files and components behind each candidate. Mobile and desktop need platform-specific build, signing and runtime evidence. Record unsupported frameworks and skipped checks. |
 
+Use the same opaque control ID for the same property across phases. Merge one inventory per available phase with the CLI. Repeat the inventory option for additional phases at the same revision. The result identifies absent phases, consolidates matching references and reports the numerator and denominator of reference coverage. Keep identifiers and JSON pointers free of customer information.
+
+```sh
+python -m open_security_agent phase-summary --scope examples --inventory assessment-inventory.json --artifact assessment-artifact.json
+```
+
 For an end-to-end rehearsal run the following commands after the baseline above.
 
 ```sh

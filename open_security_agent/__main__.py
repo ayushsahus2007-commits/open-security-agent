@@ -212,6 +212,10 @@ def main():
     inst.add_argument("--force", action="store_true", help="overwrite differing existing plugin files")
     commands.add_parser("replay-demo", help="replay bundled synthetic security telemetry")
     commands.add_parser("demo", help="run review and retest against two bundled manifests")
+    summary = commands.add_parser("phase-summary", help="merge phased control evidence at one revision")
+    summary.add_argument("--inventory", action="append", required=True)
+    summary.add_argument("--artifact", action="append", default=[])
+    summary.add_argument("--scope", required=True, type=Path)
     public = commands.add_parser("public-response", help="review supplied headers or observe one authorized HTTPS root")
     choice = public.add_mutually_exclusive_group(required=True)
     choice.add_argument("--artifact", help="relative JSON file with status and header pairs")
@@ -227,6 +231,12 @@ def main():
             data = catalog.catalog(db,args.domain) if args.command=="list" else catalog.search(db,args.query,args.limit,args.domain)
         finally:
             db.close()
+    elif args.command == "phase-summary":
+        if len(args.inventory) > 3 or len(args.artifact) > assessment.MAX_ARTIFACTS:
+            parser.error("Supply at most three inventories and eight artifacts")
+        data = assessment.phase_summary([read_scoped(args.scope, name, limit=256 * 1024) for name in args.inventory],
+                                        [read_scoped(args.scope, name, limit=assessment.MAX_ARTIFACT_BYTES)
+                                         for name in args.artifact])
     elif args.command == "public-response":
         if args.artifact and args.scope is None:
             parser.error("--artifact requires --scope")

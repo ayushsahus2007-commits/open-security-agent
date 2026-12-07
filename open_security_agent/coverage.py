@@ -38,6 +38,8 @@ def capabilities():
             "kubernetes_linux_policy": "Sixteen rule IDs (K01-K16) for scoped manifest review and before/after retest",
             "kubernetes_cluster_policy": "Seven rule IDs (C01-C07) for RBAC, Service, Secret, NetworkPolicy, and List JSON manifests and before/after retest",
             "local_gitleaks": "CLI scan of a single scoped text file with a trusted local binary",
+            "public_response": "Review supplied HTTP header pairs or send one authorized HTTPS HEAD request to a public root",
+            "phase_summary": "Merge same-revision control references across black-box, gray-box and white-box inventories",
             "local_html": "Password field and GET submission declaration",
             "telemetry_summary": "Local Wazuh and Suricata alert export summarization",
             "review_manifests": "Workload and cluster policy review of every JSON or YAML object in a scoped directory",

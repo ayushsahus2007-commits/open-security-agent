@@ -180,3 +180,45 @@ def verify_evidence(inventory, artifacts):
             "references": results,
             "surfaces_without_references": [row["id"] for row in data["surfaces"] if not row["artifacts"]],
             "basis": "Checks document identity and pointer existence. Control outcomes require independent review."}
+
+
+def phase_summary(inventories, artifacts):
+    """Consolidate references by owner-assigned control ID at a single revision."""
+    if not 1 <= len(inventories) <= len(MODES):
+        raise ValueError("Supply one inventory per available phase (one to three total)")
+    documents = evidence_documents(artifacts)
+    controls, phases = {}, {}
+    revision = None
+    for raw in inventories:
+        inventory, _ = validated_inventory(raw)
+        mode = inventory["mode"]
+        if mode in phases or revision is not None and revision != inventory["revision"]:
+            raise ValueError("Use distinct phases of the same revision")
+        revision = inventory["revision"]
+        rows = inventory["surfaces"]
+        phases[mode] = {"declared": len(rows), "with_verified_references": 0,
+                        "inventory_sha256": hashlib.sha256(raw).hexdigest()}
+        for row in rows:
+            control = controls.setdefault(row["id"], {"area": row["area"], "phases": {}, "references": {}})
+            if control["area"] != row["area"]:
+                raise ValueError("The same control ID must use the same coverage area")
+            refs = row["artifacts"]
+            states = []
+            for ref in refs:
+                key = (ref["sha256"], ref["pointer"])
+                if key not in control["references"]:
+                    control["references"][key] = {"sha256": key[0], "pointer": key[1],
+                                                  "state": reference_state(documents, ref)}
+                states.append(control["references"][key]["state"])
+            supported = bool(states) and all(state == "verified-reference" for state in states)
+            control["phases"][mode] = "references-verified" if supported else "evidence-gap"
+            phases[mode]["with_verified_references"] += int(supported)
+    for control in controls.values():
+        control["references"] = list(control["references"].values())
+    covered = sum(all(s == "references-verified" for s in c["phases"].values()) for c in controls.values())
+    return {"schema": "open-security-agent/phase-summary@1", "revision": revision, "phases": phases,
+            "missing_phases": sorted(set(MODES) - phases.keys()), "controls": controls,
+            "reference_coverage": {"numerator": covered, "denominator": len(controls),
+                                   "percent": round(100 * covered / len(controls), 1) if controls else None},
+            "basis": "Unique declared controls with verified references in every phase declaring them / unique "
+                     "declared controls. A reference establishes provenance. Reviewers decide control effectiveness."}
