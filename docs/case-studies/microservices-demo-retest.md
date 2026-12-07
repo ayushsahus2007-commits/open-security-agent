@@ -114,3 +114,7 @@ No false positives were found. The 42 K08 rows match the files.
 ## Timing
 
 168 `review` invocations took 25.1 seconds in total. The 38 successful reviews averaged 0.14 seconds each. One `retest-manifests` run took 0.38 seconds. The YAML conversion took about 0.4 seconds.
+
+## Re-run with 0.7.0
+
+The limits listed above were worked on in later releases. The numbers from the same commit with release 0.7.0 are in [the summary](README.md#re-run-with-070).

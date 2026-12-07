@@ -37,8 +37,10 @@ jobs:
           python-version: ${{ matrix.python }}
       - name: Install integration dependencies
         run: |
-          python -m pip install "mcp==${{ matrix.mcp }}" -r requirements-mcp.txt -r requirements-browser.txt
+          python -m pip install "mcp==${{ matrix.mcp }}" PyYAML==6.0.3 -r requirements-mcp.txt -r requirements-browser.txt
           python -m playwright install --with-deps chromium
+          # The browser tool asks for the Chromium sandbox, which needs unprivileged user namespaces.
+          sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0 || true
       - name: Test published index, adapters, evidence and browser
         env:
           OPEN_SECURITY_AGENT_TEST_BROWSER: '1'

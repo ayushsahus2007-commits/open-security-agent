@@ -164,3 +164,7 @@ The study ran against toolkit commit `db45dbf`. Its findings led to these change
 - A binary input is reported as binary instead of as an oversized text file.
 
 Still open: RBAC, Service and Secret objects are not reviewed, `observed` stays `null` for rules K07 to K16, a name in a comment still counts as a candidate, and the inventory does not see key sizes or algorithm-confusion bugs.
+
+## Re-run with 0.7.0
+
+The limits listed above were worked on in later releases. The numbers from the same commit with release 0.7.0 are in [the summary](README.md#re-run-with-070).

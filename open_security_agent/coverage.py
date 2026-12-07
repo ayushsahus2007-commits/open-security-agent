@@ -40,6 +40,7 @@ def capabilities():
             "local_gitleaks": "CLI scan of a single scoped text file with a trusted local binary",
             "local_html": "Password field and GET submission declaration",
             "telemetry_summary": "Local Wazuh and Suricata alert export summarization",
+            "review_manifests": "Workload and cluster policy review of every JSON or YAML object in a scoped directory",
             "crypto_inventory": "Cryptographic algorithm inventory for one file or a scoped directory, CycloneDX 1.7 CBOM export, runtime PQC version floors, and before/after diff",
             "handshake_evidence": "TLS (openssl s_client, testssl.sh) and SSH (ssh -v) negotiated PQC key-exchange evidence normalizer",
             "x509_evidence": "X.509 PEM certificate OID, key-size, and NIST IR 8547 (2030/2035) validity horizon inspector",

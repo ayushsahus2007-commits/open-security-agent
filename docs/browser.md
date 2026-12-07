@@ -19,7 +19,7 @@ python3 -m venv .venv
 .venv/bin/python tools/browser_review.py --html examples/before/sessions.html
 ```
 
-Optionally set `OPEN_SECURITY_AGENT_CHROMIUM` to the absolute path of an installed compatible Chromium. For a live input, start the project's local development server and pass one known page, e.g. `--url http://127.0.0.1:8000/login`. The reader performs one GET, accepts HTTP 200 uncompressed HTML up to 1 MiB and refuses redirects. It uses literal loopback addresses, sends no credentials and prints no field values. The Chromium context parses the supplied HTML offline.
+Chromium is started with its sandbox. On a host that cannot create one, such as some containers, the launch fails; set `OPEN_SECURITY_AGENT_CHROMIUM_SANDBOX=0` only there. Optionally set `OPEN_SECURITY_AGENT_CHROMIUM` to the absolute path of an installed compatible Chromium. For a live input, start the project's local development server and pass one known page, e.g. `--url http://127.0.0.1:8000/login`. The reader performs one GET, accepts HTTP 200 uncompressed HTML up to 1 MiB and refuses redirects. It uses literal loopback addresses, sends no credentials and prints no field values. The Chromium context parses the supplied HTML offline.
 
 ## Interpreting the result
 

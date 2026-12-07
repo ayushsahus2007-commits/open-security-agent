@@ -85,9 +85,18 @@ New evidence: three [case studies](case-studies/README.md) on public projects. T
 
 The package is on PyPI since 0.5.0, published through Trusted Publishing with no stored token. See [the publishing guide](publish-pypi.md).
 
+Release 0.7.0 closed the remaining code items:
+
+- Item 7: `crypto-inventory` reports weak key sizes, disabled TLS verification, JWT `none` and mixed algorithm families, the size of RSA public keys in PEM blocks and the position of private key blocks.
+- Item 8: the Windows scoped reader checks the final path of the opened handle.
+- Item 9: `scan-secrets` runs a Gitleaks binary only when its SHA-256 matches the official 8.30.0 release.
+- Item 10: every knowledge domain has retrieval queries. 72 of 72 positive queries return the expected note first.
+- Items 11 and 12: releases carry build provenance and a CycloneDX SBOM, and the release build tools are pinned by hash.
+- Item 13: the browser review tool requests the Chromium sandbox.
+- `review-manifests` reviews a directory of JSON and YAML manifests in one run, covering workloads, RBAC, Service, Secret and NetworkPolicy objects.
+
 Still open:
 
-- The Kubernetes review reads workload kinds only. RBAC, Service and Secret objects are not reviewed, and YAML must be converted to JSON first.
-- `crypto-inventory` matches names. It does not see key sizes, algorithm-confusion bugs or names that appear only in comments.
-- Items 8, 9, 12 and 13 above are unchanged. Retrieval queries still do not cover every domain.
+- Helm and Go templates are not rendered. Render a chart before reviewing it.
+- The misuse signals are line patterns, not data-flow analysis.
 - No use by an outside team has been reported yet.

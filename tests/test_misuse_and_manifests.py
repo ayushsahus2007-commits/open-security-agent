@@ -1,0 +1,175 @@
+"""Signals a name inventory cannot see, data-surface filtering, and directory manifest review."""
+import base64
+import importlib.util
+import json
+import os
+import tempfile
+import unittest
+from pathlib import Path
+from unittest import mock
+
+from open_security_agent import crypto_inventory, crypto_misuse, manifests
+from open_security_agent.inputs import _final_path, read_scoped
+
+ROOT = Path(__file__).resolve().parents[1]
+
+
+def der(tag, body):
+    length = len(body)
+    head = bytes([length]) if length < 0x80 else bytes([0x80 | len(length.to_bytes(4, "big").lstrip(b"\0"))]) + length.to_bytes(4, "big").lstrip(b"\0")
+    return bytes([tag]) + head + body
+
+
+def rsa_public_pem(bits, pkcs1=False):
+    modulus = (1 << (bits - 1)) | 1
+    key = der(0x30, der(0x02, b"\0" + modulus.to_bytes(bits // 8, "big")) + der(0x02, b"\x01\x00\x01"))
+    if pkcs1:
+        label, body = "RSA PUBLIC KEY", key
+    else:
+        oid = der(0x06, bytes.fromhex("2a864886f70d010101"))
+        label, body = "PUBLIC KEY", der(0x30, der(0x30, oid + der(0x05, b"")) + der(0x03, b"\0" + key))
+    text = base64.encodebytes(body).decode()
+    return f"-----BEGIN {label}-----\n{text}-----END {label}-----\n"
+
+
+def signals(text):
+    return [(row.get("signal"), row["line"]) for row in crypto_inventory.inventory(text.encode())["misuse_signals"]]
+
+
+class MisuseSignalTest(unittest.TestCase):
+    def test_weak_key_sizes_need_an_asymmetric_context(self):
+        self.assertEqual(signals("crypto.generateKeyPairSync('rsa', { modulusLength: 1024 })"), [("weak-key-size", 1)])
+        self.assertEqual(signals("key = rsa.generate_private_key(65537, 1024)"), [("weak-key-size", 1)])
+        self.assertEqual(signals("openssl req -newkey rsa:1024 -nodes"), [("weak-key-size", 1)])
+        self.assertEqual(signals("ssh-keygen -t rsa -b 1024"), [("weak-key-size", 1)])
+        self.assertEqual(signals("rsa_key_size = 1024"), [("weak-key-size", 1)])
+        for strong_or_symmetric in ("modulusLength: 4096", "key_size = 256  aes", "AESGCM.generate_key(bit_length=256)",
+                                    "rsa.generate_private_key(65537, 2048)", "# RSA.generate(1024) was removed"):
+            with self.subTest(text=strong_or_symmetric):
+                self.assertEqual(signals(strong_or_symmetric), [])
+
+    def test_disabled_verification_and_confusable_jwt(self):
+        cases = {
+            "https.request({ rejectUnauthorized: false })": "tls-verification-disabled",
+            "requests.get(url, verify=False)": "tls-verification-disabled",
+            "tls.Config{InsecureSkipVerify: true}": "tls-verification-disabled",
+            "ctx.verify_mode = ssl.CERT_NONE": "tls-verification-disabled",
+            "curl -k https://internal.example/health": "tls-verification-disabled",
+            'jwt.decode(token, key, algorithms=["none"])': "jwt-none-algorithm",
+            'jwt.verify(token, key, { algorithms: ["HS256", "RS256"] })': "jwt-mixed-algorithms",
+        }
+        for text, expected in cases.items():
+            with self.subTest(text=text):
+                self.assertEqual([name for name, _ in signals(text)], [expected])
+        for safe in ("requests.get(url, verify=True)", 'algorithms=["RS256"]', "rejectUnauthorized: true",
+                     "// requests.get(url, verify=False) is forbidden here"):
+            with self.subTest(text=safe):
+                self.assertEqual(signals(safe), [])
+
+    def test_pem_public_key_size_and_private_key_position(self):
+        for pkcs1 in (False, True):
+            weak = crypto_misuse.key_material("header\n" + rsa_public_pem(1024, pkcs1))
+            self.assertEqual(weak, [{"line": 2, "key": "RSA public key", "bits": 1024,
+                                     "signal": "weak-public-key", "cwe": "CWE-326"}])
+            self.assertEqual(crypto_misuse.key_material(rsa_public_pem(3072, pkcs1)),
+                             [{"line": 1, "key": "RSA public key", "bits": 3072}])
+        secret = "MIIEvQIBADANBgkqhkiG9w0BAQEFAASC"
+        text = f"x = 1\n-----BEGIN PRIVATE KEY-----\n{secret}\n-----END PRIVATE KEY-----\n"
+        report = crypto_inventory.inventory(text.encode(), "src/keys.py")
+        self.assertEqual(report["misuse_signals"], [{"line": 2, "signal": "private-key-material", "cwe": "CWE-321"}])
+        self.assertNotIn(secret, json.dumps(report))
+        self.assertEqual(crypto_misuse.key_material("-----BEGIN PUBLIC KEY-----\nnot base64!\n-----END PUBLIC KEY-----"), [])
+
+
+class SurfaceTest(unittest.TestCase):
+    def test_translations_lockfiles_and_built_output_are_not_production(self):
+        cases = {
+            "data/static/i18n/pt_BR.json": "generated-or-data", "locales/en/common.json": "generated-or-data",
+            "package-lock.json": "generated-or-data", "services/api/poetry.lock": "generated-or-data",
+            "web/dist/app.js": "generated-or-data", "vendor/lib/crypto.go": "generated-or-data",
+            "static/app.min.js": "generated-or-data", "tests/test_keys.py": "test-or-doc", "README.md": "test-or-doc",
+            "lib/insecurity.ts": "production", "config/default.yml": "production", "requirements.txt": "production",
+        }
+        for path, expected in cases.items():
+            self.assertEqual(crypto_inventory.classify_surface(path), expected, path)
+
+    def test_production_only_skips_data_and_reports_misuse(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            (root / "i18n").mkdir()
+            (root / "lib").mkdir()
+            (root / "i18n/en.json").write_text('{"hint": "RSA is used here", "more": "md5"}')
+            (root / "package-lock.json").write_text('{"integrity": "sha1-abc"}')
+            (root / "lib/auth.ts").write_text("const k = generate('rsa', { modulusLength: 1024 })\nfetch(u, { rejectUnauthorized: false })\n")
+            everything = crypto_inventory.inventory_directory(root)
+            self.assertEqual(everything["files_with_candidates"], 3)
+            report = crypto_inventory.inventory_directory(root, production_only=True)
+            self.assertEqual([row["path"] for row in report["files"]], ["lib/auth.ts"])
+            self.assertEqual(report["files_skipped"], {"generated-or-data": 2})
+            self.assertEqual(report["misuse_summary"], {"tls-verification-disabled": 1, "weak-key-size": 1})
+            self.assertEqual(set(report["misuse_notes"]), {"tls-verification-disabled", "weak-key-size"})
+
+
+POD = {"apiVersion": "v1", "kind": "Pod", "metadata": {"name": "web"},
+       "spec": {"containers": [{"name": "app", "image": "example.invalid/app:1", "securityContext": {"privileged": True}}]}}
+BINDING = {"apiVersion": "rbac.authorization.k8s.io/v1", "kind": "ClusterRoleBinding", "metadata": {"name": "everyone-admin"},
+           "roleRef": {"apiGroup": "rbac.authorization.k8s.io", "kind": "ClusterRole", "name": "cluster-admin"},
+           "subjects": [{"kind": "Group", "name": "system:authenticated", "apiGroup": "rbac.authorization.k8s.io"}]}
+
+
+class ManifestDirectoryTest(unittest.TestCase):
+    def tree(self, temp):
+        root = Path(temp)
+        (root / "k8s").mkdir()
+        (root / "k8s/pod.json").write_text(json.dumps(POD))
+        (root / "k8s/binding.json").write_text(json.dumps(BINDING))
+        (root / "k8s/namespace.json").write_text(json.dumps({"apiVersion": "v1", "kind": "Namespace", "metadata": {"name": "x"}}))
+        (root / "k8s/package.json").write_text('{"name": "not-kubernetes"}')
+        (root / "k8s/broken.json").write_text("{not json")
+        (root / "chart.yaml").write_text("kind: Pod\nmetadata:\n  name: {{ .Release.Name }}\n")
+        return root
+
+    def test_json_objects_are_routed_and_counted_without_yaml(self):
+        with tempfile.TemporaryDirectory() as temp, mock.patch.object(manifests, "_yaml", return_value=None):
+            report = manifests.review_directory(self.tree(temp))
+        self.assertEqual(report["objects_reviewed"], 2)
+        self.assertEqual({obj["resource"] for obj in report["objects"]},
+                         {"default/Pod/web", "cluster/ClusterRoleBinding/everyone-admin"})
+        self.assertEqual(report["unsupported_kinds"], {"Namespace": 1})
+        self.assertEqual(report["files_skipped"], {"yaml-needs-pyyaml": 1, "unparseable": 1, "not-kubernetes": 1})
+        self.assertFalse(report["complete"])
+        self.assertFalse(report["yaml_support"])
+        self.assertGreaterEqual(report["by_rule"]["K01"]["review"], 1)
+        self.assertGreater(report["checks"]["review"], 0)
+        self.assertNotIn("example.invalid", json.dumps(report))
+
+    @unittest.skipUnless(importlib.util.find_spec("yaml"), "install the yaml extra")
+    def test_multi_document_yaml_and_templates(self):
+        import yaml
+        with tempfile.TemporaryDirectory() as temp:
+            root = self.tree(temp)
+            (root / "bundle.yaml").write_text(yaml.safe_dump_all([POD | {"metadata": {"name": "second"}}, BINDING]))
+            report = manifests.review_directory(root)
+        self.assertTrue(report["yaml_support"])
+        self.assertTrue(report["complete"])
+        self.assertEqual(report["objects_reviewed"], 4)
+        self.assertEqual(report["files_skipped"], {"template": 1, "unparseable": 1, "not-kubernetes": 1})
+
+    def test_scope_must_be_a_real_directory(self):
+        with self.assertRaises(ValueError):
+            manifests.review_directory(ROOT / "README.md")
+
+
+class WindowsHandleTest(unittest.TestCase):
+    @unittest.skipUnless(os.name == "nt", "Windows handle path")
+    def test_opened_handle_resolves_to_the_file_read(self):
+        with tempfile.TemporaryDirectory() as temp:
+            path = Path(temp) / "a.json"
+            path.write_text("[]")
+            with open(path, "rb") as source:
+                self.assertEqual(_final_path(source.fileno()), os.path.realpath(path))
+            self.assertEqual(read_scoped(temp, "a.json"), b"[]")
+
+
+if __name__ == "__main__":
+    unittest.main()

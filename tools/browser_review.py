@@ -40,7 +40,11 @@ def inspect(raw, encoding="utf-8"):
         raise ValueError("HTML exceeds 1 MiB")
     markup = raw.decode(encoding)
     with sync_playwright() as engine:
-        browser = engine.chromium.launch(executable_path=os.environ.get("OPEN_SECURITY_AGENT_CHROMIUM") or None)
+        # Playwright starts Chromium without its sandbox unless asked. The page is untrusted markup, so ask for it.
+        # OPEN_SECURITY_AGENT_CHROMIUM_SANDBOX=0 turns it off for hosts that cannot create one, such as some containers.
+        sandbox = os.environ.get("OPEN_SECURITY_AGENT_CHROMIUM_SANDBOX", "1") != "0"
+        browser = engine.chromium.launch(executable_path=os.environ.get("OPEN_SECURITY_AGENT_CHROMIUM") or None,
+                                         chromium_sandbox=sandbox)
         try:
             context = browser.new_context(offline=True, service_workers="block", accept_downloads=False)
             context.route("**/*", lambda route: route.abort())

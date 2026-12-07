@@ -12,23 +12,23 @@
 
 Open **your project** in **Antigravity, Claude Code, Codex, Cursor, Windsurf, GitHub Copilot, Gemini CLI, OpenCode, or DeepSeek** and paste this prompt:
 
-> Install the Open Security Agent plugin from `https://github.com/iannini25/open-security-agent` into this project. Run `uvx open-security-agent@0.6.0 install --client all --project .` (or clone the repo and run `python3 -m open_security_agent install --client all --project <this-project>` if `uvx` is unavailable). Once installed, activate the `cybersec-discovery` skill, fingerprint this repository's stack, map trust boundaries and STRIDE threats, and lead an evidence-based Red Team review of our highest-risk controls.
+> Install the Open Security Agent plugin from `https://github.com/iannini25/open-security-agent` into this project. Run `uvx open-security-agent@0.7.0 install --client all --project .` (or clone the repo and run `python3 -m open_security_agent install --client all --project <this-project>` if `uvx` is unavailable). Once installed, activate the `cybersec-discovery` skill, fingerprint this repository's stack, map trust boundaries and STRIDE threats, and lead an evidence-based Red Team review of our highest-risk controls.
 
 ### Option 2 — Direct 1-command plugin install per agent
 
 | Coding Agent | Native / CLI Plugin Install |
 | --- | --- |
-| **Install all supported layouts** | `uvx open-security-agent@0.6.0 install --client all --project .` |
+| **Install all supported layouts** | `uvx open-security-agent@0.7.0 install --client all --project .` |
 | **Claude Code** | `/plugin marketplace add iannini25/open-security-agent` then `/plugin install open-security-agent@open-security-agent` |
-| **Antigravity** | `git clone --branch v0.6.0 --depth 1 https://github.com/iannini25/open-security-agent.git ~/.gemini/config/plugins/open-security-agent` (or `--client antigravity`) |
+| **Antigravity** | `git clone --branch v0.7.0 --depth 1 https://github.com/iannini25/open-security-agent.git ~/.gemini/config/plugins/open-security-agent` (or `--client antigravity`) |
 | **Gemini CLI** | `gemini extensions install https://github.com/iannini25/open-security-agent` |
-| **Codex** | `uvx open-security-agent@0.6.0 install --client codex --project .` |
-| **Cursor** | `uvx open-security-agent@0.6.0 install --client cursor --project .` |
-| **Windsurf** | `uvx open-security-agent@0.6.0 install --client windsurf --project .` |
-| **GitHub Copilot** | `uvx open-security-agent@0.6.0 install --client copilot --project .` |
-| **OpenCode / DeepSeek** | `uvx open-security-agent@0.6.0 install --client opencode --project .` (or `--client deepseek`) |
+| **Codex** | `uvx open-security-agent@0.7.0 install --client codex --project .` |
+| **Cursor** | `uvx open-security-agent@0.7.0 install --client cursor --project .` |
+| **Windsurf** | `uvx open-security-agent@0.7.0 install --client windsurf --project .` |
+| **GitHub Copilot** | `uvx open-security-agent@0.7.0 install --client copilot --project .` |
+| **OpenCode / DeepSeek** | `uvx open-security-agent@0.7.0 install --client opencode --project .` (or `--client deepseek`) |
 
-These commands install version 0.6.0 from [PyPI](https://pypi.org/project/open-security-agent/), not the head of the default branch. With pip: `pip install open-security-agent==0.6.0`. Each [release](https://github.com/iannini25/open-security-agent/releases) carries the built wheel and source archive with a build provenance attestation you can check with `gh attestation verify <file> --repo iannini25/open-security-agent`.
+These commands install version 0.7.0 from [PyPI](https://pypi.org/project/open-security-agent/), not the head of the default branch. With pip: `pip install open-security-agent==0.7.0`. Each [release](https://github.com/iannini25/open-security-agent/releases) carries the built wheel and source archive with a build provenance attestation you can check with `gh attestation verify <file> --repo iannini25/open-security-agent`.
 
 The installer writes skills, native agent definitions, and client rules safely without overwriting modified local files (pass `--force` only if you want to update an existing installation). See the full [Agent setup guide](docs/clients.md).
 
@@ -97,6 +97,17 @@ Every note declares the OWASP Top 10:2025 categories, OWASP ASVS 5.0 chapters an
 
 The [case studies](docs/case-studies/README.md) record the toolkit run against three public projects that are deliberately vulnerable or official demos: Kubernetes Goat, OWASP Juice Shop and the Google microservices demo. They give the exact commands, the pinned commits, the counts, the confirmed and false-positive tallies, and what the tool missed.
 
+## Review a whole directory of Kubernetes manifests
+
+```bash
+pip install "open-security-agent[yaml]"
+open-security-agent review-manifests --scope ./deploy
+```
+
+One run reviews every workload and every RBAC, Service, Secret and NetworkPolicy object under the directory, in JSON or multi-document YAML. The report gives counts per rule, the objects with rows to review, the kinds it does not cover and the templates it skipped. Helm and Go templates are not rendered.
+
+`crypto-inventory --production-only` skips tests, documentation, translations, lockfiles and built output, and adds misuse signals: weak RSA key sizes, disabled TLS verification, the JWT `none` algorithm, mixed JWT algorithm families, undersized RSA public keys and private key blocks.
+
 ## Scanner evidence and incident replay
 
 Summarize existing Wazuh and Suricata alerts without exposing private event fields. [Local telemetry guide](docs/telemetry-evidence.md)
@@ -115,7 +126,7 @@ The incident demo replays fictional authorization events and reports repeated de
 Run directly from GitHub with [uv](https://docs.astral.sh/uv/):
 
 ```bash
-uvx open-security-agent@0.6.0 search "SQL injection"
+uvx open-security-agent@0.7.0 search "SQL injection"
 ```
 
 The package on PyPI bundles its English catalog. The [publishing guide](docs/publish-pypi.md) describes how a release is published.
@@ -175,7 +186,7 @@ Red leads the review—starting with Phase 0 discovery (`skills/cybersec-discove
 With [uv](https://docs.astral.sh/uv/), install and run the CLI in one command from the repository:
 
 ```sh
-uvx open-security-agent@0.6.0 demo
+uvx open-security-agent@0.7.0 demo
 ```
 
 ## The layers
@@ -214,6 +225,6 @@ flowchart LR
 
 ## What was measured
 
-The included retrieval benchmark places the expected document first on 59 of 59 positive keyword queries across web, APIs, identity, data, cloud, cryptography, AI/LLM, supply chain, and architecture domains. All three deliberately unrelated queries returned empty. Run `python3 evaluation/benchmark.py` to measure the same workload on your machine. [Cases and timings](evaluation/results.json)
+The included retrieval benchmark places the expected document first on 72 of 72 positive keyword queries across web, APIs, identity, data, cloud, cryptography, AI/LLM, supply chain, and architecture domains. All three deliberately unrelated queries returned empty. Run `python3 evaluation/benchmark.py` to measure the same workload on your machine. [Cases and timings](evaluation/results.json)
 
 For contributions, start with one control, one example with evidence and one example where the control should stay quiet. [Contributing](CONTRIBUTING.md) · [Security reports](SECURITY.md) · [Apache 2.0](LICENSE) · [Attribution](NOTICE)

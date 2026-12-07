@@ -1,21 +1,37 @@
 # Changelog
 
+## 0.7.0 (2026-12-07)
+
+### Added
+
+- `review-manifests --scope <dir>` reviews every Kubernetes object in a directory in one run: workloads and cluster objects, JSON and, with the `yaml` extra, multi-document YAML. It reports counts per rule, the objects that need review, unsupported kinds and skipped templates.
+- `crypto-inventory` reports misuse signals a name match cannot see: RSA and Diffie-Hellman keys below 2048 bits requested in code or configuration, TLS certificate verification switched off, the JWT `none` algorithm, verifiers that mix HMAC and public-key JWT algorithms, the real size of RSA public keys in PEM blocks, and the position of private key blocks. The source text is never echoed.
+- Translations, lockfiles, vendored and built output are classed as `generated-or-data` and skipped by `--production-only`. On the Juice Shop case study this takes the production candidates from 161 to 22.
+- `scan-secrets` runs a Gitleaks binary only when its SHA-256 matches an executable from the official 8.30.0 release.
+- Each release carries a CycloneDX SBOM of the package.
+
+### Fixed
+
+- The 0.6.0 changelog and release notes lost their code formatting. They are restored.
+- On Windows the scoped reader checks the final path of the opened handle, closing the check-then-open race.
+
+### Changed
+
+- Release build tools are pinned by hash.
+- The browser review tool requests the Chromium sandbox.
+- The retrieval benchmark covers every knowledge domain.
+
 ## 0.6.0 (2026-12-07)
 
 ### Added
 
-- crypto-inventory classifies scanned files as production or 	est-or-doc, records in_comment per candidate, reports a separate production_summary, and adds --production-only and --ignore-comments flags to cut test, fixture, documentation and comment noise.
-- 
-eview-cluster and 
-etest-cluster commands (and 
-eview_cluster / 
-etest_cluster MCP tools) with seven cluster-policy rules (C01–C07) covering Kubernetes Role, ClusterRole, RoleBinding, ClusterRoleBinding, Service, Secret, NetworkPolicy, and List manifests without echoing secret keys or values.
-- WebRTC security note (
-etworking-webrtc-media-signaling), completing **17 of 17 chapters** of OWASP ASVS 5.0 (V1–V17) in [docs/standards-coverage.md](docs/standards-coverage.md).
+- `crypto-inventory` classifies scanned files as `production` or `test-or-doc`, records `in_comment` per candidate, reports a separate `production_summary`, and adds `--production-only` and `--ignore-comments` to cut test, fixture, documentation and comment noise.
+- `review-cluster` and `retest-cluster` commands (and `review_cluster` / `retest_cluster` MCP tools) with seven cluster-policy rules (C01 to C07) covering Kubernetes Role, ClusterRole, RoleBinding, ClusterRoleBinding, Service, Secret, NetworkPolicy and List manifests without echoing secret keys or values.
+- WebRTC security note (`networking-webrtc-media-signaling`), completing 17 of 17 chapters of OWASP ASVS 5.0 in [docs/standards-coverage.md](docs/standards-coverage.md).
 
 ### Improved
 
-- Kubernetes workload rules K07–K16 populate sanitized non-null observed summaries, and K07 / K12 point directly to the offending /volumes/<idx> and /ports/<idx>/hostPort JSON locations.
+- Kubernetes workload rules K07 to K16 populate sanitized non-null `observed` summaries, and K07 and K12 point directly to the offending `/volumes/<idx>` and `/ports/<idx>/hostPort` JSON locations.
 
 ## 0.5.1 (2026-12-07)
 

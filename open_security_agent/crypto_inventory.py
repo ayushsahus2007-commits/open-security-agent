@@ -9,7 +9,7 @@ import os
 import re
 from pathlib import Path
 
-from . import finding
+from . import crypto_misuse, finding
 from .inputs import is_link, read_scoped
 
 MAX_BYTES = 512 * 1024
@@ -149,6 +149,17 @@ NON_PROD_DIRS = frozenset({
     "benchmark", "benchmarks", "e2e", "cypress", "playwright",
 })
 DOC_EXTENSIONS = frozenset({".md", ".markdown", ".rst", ".adoc", ".txt"})
+# Translations, lockfiles, vendored and built output mention algorithm names without using them.
+# In the first real-use study 141 of 161 "production" candidates were translated prose.
+DATA_DIRS = frozenset({
+    "i18n", "l10n", "locale", "locales", "lang", "langs", "translations", "vendor", "vendored",
+    "third_party", "third-party", "thirdparty", "dist", "build", "out", "target", "coverage", "generated",
+})
+DATA_FILES = frozenset({
+    "package-lock.json", "npm-shrinkwrap.json", "yarn.lock", "pnpm-lock.yaml", "poetry.lock", "pipfile.lock",
+    "uv.lock", "cargo.lock", "go.sum", "composer.lock", "gemfile.lock", "packages.lock.json", "flake.lock",
+})
+DATA_FILE_RE = re.compile(r"(?i)(?:\.min\.(?:js|css)|\.map|\.po|\.pot|\.xlf|\.arb|\.snap)$")
 TEST_FILE_RE = re.compile(
     r"(?i)(?:^ test_|_test\.[a-z0-9]+$|\.(?:test|spec|stories|mock|fixture)\.[a-z0-9]+$|conftest\.py$)"
     .replace(" ", "")
@@ -157,11 +168,13 @@ COMMENT_SPLIT_RE = re.compile(r"(?:^\s*(?:#(?!!|include\b|define\b|pragma\b)|//|
 
 
 def classify_surface(rel_path):
-    """Classify a relative repository path as 'production' or 'test-or-doc'."""
+    """Classify a relative repository path as 'production', 'test-or-doc' or 'generated-or-data'."""
     if not rel_path:
         return "production"
     p = Path(rel_path)
     parts_lower = {part.lower() for part in p.parts[:-1]}
+    if parts_lower & DATA_DIRS or p.name.lower() in DATA_FILES or DATA_FILE_RE.search(p.name):
+        return "generated-or-data"
     if parts_lower & NON_PROD_DIRS:
         return "test-or-doc"
     name_lower = p.name.lower()
@@ -237,11 +250,15 @@ def inventory(raw, name=None, *, ignore_comments=False):
             raise ValueError("Use a supported relative source path")
     surface = classify_surface(path)
     candidates, truncated = [], False
-    for number, line in enumerate(raw.decode("utf-8", "replace").splitlines(), 1):
+    text = raw.decode("utf-8", "replace")
+    misuse = crypto_misuse.key_material(text)
+    for number, line in enumerate(text.splitlines(), 1):
         if len(line) > MAX_LINE:
             line = line[:MAX_LINE]
             truncated = True
         code_only = _code_portion(line)
+        if len(misuse) < MAX_CANDIDATES:
+            misuse.extend(crypto_misuse.line_signals(number, code_only))
         target_line = code_only if ignore_comments else line
         if not target_line.strip():
             continue
@@ -274,6 +291,7 @@ def inventory(raw, name=None, *, ignore_comments=False):
         "by_class": {kind: count for kind, count in classes.items() if count},
         "by_algorithm": dict(sorted(algorithms.items())),
         "class_notes": {kind: NOTES[kind] for kind, count in classes.items() if count},
+        "misuse_signals": sorted(misuse, key=lambda row: row["line"]),
         "long_lines_truncated": truncated,
         "basis": "Identifier matches in one file. A match is not proof of use, and no match is not "
                  "proof of absence: libraries, configuration defaults and negotiated protocols are not inspected.",
@@ -297,7 +315,7 @@ def inventory_directory(scope, *, max_files=MAX_SCAN_FILES, production_only=Fals
 
     skipped = {
         "binary": 0, "too-large": 0, "unreadable": 0, "symlink": 0,
-        "unsupported-path": 0, "test-or-doc": 0, "limit-reached": 0,
+        "unsupported-path": 0, "test-or-doc": 0, "generated-or-data": 0, "limit-reached": 0,
     }
     files_scanned = 0
     total_candidates = 0
@@ -307,6 +325,7 @@ def inventory_directory(scope, *, max_files=MAX_SCAN_FILES, production_only=Fals
     by_class = {}
     by_algorithm = {}
     prod_by_class = {}
+    misuse_by_signal = {}
     prod_candidates = 0
     prod_files = 0
 
@@ -340,8 +359,8 @@ def inventory_directory(scope, *, max_files=MAX_SCAN_FILES, production_only=Fals
                 skipped["unsupported-path"] += 1
                 continue
             surface = classify_surface(safe_rel)
-            if production_only and surface == "test-or-doc":
-                skipped["test-or-doc"] += 1
+            if production_only and surface != "production":
+                skipped[surface] += 1
                 continue
             if files_scanned >= max_files:
                 skipped["limit-reached"] += 1
@@ -362,7 +381,11 @@ def inventory_directory(scope, *, max_files=MAX_SCAN_FILES, production_only=Fals
             report = inventory(raw, safe_rel, ignore_comments=ignore_comments)
             manifest_entries.append(f"{safe_rel}:{report['source_sha256']}")
             runtime_signals.extend(report.get("runtime_signals", []))
-            if not report["candidates"]:
+            signals = report["misuse_signals"] if surface == "production" else []
+            for row in signals:
+                if "signal" in row:
+                    misuse_by_signal[row["signal"]] = misuse_by_signal.get(row["signal"], 0) + 1
+            if not report["candidates"] and not signals:
                 continue
             total_candidates += len(report["candidates"])
             if total_candidates > MAX_TOTAL_CANDIDATES:
@@ -381,6 +404,7 @@ def inventory_directory(scope, *, max_files=MAX_SCAN_FILES, production_only=Fals
             file_reports.append({
                 "path": safe_rel,
                 "surface": surface,
+                "misuse_signals": signals,
                 "source_sha256": report["source_sha256"],
                 "by_class": report["by_class"],
                 "candidates": report["candidates"],
@@ -407,6 +431,9 @@ def inventory_directory(scope, *, max_files=MAX_SCAN_FILES, production_only=Fals
         },
         "class_notes": {k: NOTES[k] for k in NOTES if k in by_class},
         "runtime_signals": runtime_signals,
+        # Counted on production files only. Each one is a specific weakness to confirm, not a name match.
+        "misuse_summary": dict(sorted(misuse_by_signal.items())),
+        "misuse_notes": {name: crypto_misuse.NOTES[name] for name in sorted(misuse_by_signal)},
         "files": file_reports,
         "basis": "Identifier matches across bounded text files in the declared directory. "
                  "A match is not proof of use, and skipped/unscanned files or runtime defaults require separate evidence.",

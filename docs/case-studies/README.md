@@ -68,4 +68,16 @@ The study ran against toolkit commit `db45dbf`. Its findings led to these change
 - In 0.6.0, `crypto-inventory` classifies each file surface (`production` vs `test-or-doc`), records `in_comment`, summarizes `production_summary` separately, and supports `--production-only` and `--ignore-comments` to filter test/fixture/doc and comment noise.
 - In 0.6.0, rules K07 to K16 populate sanitized non-null `observed` values, K07 and K12 point directly to the offending `/volumes/<idx>` and `/ports/<idx>/hostPort` entries, and `review-cluster` / `retest-cluster` cover `Role`, `ClusterRole`, `RoleBinding`, `ClusterRoleBinding`, `Service`, `Secret`, `NetworkPolicy`, and `List` JSON manifests.
 
-Still open: YAML manifests still require conversion to JSON before static review, and `crypto-inventory` remains a fast lexical identifier scanner rather than a full AST/dataflow analyzer (so key sizes in code variables and algorithm-confusion logic still require human or agent call-site review).
+## Re-run with 0.7.0
+
+The same pinned commits were scanned again with release 0.7.0.
+
+| Target | Command | Result |
+|---|---|---|
+| Juice Shop | `crypto-inventory --scope . --production-only` | 22 candidates in 11 files, down from 161. Skipped: 285 binary, 180 test or documentation, 93 generated or data. Misuse signals: one RSA public key of 1024 bits (`encryptionkeys/jwt.pub`) and three private key blocks. |
+| Kubernetes Goat | `review-manifests --scope .` | One run, 31 files read, 31 objects reviewed, 21 with rows to review. 209 checks pass, 97 need review. Skipped: 6 templates, 1 unparseable file, 14 files that are not Kubernetes. Kinds not covered: Cluster 1, Namespace 2, ServiceAccount 2. |
+| microservices-demo | `review-manifests --scope .` | One run, 91 files read, 88 objects reviewed, 52 with rows to review. 695 checks pass, 55 need review (K08 40, C07 12, C05 3). One object rejected. Skipped: 19 templates, 19 files that are not Kubernetes. |
+
+The earlier studies needed 42 and 168 separate `review` runs after converting YAML by hand. The insecure RBAC binding and the Secrets in Kubernetes Goat, which the first study could not see, are now reported.
+
+Still open: Helm and Go templates are not rendered, so a chart must be rendered first. The misuse signals are line patterns. They do not follow a key size held in a variable or a verifier configured in another file.

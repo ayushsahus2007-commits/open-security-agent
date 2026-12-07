@@ -66,9 +66,8 @@ def _read_posix(root, path, limit):
 
 def _read_windows(root, path, limit):
     # Windows has no openat or O_NOFOLLOW. Each component is checked for a symbolic link or
-    # junction before the open, and the opened file must still resolve inside the root.
-    # A local process that swaps a directory between the check and the open can win that
-    # race, so declare a root that untrusted local processes cannot write to.
+    # junction before the open, and after the open the handle's final path must still be
+    # inside the root.
     for part in path.parts:
         if ":" in part or part != part.rstrip(". ") or part.split(".")[0].upper() in WINDOWS_DEVICES:
             raise ValueError("Use a relative path inside the declared input root")
@@ -83,4 +82,32 @@ def _read_windows(root, path, limit):
     if os.path.commonpath([base, os.path.realpath(cursor)]) != base:
         raise ValueError("Use a relative path inside the declared input root")
     with open(cursor, "rb") as source:
+        # The checks above ran before the open. Ask the system where the opened handle
+        # really points, so a directory swapped in between cannot redirect the read.
+        opened = _final_path(source.fileno())
+        if opened is not None and os.path.commonpath([base, opened]) != base:
+            raise ValueError("Scoped input resolved outside the declared input root")
         return bounded(source, limit)
+
+
+def _final_path(fd):
+    """Resolved path of an open file handle on Windows, or None when it cannot be read."""
+    try:
+        import ctypes
+        import msvcrt
+        from ctypes import wintypes
+        get_final = ctypes.windll.kernel32.GetFinalPathNameByHandleW
+        get_final.argtypes = [wintypes.HANDLE, wintypes.LPWSTR, wintypes.DWORD, wintypes.DWORD]
+        get_final.restype = wintypes.DWORD
+        buffer = ctypes.create_unicode_buffer(32768)
+        length = get_final(msvcrt.get_osfhandle(fd), buffer, len(buffer), 0)
+    except (ImportError, AttributeError, OSError, ValueError):
+        return None
+    if not 0 < length < len(buffer):
+        return None
+    path = buffer.value
+    if path.startswith("\\\\?\\UNC\\"):
+        path = "\\\\" + path[8:]
+    elif path.startswith("\\\\?\\"):
+        path = path[4:]
+    return os.path.realpath(path)

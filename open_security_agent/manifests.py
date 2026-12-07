@@ -1,0 +1,143 @@
+"""Review every Kubernetes object in a declared directory in one run.
+
+JSON files are read with the standard library. YAML files, including multi-document
+files, are read when PyYAML is installed (`pip install open-security-agent[yaml]`);
+without it they are counted as skipped with the reason. Nothing is executed and
+Helm or Go templates are not rendered.
+"""
+import hashlib
+import json
+import os
+from pathlib import Path
+
+from . import finding, review
+from .inputs import is_link, read_scoped
+
+SCHEMA = "open-security-agent/manifest-review@1"
+MAX_FILES = 2000
+MAX_BYTES = 1024 * 1024
+MAX_OBJECTS = 5000
+MAX_ROWS = 20000
+SKIP_DIRS = frozenset({".git", "node_modules", ".venv", "venv", "__pycache__", ".terraform"})
+WORKLOADS = review.TEMPLATES | {"Pod", "CronJob"}
+CLUSTER = frozenset(review.CLUSTER_VERSIONS) | {"List"}
+
+
+def _yaml():
+    try:
+        import yaml
+    except ImportError:
+        return None
+    return yaml
+
+
+def _documents(raw, suffix, yaml):
+    if suffix == ".json":
+        return [finding.parse(raw)]
+    text = raw.decode("utf-8")
+    if "{{" in text:
+        raise LookupError("template")
+    return [doc for doc in yaml.safe_load_all(text) if doc is not None]
+
+
+def _review(doc, profile):
+    raw = json.dumps(doc, default=str).encode("utf-8")
+    kind = doc.get("kind")
+    if kind in WORKLOADS:
+        return review.audit(raw, profile)
+    if kind in CLUSTER:
+        return review.audit_cluster(raw)
+    return None
+
+
+def review_directory(scope, *, profile="linux-policy"):
+    root = Path(scope)
+    if is_link(root) or not root.is_dir():
+        raise ValueError("The declared scope must be a real directory")
+    yaml = _yaml()
+    skipped = {"yaml-needs-pyyaml": 0, "template": 0, "unparseable": 0, "too-large": 0, "unreadable": 0,
+               "symlink": 0, "unsupported-path": 0, "not-kubernetes": 0, "limit-reached": 0}
+    unsupported_kinds, rejected, objects, entries = {}, [], [], []
+    by_rule, files_read, rows = {}, 0, 0
+    for current, dirnames, filenames in os.walk(root, followlinks=False):
+        current_path = Path(current)
+        dirnames[:] = sorted(d for d in dirnames if d not in SKIP_DIRS and not is_link(current_path / d))
+        for filename in sorted(filenames):
+            path = current_path / filename
+            suffix = path.suffix.lower()
+            if suffix not in (".json", ".yaml", ".yml"):
+                continue
+            if is_link(path):
+                skipped["symlink"] += 1
+                continue
+            rel = finding.relative_location(path.relative_to(root).as_posix())
+            if rel is None:
+                skipped["unsupported-path"] += 1
+                continue
+            if suffix != ".json" and yaml is None:
+                skipped["yaml-needs-pyyaml"] += 1
+                continue
+            if files_read >= MAX_FILES or len(objects) >= MAX_OBJECTS or rows >= MAX_ROWS:
+                skipped["limit-reached"] += 1
+                continue
+            try:
+                if path.stat().st_size > MAX_BYTES:
+                    skipped["too-large"] += 1
+                    continue
+                raw = read_scoped(root, rel, limit=MAX_BYTES)
+            except (OSError, ValueError):
+                skipped["unreadable"] += 1
+                continue
+            try:
+                documents = _documents(raw, suffix, yaml)
+            except LookupError:
+                skipped["template"] += 1
+                continue
+            except Exception:  # a YAML or JSON syntax error in a file we do not control
+                skipped["unparseable"] += 1
+                continue
+            files_read += 1
+            entries.append(f"{rel}:{hashlib.sha256(raw).hexdigest()}")
+            kubernetes = False
+            for index, doc in enumerate(documents):
+                if not isinstance(doc, dict) or not isinstance(doc.get("kind"), str) or "apiVersion" not in doc:
+                    continue
+                kubernetes = True
+                kind = doc["kind"]
+                try:
+                    report = _review(doc, profile)
+                except (ValueError, RecursionError):
+                    rejected.append({"path": rel, "document": index})
+                    continue
+                if report is None:
+                    label = kind if finding.TOKEN.fullmatch(kind) and len(kind) <= 60 else "other"
+                    unsupported_kinds[label] = unsupported_kinds.get(label, 0) + 1
+                    continue
+                review_rows = [row for row in report["observations"] if row["state"] != "pass"]
+                for row in report["observations"]:
+                    counts = by_rule.setdefault(row["rule"], {"pass": 0, "review": 0})
+                    counts["review" if row["state"] != "pass" else "pass"] += 1
+                rows += len(report["observations"])
+                objects.append({"path": rel, "document": index, "resource": report["resource"],
+                                "profile": report["profile"], "checks": len(report["observations"]),
+                                "review": [{"rule": r["rule"], "at": r["at"], "observed": r.get("observed"),
+                                            "guidance": r.get("guidance")} for r in review_rows]})
+            if not kubernetes:
+                skipped["not-kubernetes"] += 1
+    total_review = sum(c["review"] for c in by_rule.values())
+    return {
+        "schema": SCHEMA, "profile": profile, "state": "needs-review",
+        "manifest_sha256": hashlib.sha256("\n".join(entries).encode()).hexdigest(),
+        "complete": not skipped["limit-reached"] and not skipped["yaml-needs-pyyaml"],
+        "yaml_support": yaml is not None,
+        "files_read": files_read, "objects_reviewed": len(objects),
+        "objects_with_review": sum(1 for obj in objects if obj["review"]),
+        "checks": {"pass": sum(c["pass"] for c in by_rule.values()), "review": total_review},
+        "by_rule": dict(sorted(by_rule.items())),
+        "files_skipped": {key: value for key, value in skipped.items() if value},
+        "unsupported_kinds": dict(sorted(unsupported_kinds.items())),
+        "rejected_objects": rejected[:200],
+        "objects": [obj for obj in objects if obj["review"]],
+        "basis": "Static review of declared fields. A review row names a field to check, not a confirmed weakness. "
+                 "Templates are not rendered, admission and runtime defaults are not seen, and skipped files need separate review.",
+    }

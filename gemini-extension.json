@@ -1,6 +1,6 @@
 {
   "name": "open-security-agent",
-  "version": "0.6.0",
-  "description": "AI-powered cybersecurity team extension for Gemini CLI: Phase 0 stack discovery, 122 indexed knowledge and architecture notes, evidence-led Red Team review, systemic fixes, and automated retesting.",
+  "version": "0.7.0",
+  "description": "AI-powered cybersecurity team extension for Gemini CLI: Phase 0 stack discovery, 123 indexed knowledge and architecture notes, evidence-led Red Team review, systemic fixes, and automated retesting.",
   "contextFileName": "GEMINI.md"
 }

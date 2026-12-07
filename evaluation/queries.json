@@ -250,5 +250,53 @@
   [
     "WebRTC TURN DTLS",
     "networking-webrtc-media-signaling"
+  ],
+  [
+    "Purdue model",
+    "iot-ot-industrial-architecture"
+  ],
+  [
+    "secure boot firmware",
+    "iot-ot-wireless-firmware"
+  ],
+  [
+    "malware sandbox",
+    "malware-sandbox-evidence"
+  ],
+  [
+    "Android exported components",
+    "mobile-android"
+  ],
+  [
+    "iOS keychain",
+    "mobile-ios"
+  ],
+  [
+    "rules of engagement",
+    "purple-roe-metrics"
+  ],
+  [
+    "D3FEND",
+    "purple-control-countermeasures"
+  ],
+  [
+    "chain of custody",
+    "forensics-chain-of-custody"
+  ],
+  [
+    "speculative execution",
+    "foundations-hardware"
+  ],
+  [
+    "idempotency key",
+    "foundations-concurrency"
+  ],
+  [
+    "SeImpersonatePrivilege",
+    "systems-windows-token"
+  ],
+  [
+    "WebRTC",
+    "networking-webrtc-media-signaling"
   ]
 ]

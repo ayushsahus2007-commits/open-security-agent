@@ -8,7 +8,7 @@ import tempfile
 from contextlib import closing
 from pathlib import Path
 
-from . import assessment, catalog, coverage, crypto_evidence, crypto_inventory, finding, installer, secret_scan, telemetry
+from . import assessment, catalog, coverage, crypto_evidence, crypto_inventory, finding, installer, manifests, secret_scan, telemetry
 from .inputs import read_bounded, read_scoped
 from .aws import triage_aws
 from .review import PROFILES, audit, audit_cluster, compare, retest_cluster_manifests, retest_manifests
@@ -63,6 +63,9 @@ def main():
     policy.add_argument("before")
     policy.add_argument("after")
     policy.add_argument("--scope", type=Path, required=True)
+    bulk = commands.add_parser("review-manifests", help="review every Kubernetes JSON or YAML object in a scoped directory")
+    bulk.add_argument("--scope", type=Path, required=True)
+    bulk.add_argument("--profile", choices=PROFILES, default="linux-policy")
     cluster = commands.add_parser("review-cluster", help="review Kubernetes RBAC, Service, Secret, NetworkPolicy, or List JSON")
     cluster.add_argument("manifest", type=Path)
     cluster_retest = commands.add_parser("retest-cluster", help="evaluate two Kubernetes cluster object declarations")
@@ -228,6 +231,12 @@ def main():
         data = replay_demo()
     elif args.command == "review":
         data = audit(read_bounded(args.manifest), args.profile)
+    elif args.command == "review-manifests":
+        data = manifests.review_directory(args.scope, profile=args.profile)
+        if not data["complete"]:
+            print("Incomplete review: " + ", ".join(f"{k}={v}" for k, v in data["files_skipped"].items())
+                  + ". Install the yaml extra to read YAML: pip install \"open-security-agent[yaml]\".",
+                  file=sys.stderr)
     elif args.command == "review-cluster":
         data = audit_cluster(read_bounded(args.manifest))
     elif args.command == "retest-manifests":

@@ -90,3 +90,7 @@ No false positives were found among the 23 explicit rows. Each matches a declara
 ## Timing
 
 42 `review` invocations took 7.2 seconds in total. The 14 successful reviews averaged 0.17 seconds each, almost all of it Python start-up. The YAML conversion took about 0.2 seconds.
+
+## Re-run with 0.7.0
+
+The limits listed above were worked on in later releases. The numbers from the same commit with release 0.7.0 are in [the summary](README.md#re-run-with-070).
