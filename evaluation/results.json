@@ -2,15 +2,15 @@
   "profile": "warm FTS only, one process, top 3, 20 repetitions",
   "python": "3.13.15",
   "sqlite": "3.50.4",
-  "index_bytes": 1277952,
-  "queries_timed": 1760,
-  "positive": 85,
-  "top1": 85,
-  "top3": 85,
+  "index_bytes": 1347584,
+  "queries_timed": 1880,
+  "positive": 91,
+  "top1": 91,
+  "top3": 91,
   "negative": 3,
   "empty_as_expected": 3,
-  "median_ms": 0.07,
-  "p95_ms": 0.123,
+  "median_ms": 0.064,
+  "p95_ms": 0.089,
   "results": {
     "TNS listener": [
       "networking-oracle-listener"
@@ -144,7 +144,8 @@
       "ai-pre-execution-trust"
     ],
     "Wazuh Suricata SOC telemetry": [
-      "detection-soc-telemetry-evidence"
+      "detection-soc-telemetry-evidence",
+      "detection-agentic-soc-alert-fusion-and-auto-defense"
     ],
     "Sigma logsource backend validation": [
       "detection-sigma-logsource-validation"
@@ -158,10 +159,12 @@
     ],
     "post-quantum ML-KEM": [
       "cryptography-post-quantum-migration",
-      "cryptography-key-management-kms-hsm"
+      "cryptography-pqc-side-channels-implementation",
+      "cryptography-pqc-tokens-jose-cose-pki"
     ],
     "harvest now decrypt later": [
-      "cryptography-post-quantum-migration"
+      "cryptography-post-quantum-migration",
+      "cryptography-pqc-tokens-jose-cose-pki"
     ],
     "CBOM": [
       "cryptography-crypto-agility-inventory"
@@ -189,6 +192,7 @@
     ],
     "KMS envelope encryption": [
       "cryptography-key-management-kms-hsm",
+      "cryptography-pqc-tokens-jose-cose-pki",
       "cryptography-crypto-state"
     ],
     "secrets management": [
@@ -207,7 +211,8 @@
       "containers-container-escape-runtime-hardening"
     ],
     "model supply chain": [
-      "ai-model-supply-chain"
+      "ai-model-supply-chain",
+      "ai-skill-and-plugin-supply-chain-auditing"
     ],
     "ransomware backups": [
       "detection-ransomware-resilience-incident-response"
@@ -216,7 +221,8 @@
       "governance-privacy-lgpd-gdpr"
     ],
     "timing side channel": [
-      "foundations-side-channels"
+      "foundations-side-channels",
+      "cryptography-pqc-side-channels-implementation"
     ],
     "Kerberoasting": [
       "offensive-active-directory-attack-paths",
@@ -316,16 +322,34 @@
     ],
     "purple team telemetry contract": [
       "purple-roe-metrics"
+    ],
+    "KyberSlash LMS stateful signing": [
+      "cryptography-pqc-side-channels-implementation"
+    ],
+    "JOSE COSE composite PKI ML-DSA": [
+      "cryptography-pqc-tokens-jose-cose-pki"
+    ],
+    "hypothesis task trees disproof gates": [
+      "offensive-white-box-reachability-hypothesis-trees"
+    ],
+    "pre-install auditing SKILL.md MCP plugins": [
+      "ai-skill-and-plugin-supply-chain-auditing"
+    ],
+    "OCSF alert fusion tamper-evident containment": [
+      "detection-agentic-soc-alert-fusion-and-auto-defense"
+    ],
+    "spec-first Red-Green-Refactor state graphs ratchets": [
+      "foundations-agentic-engineering-tdd-and-graphs"
     ]
   },
   "cited_retrieval": {
     "profile": "Warm cited retrieval, limit 3, includes article reads and SHA-256 verification",
-    "queries_timed": 260,
-    "median_ms": 0.495,
-    "p95_ms": 0.901,
-    "positive": 9,
-    "strict_top1": 3,
-    "cited_top1": 9,
+    "queries_timed": 300,
+    "median_ms": 0.462,
+    "p95_ms": 0.955,
+    "positive": 11,
+    "strict_top1": 4,
+    "cited_top1": 11,
     "negative": 4,
     "abstained": 4,
     "cases": [
@@ -445,6 +469,24 @@
         "strict": null,
         "retrieved": null,
         "mode": "no-match"
+      },
+      {
+        "query": "KyberSlash constant-time ML-KEM decapsulation",
+        "domain": "cryptography",
+        "expected": "cryptography-pqc-side-channels-implementation",
+        "expected_mode": "partial",
+        "strict": null,
+        "retrieved": "cryptography-pqc-side-channels-implementation",
+        "mode": "partial"
+      },
+      {
+        "query": "OCSF alert fusion human-gated containment",
+        "domain": "detection",
+        "expected": "detection-agentic-soc-alert-fusion-and-auto-defense",
+        "expected_mode": "exact",
+        "strict": "detection-agentic-soc-alert-fusion-and-auto-defense",
+        "retrieved": "detection-agentic-soc-alert-fusion-and-auto-defense",
+        "mode": "exact"
       }
     ]
   }

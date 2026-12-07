@@ -1,5 +1,23 @@
 # Changelog
 
+## 0.8.0 (2026-12-07)
+
+### Added
+
+- `discover` Phase 0 offline repository fingerprinter (`open-security-agent/discovery@1` -> `assessment-input@1`) mapping stacks, HTTP/RPC/CLI entry points, sensitive sinks, and a Hypothesis Task Tree without reflecting source code or secrets.
+- `validate-findings` CLI and `validate_findings` MCP tool enforcing explicit authorization, concrete `source_to_sink` reachability, adversarial `disproof_attempt`, and zero confirmed severity on `needs-validation` findings.
+- `trivy`, `nuclei` (JSON array and JSONL), and `kubescape` normalizers in `scan` and the MCP server.
+- `skill-audit` static pre-install auditor for `SKILL.md`, `*.mdc`, plugin/MCP manifests, and bundled scripts detecting prompt overrides, hidden Unicode, download-and-execute chains, unpinned launchers, and credential exfiltration.
+- `sigma-check` CLI and `sigma_check` MCP tool validating Sigma YAML/JSON rules against `S01`–`S06` (metadata, logsource, condition/selection integrity, false positives, MITRE ATT&CK tags, and unbounded wildcard hazards).
+- `soc-correlate` (`soc_correlate` MCP) 15-minute Wazuh/Suricata/OCSF alert fusion using hashed entity keys, plus `verify-workflow` (`verify_workflow` MCP) hash-chained investigation ledger verification with staleness and human-approval gates.
+- `pqc-plan` five-wave NIST IR 8547 / UK NCSC / CNSA 2.0 post-quantum migration planner combining production CBOM, crypto misuse signals, handshake evidence, and X.509 horizons.
+- Six new indexed knowledge notes (142 total): `cryptography-pqc-side-channels-implementation`, `cryptography-pqc-tokens-jose-cose-pki`, `offensive-white-box-reachability-hypothesis-trees`, `ai-skill-and-plugin-supply-chain-auditing`, `detection-agentic-soc-alert-fusion-and-auto-defense`, and `foundations-agentic-engineering-tdd-and-graphs`.
+
+### Changed
+
+- Synced role briefs across `agents/`, `.claude/agents/`, and `.codex/agents/` for Red, Security Review, Blue, and Purple teams to integrate the new deterministic tools.
+- Expanded `docs/comparative-review.md` across 65+ reference projects and expanded retrieval benchmarks to 94 FTS queries (91/91 top-1, 3/3 abstentions) and 15 cited retrieval cases (11/11 top-1, 4/4 abstentions).
+
 ## 0.7.0 (2026-12-07)
 
 ### Added

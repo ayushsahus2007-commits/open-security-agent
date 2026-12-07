@@ -350,5 +350,29 @@
   [
     "purple team telemetry contract",
     "purple-roe-metrics"
+  ],
+  [
+    "KyberSlash LMS stateful signing",
+    "cryptography-pqc-side-channels-implementation"
+  ],
+  [
+    "JOSE COSE composite PKI ML-DSA",
+    "cryptography-pqc-tokens-jose-cose-pki"
+  ],
+  [
+    "hypothesis task trees disproof gates",
+    "offensive-white-box-reachability-hypothesis-trees"
+  ],
+  [
+    "pre-install auditing SKILL.md MCP plugins",
+    "ai-skill-and-plugin-supply-chain-auditing"
+  ],
+  [
+    "OCSF alert fusion tamper-evident containment",
+    "detection-agentic-soc-alert-fusion-and-auto-defense"
+  ],
+  [
+    "spec-first Red-Green-Refactor state graphs ratchets",
+    "foundations-agentic-engineering-tdd-and-graphs"
   ]
 ]

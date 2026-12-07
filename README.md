@@ -12,23 +12,23 @@
 
 Open **your project** in **Antigravity, Claude Code, Codex, Cursor, Windsurf, GitHub Copilot, Gemini CLI, OpenCode, or DeepSeek** and paste this prompt:
 
-> Install the Open Security Agent plugin from `https://github.com/iannini25/open-security-agent` into this project. Run `uvx open-security-agent@0.7.0 install --client all --project .` (or clone the repo and run `python3 -m open_security_agent install --client all --project <this-project>` if `uvx` is unavailable). Once installed, activate the `cybersec-discovery` skill, fingerprint this repository's stack, map trust boundaries and STRIDE threats, and lead an evidence-based Red Team review of our highest-risk controls.
+> Install the Open Security Agent plugin from `https://github.com/iannini25/open-security-agent` into this project. Run `uvx open-security-agent@0.8.0 install --client all --project .` (or clone the repo and run `python3 -m open_security_agent install --client all --project <this-project>` if `uvx` is unavailable). Once installed, activate the `cybersec-discovery` skill, fingerprint this repository's stack, map trust boundaries and STRIDE threats, and lead an evidence-based Red Team review of our highest-risk controls.
 
 ### Option 2 — Direct 1-command plugin install per agent
 
 | Coding Agent | Native / CLI Plugin Install |
 | --- | --- |
-| **Install all supported layouts** | `uvx open-security-agent@0.7.0 install --client all --project .` |
+| **Install all supported layouts** | `uvx open-security-agent@0.8.0 install --client all --project .` |
 | **Claude Code** | `/plugin marketplace add iannini25/open-security-agent` then `/plugin install open-security-agent@open-security-agent` |
-| **Antigravity** | `git clone --branch v0.7.0 --depth 1 https://github.com/iannini25/open-security-agent.git ~/.gemini/config/plugins/open-security-agent` (or `--client antigravity`) |
+| **Antigravity** | `git clone --branch v0.8.0 --depth 1 https://github.com/iannini25/open-security-agent.git ~/.gemini/config/plugins/open-security-agent` (or `--client antigravity`) |
 | **Gemini CLI** | `gemini extensions install https://github.com/iannini25/open-security-agent` |
-| **Codex** | `uvx open-security-agent@0.7.0 install --client codex --project .` |
-| **Cursor** | `uvx open-security-agent@0.7.0 install --client cursor --project .` |
-| **Windsurf** | `uvx open-security-agent@0.7.0 install --client windsurf --project .` |
-| **GitHub Copilot** | `uvx open-security-agent@0.7.0 install --client copilot --project .` |
-| **OpenCode / DeepSeek** | `uvx open-security-agent@0.7.0 install --client opencode --project .` (or `--client deepseek`) |
+| **Codex** | `uvx open-security-agent@0.8.0 install --client codex --project .` |
+| **Cursor** | `uvx open-security-agent@0.8.0 install --client cursor --project .` |
+| **Windsurf** | `uvx open-security-agent@0.8.0 install --client windsurf --project .` |
+| **GitHub Copilot** | `uvx open-security-agent@0.8.0 install --client copilot --project .` |
+| **OpenCode / DeepSeek** | `uvx open-security-agent@0.8.0 install --client opencode --project .` (or `--client deepseek`) |
 
-These commands install version 0.7.0 from [PyPI](https://pypi.org/project/open-security-agent/), not the head of the default branch. With pip: `pip install open-security-agent==0.7.0`. Each [release](https://github.com/iannini25/open-security-agent/releases) carries the built wheel and source archive with a build provenance attestation you can check with `gh attestation verify <file> --repo iannini25/open-security-agent`.
+These commands install version 0.8.0 from [PyPI](https://pypi.org/project/open-security-agent/), not the head of the default branch. With pip: `pip install open-security-agent==0.8.0`. Each [release](https://github.com/iannini25/open-security-agent/releases) carries the built wheel and source archive with a build provenance attestation you can check with `gh attestation verify <file> --repo iannini25/open-security-agent`.
 
 The installer writes skills, native agent definitions, and client rules safely without overwriting modified local files (pass `--force` only if you want to update an existing installation). See the full [Agent setup guide](docs/clients.md).
 
@@ -67,10 +67,13 @@ Run `python3 -m open_security_agent coverage` to see built-in checks, supported 
 Choose **black-box**, **gray-box**, or **white-box** according to the artifacts available. Red leads the review, Security Review challenges the evidence, and Purple retests the same property after a fix. Run the sample inventory to see the plan and its citations.
 
 ```bash
+python -m open_security_agent discover . --inventory-out inventory.json
 python -m open_security_agent assessment-plan assessment-inventory.json --scope examples
+python -m open_security_agent validate-findings findings.json --scope .
+python -m open_security_agent skill-audit skills
 ```
 
-The planner links the declared surfaces to control objectives and verified local catalog excerpts. It reports undeclared coverage and missing evidence separately. Use `verify-assessment` to check that evidence references resolve before independent review. [Mode and inventory guide](docs/assessment-modes.md) · [Upstream research](docs/upstream-research.md)
+`discover` fingerprints stacks, HTTP/RPC/CLI entry points, sensitive sinks, and a Hypothesis Task Tree offline; `validate-findings` enforces explicit authorization, source-to-sink reachability, adversarial `disproof_attempt`, and no severity on `needs-validation` items; `skill-audit` statically inspects `SKILL.md`, `*.mdc`, and MCP/plugin bundles before installation. The planner links declared surfaces to control objectives and verified local catalog excerpts across 142 indexed notes. Use `verify-assessment` to check that evidence references resolve before independent review. [Mode and inventory guide](docs/assessment-modes.md) · [Upstream research](docs/upstream-research.md)
 
 ## Retrieve cited context
 
@@ -89,11 +92,12 @@ Inventory cryptographic algorithm names across a single file or an entire scoped
 ```bash
 python3 -m open_security_agent crypto-inventory service-config.txt --scope examples/crypto
 python3 -m open_security_agent crypto-inventory --scope examples/crypto --format cbom
+python3 -m open_security_agent pqc-plan examples/crypto
 python3 -m open_security_agent handshake-evidence openssl-sclient tls-handshake.txt --scope examples/crypto
 python3 -m open_security_agent retrieve "How do we plan a post-quantum migration?" --domain cryptography
 ```
 
-Use `compare-crypto-inventory <before.json> <after.json> --scope <dir>` in CI to catch newly introduced quantum-vulnerable, classically weak, or pre-standard algorithms, `cbom-triage <cbom.json> --scope <dir>` for external CycloneDX CBOMs, and `x509-evidence <cert.pem> --scope <dir>` to check certificate chains. Post-quantum readiness is a baseline area in every coverage ledger and assessment plan, and the role briefs treat classical-only key exchange for long-lived data as a finding. Confirm each candidate at its call site, then follow the [post-quantum migration](knowledge/cryptography/post-quantum-migration.md) and [cryptographic inventory](knowledge/cryptography/crypto-agility-inventory.md) notes.
+Use `pqc-plan <repo> [--handshake ...] [--x509 ...]` to generate a five-wave NIST IR 8547 / UK NCSC / CNSA 2.0 migration roadmap, `compare-crypto-inventory <before.json> <after.json> --scope <dir>` in CI to catch newly introduced quantum-vulnerable, classically weak, or pre-standard algorithms, `cbom-triage <cbom.json> --scope <dir>` for external CycloneDX CBOMs, and `x509-evidence <cert.pem> --scope <dir>` to check certificate chains. Post-quantum readiness is a baseline area in every coverage ledger and assessment plan, and the role briefs treat classical-only key exchange for long-lived data as a finding. Confirm each candidate at its call site, then follow the [post-quantum migration](knowledge/cryptography/post-quantum-migration.md), [PQC side-channel pitfalls](knowledge/cryptography/pqc-side-channels-implementation.md), [PQC tokens and composite PKI](knowledge/cryptography/pqc-tokens-jose-cose-pki.md), and [cryptographic inventory](knowledge/cryptography/crypto-agility-inventory.md) notes.
 
 ## Standards coverage and real-use studies
 
@@ -114,9 +118,9 @@ One run reviews every workload and every RBAC, Service, Secret and NetworkPolicy
 
 ## Scanner evidence and incident replay
 
-Summarize existing Wazuh and Suricata alerts without exposing private event fields. [Local telemetry guide](docs/telemetry-evidence.md)
+Summarize existing Wazuh, Suricata, and OCSF alerts without exposing private event fields, correlate multi-source incidents into 15-minute cases (`soc-correlate`), validate Sigma rules against `S01`–`S06` (`sigma-check`), and verify hash-chained response approval ledgers (`verify-workflow`). [Local telemetry guide](docs/telemetry-evidence.md)
 
-Import an existing Checkov, Gitleaks, or OSV-Scanner JSON export. The local CLI and MCP normalize it to traceable candidates. Review the evidence, record your authorized regression outcomes, and compare the reports before and after a fix.
+Import an existing Checkov, Gitleaks, OSV-Scanner, Trivy, Nuclei (JSON or JSONL), or Kubescape export. The local CLI and MCP normalize it to traceable candidates. Review the evidence, record your authorized regression outcomes, and compare the reports before and after a fix.
 
 ```bash
 python3 -m open_security_agent scan checkov checkov.json --scope examples/scanner-exports
@@ -130,7 +134,7 @@ The incident demo replays fictional authorization events and reports repeated de
 Run directly from GitHub with [uv](https://docs.astral.sh/uv/):
 
 ```bash
-uvx open-security-agent@0.7.0 search "SQL injection"
+uvx open-security-agent@0.8.0 search "SQL injection"
 ```
 
 The package on PyPI bundles its English catalog. The [publishing guide](docs/publish-pypi.md) describes how a release is published.
@@ -190,7 +194,7 @@ Red leads the review—starting with Phase 0 discovery (`skills/cybersec-discove
 With [uv](https://docs.astral.sh/uv/), install and run the CLI in one command from the repository:
 
 ```sh
-uvx open-security-agent@0.7.0 demo
+uvx open-security-agent@0.8.0 demo
 ```
 
 ## The layers

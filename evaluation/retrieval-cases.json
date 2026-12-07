@@ -1,15 +1,92 @@
 [
-  ["How can I validate Sigma logsource on our backend with synthetic records?", "detection", "detection-sigma-logsource-validation", "partial"],
-  ["How should we reconcile Wazuh and Suricata alert evidence?", "detection", "detection-soc-telemetry-evidence", "partial"],
-  ["How do I check if a retrieved note should grant agent tool authority?", "ai", "ai-prompt-injection", "partial"],
-  ["How should we review effective identity privileges using endpoint evidence?", "identity", "identity-effective-privilege-evidence", "exact"],
-  ["How can I measure WSTG control coverage from provided evidence?", "web", "web-wstg-control-evidence", "partial"],
-  ["Do I have actual SQL injection test evidence or just a report?", "web", "web-sql-injection", "partial"],
-  ["SQL injection", "web", "web-sql-injection", "exact"],
-  ["What is a Saturnian patisserie recipe for moon frosting?", null, null, "no-match"],
-  ["How do I assess WebSocket authentication on a Kubernetes rollout?", "cryptography", null, "no-match"],
-  ["Can you check the security report evidence?", null, null, "no-match"],
-  ["workflow checkpoint approval freshness", "ai", "ai-workflow-checkpoint", "exact"],
-  ["hybrid TLS handshake benchmark", "cryptography", "cryptography-pqc-rollout", "exact"],
-  ["quantum teleportation weather forecast", "cryptography", null, "no-match"]
+  [
+    "How can I validate Sigma logsource on our backend with synthetic records?",
+    "detection",
+    "detection-sigma-logsource-validation",
+    "partial"
+  ],
+  [
+    "How should we reconcile Wazuh and Suricata alert evidence?",
+    "detection",
+    "detection-soc-telemetry-evidence",
+    "partial"
+  ],
+  [
+    "How do I check if a retrieved note should grant agent tool authority?",
+    "ai",
+    "ai-prompt-injection",
+    "partial"
+  ],
+  [
+    "How should we review effective identity privileges using endpoint evidence?",
+    "identity",
+    "identity-effective-privilege-evidence",
+    "exact"
+  ],
+  [
+    "How can I measure WSTG control coverage from provided evidence?",
+    "web",
+    "web-wstg-control-evidence",
+    "partial"
+  ],
+  [
+    "Do I have actual SQL injection test evidence or just a report?",
+    "web",
+    "web-sql-injection",
+    "partial"
+  ],
+  [
+    "SQL injection",
+    "web",
+    "web-sql-injection",
+    "exact"
+  ],
+  [
+    "What is a Saturnian patisserie recipe for moon frosting?",
+    null,
+    null,
+    "no-match"
+  ],
+  [
+    "How do I assess WebSocket authentication on a Kubernetes rollout?",
+    "cryptography",
+    null,
+    "no-match"
+  ],
+  [
+    "Can you check the security report evidence?",
+    null,
+    null,
+    "no-match"
+  ],
+  [
+    "workflow checkpoint approval freshness",
+    "ai",
+    "ai-workflow-checkpoint",
+    "exact"
+  ],
+  [
+    "hybrid TLS handshake benchmark",
+    "cryptography",
+    "cryptography-pqc-rollout",
+    "exact"
+  ],
+  [
+    "quantum teleportation weather forecast",
+    "cryptography",
+    null,
+    "no-match"
+  ],
+  [
+    "KyberSlash constant-time ML-KEM decapsulation",
+    "cryptography",
+    "cryptography-pqc-side-channels-implementation",
+    "partial"
+  ],
+  [
+    "OCSF alert fusion human-gated containment",
+    "detection",
+    "detection-agentic-soc-alert-fusion-and-auto-defense",
+    "exact"
+  ]
 ]
