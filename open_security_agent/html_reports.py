@@ -81,6 +81,11 @@ CATALOG = {
          "Use bound parameters (placeholders) for every value in a query instead of building the SQL string."),
         ("Injeção de SQL", "Dados enviados pelo usuário são colados dentro de uma consulta ao banco e podem mudar o que ela faz — ler, alterar ou apagar dados.",
          "Use parâmetros (placeholders) para cada valor da consulta em vez de montar o texto do SQL.")),
+    "ldap-injection": (
+        ("LDAP injection", "User data is placed into an LDAP search filter, so it can change which directory entries the query matches or authenticates.",
+         "Escape the value for an LDAP filter (RFC 4515) or use a parameterised filter builder; never concatenate input into the filter string."),
+        ("Injeção de LDAP", "Dados do usuário entram num filtro de busca LDAP e podem mudar quais entradas do diretório a consulta casa ou autentica.",
+         "Escape o valor para filtro LDAP (RFC 4515) ou use um construtor de filtro parametrizado; nunca concatene entrada no filtro.")),
     "nosql-injection": (
         ("NoSQL injection", "User input reaches a document query operator or server-side JavaScript filter ($where), allowing filter bypass or code execution.",
          "Coerce query inputs to scalar types, reject operator keys starting with $, and never build $where expressions from user input."),

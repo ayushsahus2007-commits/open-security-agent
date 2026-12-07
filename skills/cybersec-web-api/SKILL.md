@@ -23,3 +23,8 @@ description: "Review authorization, sessions, tenant boundaries and HTTP trust c
 - [HTTP request smuggling and parser disagreement](references/web-request-smuggling.md)
 - [Application authentication, password hashing, MFA and account recovery](references/identity-authn-mfa-recovery.md)
 - [Passkeys, WebAuthn ceremony validation and session binding](references/identity-passkeys-webauthn-sessions.md)
+- [CRLF and HTTP header injection, response splitting](references/web-header-injection-crlf.md)
+- [CSV and spreadsheet formula injection in exports](references/web-csv-formula-injection.md)
+- [HTTP parameter pollution and parser disagreement](references/web-http-parameter-pollution.md)
+- [Regular expression denial of service (ReDoS)](references/apis-regex-denial-of-service.md)
+- [SAML single sign-on: assertion and signature validation](references/identity-saml-sso-assertions.md)

@@ -86,6 +86,18 @@ class PythonSliceTest(unittest.TestCase):
         self.assertEqual(report["files_skipped"].get("syntax-error"), 1)
 
 
+    def test_ldap_search_filter_injection(self):
+        report = run({"ldap.py": (
+            "import ldap\n"
+            "from flask import request\n"
+            "def login():\n"
+            "    u = request.args['user']\n"
+            "    c = ldap.initialize('ldap://x')\n"
+            "    return c.search_s('dc=x', ldap.SCOPE_SUBTREE, '(uid=' + u + ')')\n"
+        )})
+        self.assertIn(("ldap-injection", "ldap.py", False), flows(report))
+
+
 class JavaScriptSliceTest(unittest.TestCase):
     def test_express_sql_command_and_parameterized(self):
         report = run({"routes.ts": (

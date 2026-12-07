@@ -35,6 +35,7 @@ CWE = {
     "sql-injection": "CWE-89", "nosql-injection": "CWE-943", "command-injection": "CWE-78",
     "argument-injection": "CWE-88", "code-injection": "CWE-94", "unsafe-deserialization": "CWE-502",
     "ssrf": "CWE-918", "path-traversal": "CWE-22", "template-injection": "CWE-1336", "open-redirect": "CWE-601",
+    "ldap-injection": "CWE-90",
 }
 
 # ----------------------------------------------------------------------------- Python model
@@ -133,6 +134,16 @@ def _sink(call):
         return ("template-injection", first, None)
     if name in ("redirect", "HttpResponseRedirect", "RedirectResponse", "flask.redirect"):
         return ("open-redirect", first, None)
+    if last in ("search_s", "search_ext_s", "search_st", "async_search", "search"):
+        # python-ldap search_s(base, scope, filterstr); ldap3 Connection.search(search_base, search_filter)
+        kw = {k.arg: k.value for k in call.keywords if k.arg}
+        target = kw.get("filterstr") or kw.get("search_filter")
+        if target is None and len(args) >= 3 and last in ("search_s", "search_ext_s", "search_st", "async_search"):
+            target = args[2]
+        elif target is None and len(args) >= 2 and last == "search":
+            target = args[1]
+        if target is not None and not isinstance(target, ast.Constant):
+            return ("ldap-injection", [target], None)
     if last in ("find", "find_one", "find_one_and_update", "find_one_and_delete", "find_one_and_replace",
                 "update_one", "update_many", "delete_one", "delete_many", "count_documents") and args:
         filt = args[0]
@@ -451,6 +462,7 @@ JS_ASSIGN = re.compile(
 JS_SINKS = (
     ("sql-injection", re.compile(r"\b(?:sequelize|db|knex|connection|pool|client|models\.sequelize)\.(?:query|raw|execute)\s*\(|\.\$queryRawUnsafe\s*\(|\.\$executeRawUnsafe\s*\(")),
     ("nosql-injection", re.compile(r"\.(?:find|findOne|findOneAndUpdate|findOneAndDelete|updateOne|updateMany|deleteOne|deleteMany|countDocuments|where)\s*\(")),
+    ("ldap-injection", re.compile(r"(?:ldap|client|conn|connection)\.(?:search|searchAsync|bind)\s*\(")),
     ("command-injection", re.compile(r"\b(?:child_process\.)?(?:exec|execSync)\s*\(")),
     ("code-injection", re.compile(r"(?<![\w.])eval\s*\(|\bnew\s+Function\s*\(|\bvm\.(?:runInNewContext|runInThisContext|runInContext)\s*\(")),
     ("path-traversal", re.compile(r"\bfs\.(?:readFile|readFileSync|writeFile|writeFileSync|createReadStream|createWriteStream|unlink|unlinkSync|readdir)\s*\(|\bres\.(?:sendFile|download)\s*\(")),
@@ -602,7 +614,7 @@ def _js_scan_block(text, rel, base_line, seed_taint, js_index, depth, chain, see
             sink_spans.append((match.start(), match.end()))
             line = base_line + text.count("\n", 0, match.start())
             is_vm = category == "code-injection" and "vm." in match.group(0)
-            target_expr = args if category in ("sql-injection", "nosql-injection") or is_vm else _split_js_args(args)[0]
+            target_expr = args if category in ("sql-injection", "nosql-injection", "ldap-injection") or is_vm else _split_js_args(args)[0]
             if category == "sql-injection" and JS_PARAMETERIZED.search(args):
                 continue
             hit = _js_taint_in_expr(target_expr, tainted, line)

@@ -382,5 +382,29 @@
   [
     "source to sink taint slicing",
     "offensive-source-to-sink-taint-slicing"
+  ],
+  [
+    "HTTP header injection CRLF response splitting",
+    "web-header-injection-crlf"
+  ],
+  [
+    "CSV formula injection spreadsheet export",
+    "web-csv-formula-injection"
+  ],
+  [
+    "HTTP parameter pollution duplicate parameters",
+    "web-http-parameter-pollution"
+  ],
+  [
+    "regular expression denial of service ReDoS",
+    "apis-regex-denial-of-service"
+  ],
+  [
+    "SAML single sign-on assertion signature",
+    "identity-saml-sso-assertions"
+  ],
+  [
+    "using reference corpora checklist review",
+    "offensive-reference-corpora"
   ]
 ]

@@ -2,14 +2,14 @@
   "profile": "warm FTS only, one process, top 3, 20 repetitions",
   "python": "3.13.15",
   "sqlite": "3.50.4",
-  "index_bytes": 1368064,
-  "queries_timed": 1920,
-  "positive": 93,
-  "top1": 93,
-  "top3": 93,
+  "index_bytes": 1400832,
+  "queries_timed": 2040,
+  "positive": 99,
+  "top1": 99,
+  "top3": 99,
   "negative": 3,
   "empty_as_expected": 3,
-  "median_ms": 0.066,
+  "median_ms": 0.07,
   "p95_ms": 0.114,
   "results": {
     "TNS listener": [
@@ -17,13 +17,13 @@
     ],
     "OIDC": [
       "apis-oauth-oidc",
-      "architecture-adaptive-assessment-workflow",
-      "data-secrets-management"
+      "identity-saml-sso-assertions",
+      "architecture-adaptive-assessment-workflow"
     ],
     "cache HTTP": [
       "web-http-cache",
-      "foundations-side-channels",
-      "architecture-adaptive-assessment-workflow"
+      "web-header-injection-crlf",
+      "foundations-side-channels"
     ],
     "Kubernetes RBAC": [
       "containers-network-rbac",
@@ -101,6 +101,7 @@
     ],
     "XXE": [
       "web-xxe-unsafe-parsers",
+      "identity-saml-sso-assertions",
       "architecture-adaptive-assessment-workflow"
     ],
     "GraphQL WebSocket": [
@@ -347,13 +348,31 @@
     ],
     "source to sink taint slicing": [
       "offensive-source-to-sink-taint-slicing"
+    ],
+    "HTTP header injection CRLF response splitting": [
+      "web-header-injection-crlf"
+    ],
+    "CSV formula injection spreadsheet export": [
+      "web-csv-formula-injection"
+    ],
+    "HTTP parameter pollution duplicate parameters": [
+      "web-http-parameter-pollution"
+    ],
+    "regular expression denial of service ReDoS": [
+      "apis-regex-denial-of-service"
+    ],
+    "SAML single sign-on assertion signature": [
+      "identity-saml-sso-assertions"
+    ],
+    "using reference corpora checklist review": [
+      "offensive-reference-corpora"
     ]
   },
   "cited_retrieval": {
     "profile": "Warm cited retrieval, limit 3, includes article reads and SHA-256 verification",
     "queries_timed": 300,
-    "median_ms": 0.546,
-    "p95_ms": 1.079,
+    "median_ms": 0.453,
+    "p95_ms": 0.962,
     "positive": 11,
     "strict_top1": 4,
     "cited_top1": 11,

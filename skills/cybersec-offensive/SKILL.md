@@ -27,3 +27,4 @@ description: "Plan and run an authorized penetration test: scope, recon, enumera
 - [Penetration test reporting: evidence, severity and retest](references/offensive-reporting-severity-retest.md)
 - [Architecture of a safe autonomous penetration-testing agent](references/offensive-autonomous-pentest-agent-architecture.md)
 - [White-box reachability analysis, hypothesis task trees and disproof gates](references/offensive-white-box-reachability-hypothesis-trees.md)
+- [Using public offensive-security reference corpora responsibly](references/offensive-reference-corpora.md)

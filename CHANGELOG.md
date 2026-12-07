@@ -4,6 +4,18 @@
 
 ### Added
 
+- Six cited knowledge notes drawn from the PayloadsAllTheThings, HackTricks, h4cker and the-book-of-secret-knowledge corpora, filling gaps in the review taxonomy (150 notes total): CRLF and HTTP header injection (`web-header-injection-crlf`), CSV and spreadsheet formula injection (`web-csv-formula-injection`), HTTP parameter pollution (`web-http-parameter-pollution`), regular-expression denial of service (`apis-regex-denial-of-service`), SAML single sign-on assertion validation (`identity-saml-sso-assertions`), and a reference note on using public offensive-security corpora responsibly (`offensive-reference-corpora`).
+- `taint-slice` detects LDAP search-filter injection (`CWE-90`): request data concatenated into a python-ldap or ldap3 filter, or an ldapjs search filter. A value passed through an LDAP filter escaper is reported as review, not high.
+
+### Notes
+
+Each knowledge note synthesises the vulnerability class, its review signals, the defensive control and how to verify it, with primary sources (OWASP, MITRE CWE). No exploit payloads are reproduced; the corpora are cited as references.
+
+
+## 0.11.0 (2026-12-07)
+
+### Added
+
 - `authz-replay` runs opt-in differential authorization checks (`open-security-agent/authz-spec@1`) against a loopback server — or an exact `--authorized-host` for local container testing — and compares HTTP status, content type and body digests across an owner principal, an unauthenticated request and peer principals without echoing tokens or response bodies. Credentials come from named environment variables, never inline JSON. `--capture` evaluates pre-recorded responses offline (`authz-capture@1`). HTML SPA fallbacks returned against JSON endpoints are separated from unauthenticated access.
 - `public-response` reviews offline HTTP header captures or observes one `HEAD /` request against an operator-authorized public HTTPS hostname without following redirects (`open-security-agent/public-response@1`). `phase-summary` merges black-box, gray-box and white-box control inventories at a single revision (`phase-summary@1`); see [docs/pilots.md](docs/pilots.md).
 - `taint-slice` follows JavaScript and TypeScript calls across functions in the repository up to depth three, adds `nosql-injection` (`CWE-943`, `$where` and raw request-object filters in Python and JS/TS), and inspects `vm.runInContext` / `vm.runInNewContext` sandbox arguments.
