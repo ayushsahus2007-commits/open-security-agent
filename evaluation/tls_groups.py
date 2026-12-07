@@ -6,9 +6,13 @@ import os
 import selectors
 import statistics
 import subprocess
+import sys
 import tempfile
 import time
 from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from open_security_agent.crypto_evidence import inspect_handshake
 
 GROUPS = ("X25519", "X25519MLKEM768")
 ROUNDS = 20
@@ -29,6 +33,9 @@ def sample(directory, group, endpoint):
     agreed = re.search(r"^(?:Negotiated TLS1.3 group|Server Temp Key|Peer Temp Key): ([^,\s]+)", output, re.M)
     if not counts or not agreed or agreed[1].upper() != group.upper() or "Verify return code: 0 (ok)" not in output:
         raise ValueError(f"Could not confirm verified handshake and negotiated group for {group}")
+    normalized = inspect_handshake("openssl-sclient", output.encode("ascii", errors="replace"))
+    if normalized["negotiated_key_exchange"] != group or normalized["pqc_key_exchange_verified"] != (group == "X25519MLKEM768"):
+        raise ValueError(f"Evidence parser disagrees with the negotiated group for {group}")
     return elapsed, int(counts[1]), int(counts[2])
 
 

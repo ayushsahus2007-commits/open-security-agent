@@ -5,16 +5,16 @@
   "groups": {
     "X25519": {
       "samples": 20,
-      "median_process_ms": 4.223,
-      "p95_process_ms": 4.624,
-      "median_handshake_bytes_read": 778.0,
+      "median_process_ms": 4.468,
+      "p95_process_ms": 4.668,
+      "median_handshake_bytes_read": 779.0,
       "median_handshake_bytes_written": 320.0
     },
     "X25519MLKEM768": {
       "samples": 20,
-      "median_process_ms": 4.41,
-      "p95_process_ms": 5.68,
-      "median_handshake_bytes_read": 1876.0,
+      "median_process_ms": 4.497,
+      "p95_process_ms": 5.044,
+      "median_handshake_bytes_read": 1877.0,
       "median_handshake_bytes_written": 1496.0
     }
   }

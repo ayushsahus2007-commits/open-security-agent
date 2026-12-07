@@ -22,3 +22,9 @@ A ledger about one revision can be paired with unrelated manifests. Check the ha
 ## Post-quantum evidence
 
 Use the existing `crypto-inventory`, `cbom-triage`, `handshake-evidence` and `x509-evidence` commands for complementary views of the same deployment. Preserve their input hashes and distinguish declared algorithms from observed negotiation. [Repository comparison and validation](comparative-review.md)
+
+### Interpreting TLS and CBOM evidence
+
+For an uploaded testssl report, `offered_protocols` lists advertised versions. An explicit, unambiguous `negotiated_group` can support a key exchange classification. A supported-curves list and a certificate signature cannot establish the group the peers selected. Multiple endpoints require separate reports. The field `pqc_key_exchange_verified` describes the supplied transcript. Capture provenance, endpoint identity, certificate validation and coverage of other clients require their own evidence.
+
+For a CBOM, the importer traverses top-level and metadata component trees. An unrecognized asset with a supplier-declared NIST quantum level stays unclassified. Review the original declaration at the JSON pointer and verify the deployed configuration. Run `python evaluation/tls_groups.py` on Linux with OpenSSL 3.5 to compare real classical and hybrid negotiations and check the parser against both.

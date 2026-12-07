@@ -196,6 +196,23 @@ def _posture_for_sig(kind):
     }.get(kind, "unknown")
 
 
+def _selected_group(values):
+    """Accept one unambiguous key agreement label from selection fields only."""
+    labels = set()
+    for raw in values:
+        # OpenSSL may append a key size, and older versions prefix named curves with ECDH.
+        value = re.sub(r",\s*\d+\s+(?:bits?|bytes?)$", "", raw.strip(), flags=re.I)
+        value = re.sub(r"^ECDH,\s*", "", value, flags=re.I)
+        if value.lower() in ("sntrup761x25519-sha512@openssh.com", "curve25519-sha256@libssh.org"):
+            value = value.split("@", 1)[0]
+        kind, label = _declared_algorithm(value)
+        primitive = crypto_inventory.CBOM_META.get(label, (None,))[0]
+        if primitive not in ("kem", "key-agree") and label != "Elliptic curve":
+            return None
+        labels.add((kind, label, value.lower()))
+    return labels.pop()[1] if len(labels) == 1 else None
+
+
 def _parse_openssl_sclient(text):
     protocol = None
     cipher = None
@@ -209,9 +226,8 @@ def _parse_openssl_sclient(text):
     m = re.search(r"(?im)^\s*Cipher\s*:\s*([A-Za-z0-9_-]{3,80})\b", text)
     if m and m.group(1) not in ("0000", "(NONE)"):
         cipher = m.group(1)
-    m = re.search(r"(?im)^\s*(?:Negotiated TLS1\.3 group|Server Temp Key|Peer Temp Key)\s*:\s*([^\r\n]{1,120})", text)
-    if m:
-        kex_raw = m.group(1).strip()
+    groups = re.findall(r"(?im)^[ \t]*(?:Negotiated TLS1\.3 group|Server Temp Key|Peer Temp Key)[ \t]*:[ \t]*([^\r\n]*)", text)
+    kex_raw = _selected_group(groups)
     m = re.search(r"(?im)^\s*Peer signature type\s*:\s*([A-Za-z0-9_+-]{2,64})", text)
     if m:
         sig_raw = m.group(1).strip()
@@ -225,9 +241,8 @@ def _parse_ssh_verbose(text):
     kex_raw = None
     sig_raw = None
     cipher = None
-    m = re.search(r"(?im)kex:\s*algorithm:\s*([A-Za-z0-9@._+-]{3,80})", text)
-    if m:
-        kex_raw = m.group(1)
+    groups = re.findall(r"(?im)^(?:debug[123]:[ \t]*)?kex:[ \t]*algorithm:[ \t]*([^\r\n]*)", text)
+    kex_raw = _selected_group(groups)
     m = re.search(r"(?im)kex:\s*host key algorithm:\s*([A-Za-z0-9@._+-]{3,80})", text)
     if m:
         sig_raw = m.group(1)
@@ -243,6 +258,8 @@ def _parse_testssl_json(raw):
     if not isinstance(entries, list):
         raise ValueError("Expected testssl.sh JSON array or scanResult list")
     # Flatten nested scanResult blocks if present
+    if sum(isinstance(item, dict) and "id" not in item for item in entries) > 1:
+        raise ValueError("Supply a testssl report for one endpoint")
     rows = []
     for item in entries:
         if isinstance(item, dict) and "id" in item:
@@ -259,29 +276,35 @@ def _parse_testssl_json(raw):
     sig_raw = None
     key_bits = None
     warnings = []
-    for row in rows[:2000]:
+    if len(rows) > 2000:
+        raise ValueError("Too many testssl rows")
+    if len({(str(row.get("ip", "")), str(row.get("port", ""))) for row in rows}) > 1:
+        raise ValueError("Supply a testssl report for one endpoint")
+    groups = []
+    offered = set()
+    certificate_signatures = set()
+    for row in rows:
         rid = str(row.get("id", "")).lower()
         val = str(row.get("finding", ""))
+        if rid in ("tls1_2", "tls1_3") and val.lower().strip().split(" ", 1)[0] == "offered":
+            offered.add({"tls1_2": "TLSv1.2", "tls1_3": "TLSv1.3"}[rid])
+        if rid == "cert_signaturealgorithm":
+            _, label = _classify_name(val)
+            certificate_signatures.add(label)
         if rid in ("sslv2", "sslv3", "tls1", "tls1_1") and "offered" in val.lower() and "not offered" not in val.lower():
             warnings.append(f"legacy-protocol:{rid}")
-        elif rid == "tls1_3" and "offered" in val.lower() and "not offered" not in val.lower():
-            protocol = "TLSv1.3"
-        elif rid == "tls1_2" and protocol is None and "offered" in val.lower() and "not offered" not in val.lower():
-            protocol = "TLSv1.2"
-        elif "negotiated_cipher" in rid or rid == "cipher_order":
+        elif rid == "negotiated_cipher":
             m = re.search(r"\b(TLS_[A-Z0-9_]+|ECDHE-[A-Z0-9-]+|AES\d+-[A-Z0-9-]+)\b", val)
             if m:
                 cipher = m.group(1)
-        elif "kx" in rid or "group" in rid or "pfs_curves" in rid or "negotiated_group" in rid:
-            if kex_raw is None:
-                kex_raw = val[:160]
-        elif "cert_signaturealgorithm" in rid:
-            sig_raw = val[:80]
+        elif rid == "negotiated_group":
+            groups.append(val)
         elif "cert_keysize" in rid:
             m = re.search(r"\b(\d{3,5})\s*bit", val, re.I)
             if m:
                 key_bits = int(m.group(1))
-    return protocol, cipher, kex_raw, sig_raw, key_bits, sorted(set(warnings))
+    cert_sig = certificate_signatures.pop() if len(certificate_signatures) == 1 else None
+    return protocol, cipher, _selected_group(groups), sig_raw, key_bits, sorted(set(warnings)), sorted(offered), cert_sig
 
 
 def inspect_handshake(source, raw):
@@ -292,8 +315,9 @@ def inspect_handshake(source, raw):
         raise ValueError("Handshake evidence exceeds 2 MiB")
 
     warnings = []
+    offered, cert_sig = [], None
     if source == "testssl-json":
-        protocol, cipher, kex_raw, sig_raw, key_bits, warnings = _parse_testssl_json(raw)
+        protocol, cipher, kex_raw, sig_raw, key_bits, warnings, offered, cert_sig = _parse_testssl_json(raw)
     else:
         if b"\x00" in raw:
             raise ValueError("Text handshake evidence must not contain NUL bytes")
@@ -303,8 +327,10 @@ def inspect_handshake(source, raw):
         else:
             protocol, cipher, kex_raw, sig_raw, key_bits = _parse_ssh_verbose(text)
 
-    kex_kind, kex_label = _classify_name(kex_raw)
+    kex_kind, kex_label = _declared_algorithm(kex_raw) if kex_raw else (None, None)
     sig_kind, sig_label = _classify_name(sig_raw)
+    if sig_kind in ("post-quantum", "pre-standard-post-quantum") and crypto_inventory.CBOM_META[sig_label][0] != "signature":
+        sig_kind, sig_label = None, None
     cipher_kind, cipher_label = _classify_name(cipher)
 
     if protocol and protocol.lower() in ("sslv2", "sslv3", "tlsv1", "tlsv1.0", "tlsv1.1"):
@@ -325,6 +351,8 @@ def inspect_handshake(source, raw):
         "source": source,
         "source_sha256": hashlib.sha256(raw).hexdigest(),
         "protocol": protocol,
+        "offered_protocols": offered,
+        "certificate_signature_algorithm": cert_sig,
         "negotiated_key_exchange": kex_label,
         "key_exchange_posture": kex_posture,
         "signature_algorithm": sig_label,
