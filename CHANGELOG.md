@@ -1,15 +1,35 @@
 # Changelog
 
+## 0.8.1 (2026-12-07)
+
+### Fixed
+
+- **Honest, non-overclaiming verdicts across new tools**:
+  - `validate-findings` now rejects placeholder authorizers (`nobody`, `none`, `unknown`, etc.), requires valid ISO-8601 engagement windows (`<start>/<end>`), compares against UTC reference time (`--as-of` optional), and reports `declared-in-window` / `expired-window` / `future-window` instead of `verified`.
+  - `verify-workflow` fixes `KeyError` when `input_sha256s` is omitted, rejects trivial approval refs (`"x"`, `"approved"`), adds optional `--expected-head <sha256>` external anchoring (catching rewritten+rehashed histories as `head-mismatch`), and reports `chain-consistent-unsigned` (never `verified`) when unanchored.
+  - `skill-audit` renames `clean` to `no-heuristic-hits` (and `incomplete-scan` when files hit size/count limits) and removes the `references/` bypass to audit all text files (`references/`, `AGENTS.md`, `CLAUDE.md`, `.cursorrules`, scripts) plus flag unexpected bundled binaries.
+  - `pqc-plan` separates confirmed `crypto-misuse` / weak certs / weak handshakes (`classical-misuse-detected`) from unconfirmed lexical weak-hash candidates (so a single `MD5` cache hash no longer blocks PQC tier classification).
+- **`skill-audit` evasion and false-positive fixes**: added real hidden Unicode/bidi/tag detection (`hidden-unicode-control`), PowerShell cradles (`iwr | iex`, `-EncodedCommand`), shell process substitution (`bash <(curl ...)`), two-step download-then-execute (`staged-download-and-exec`), and fixed false positives on pinned `npx -y pkg@1.2.3` and JS `regex.exec()`.
+- **`sigma-check` SigmaHQ compatibility & resilience**: accepts hyphenated ATT&CK tactics (`attack.privilege-escalation`), software/group IDs (`attack.sXXXX`, `attack.gXXXX`), multi-document `action: global` YAML, correlation rules, parenthesized `(1 of them)`, pipe aggregations, and rule-level `S06` wildcard checks; catches `YAMLError` without crashing directory scans and skips non-Sigma files (`package.json`, `docker-compose.yml`) as `non-sigma`.
+- **`discover` recall, generated-stub filtering, and truncation honesty**: recognizes Express `app.get(...)`, NestJS, Go, Django, and Next.js routes; skips `generated-or-data` and protobuf/gRPC stubs (`*.pb.go`, `*_pb2_grpc.py`, `genproto/`, `DO NOT EDIT` headers); adds Shannon-style white-box `guard_counts` and `source_sink_files`; tracks full counts and sets `complete: false` + `truncated` flags whenever entry points, sinks, or files exceed limits.
+- **`soc-correlate` OCSF severity & entity spread**: fixes OCSF `severity_id: 99` ("Other") ranking below Low instead of above Critical, and implements real domain-separated SHA-256 target/source entity hashing with `distinct_targets`, `distinct_sources`, and `spread` (`single-target`, `multi-target`, `wide-spread`).
+- **Fixed broken external references**: corrected four NIST CSRC URLs (`sp/800/208`, `sp/800/115`, `sp/800/61/r3`, `sp/800/218`) and `FunnyWolf/agentic-soc-platform` in `docs/comparative-review.md`, and corrected the 0.8.0 changelog below to remove features that shipped in 0.8.1 rather than 0.8.0.
+
+### Changed
+
+- Sharpened Red Team (`agents/red.md`) with Strix-style multi-principal differential validation and root-cause deduplication, and Security Review (`agents/security-review.md`) with Shannon-style white-box source-to-guard-to-sink slicing.
+- Added comprehensive adversarial regression suite (`tests/test_v081_regressions.py`).
+
 ## 0.8.0 (2026-12-07)
 
 ### Added
 
 - `discover` Phase 0 offline repository fingerprinter (`open-security-agent/discovery@1` -> `assessment-input@1`) mapping stacks, HTTP/RPC/CLI entry points, sensitive sinks, and a Hypothesis Task Tree without reflecting source code or secrets.
-- `validate-findings` CLI and `validate_findings` MCP tool enforcing explicit authorization, concrete `source_to_sink` reachability, adversarial `disproof_attempt`, and zero confirmed severity on `needs-validation` findings.
+- `validate-findings` CLI and `validate_findings` MCP tool enforcing authorization fields, `entry_point`/`sink` locators, adversarial `disproof_attempt`, and zero confirmed severity on `needs-validation` findings.
 - `trivy`, `nuclei` (JSON array and JSONL), and `kubescape` normalizers in `scan` and the MCP server.
-- `skill-audit` static pre-install auditor for `SKILL.md`, `*.mdc`, plugin/MCP manifests, and bundled scripts detecting prompt overrides, hidden Unicode, download-and-execute chains, unpinned launchers, and credential exfiltration.
-- `sigma-check` CLI and `sigma_check` MCP tool validating Sigma YAML/JSON rules against `S01`–`S06` (metadata, logsource, condition/selection integrity, false positives, MITRE ATT&CK tags, and unbounded wildcard hazards).
-- `soc-correlate` (`soc_correlate` MCP) 15-minute Wazuh/Suricata/OCSF alert fusion using hashed entity keys, plus `verify-workflow` (`verify_workflow` MCP) hash-chained investigation ledger verification with staleness and human-approval gates.
+- `skill-audit` static pre-install auditor for `SKILL.md`, `*.mdc`, plugin/MCP manifests, and bundled scripts detecting prompt overrides, download-and-execute chains, unpinned launchers, and credential exfiltration.
+- `sigma-check` CLI and `sigma_check` MCP tool validating Sigma YAML/JSON rules against `S01`–`S06`.
+- `soc-correlate` (`soc_correlate` MCP) 15-minute Wazuh/Suricata/OCSF alert fusion, plus `verify-workflow` (`verify_workflow` MCP) hash-chained ledger checks.
 - `pqc-plan` five-wave NIST IR 8547 / UK NCSC / CNSA 2.0 post-quantum migration planner combining production CBOM, crypto misuse signals, handshake evidence, and X.509 horizons.
 - Six new indexed knowledge notes (142 total): `cryptography-pqc-side-channels-implementation`, `cryptography-pqc-tokens-jose-cose-pki`, `offensive-white-box-reachability-hypothesis-trees`, `ai-skill-and-plugin-supply-chain-auditing`, `detection-agentic-soc-alert-fusion-and-auto-defense`, and `foundations-agentic-engineering-tdd-and-graphs`.
 

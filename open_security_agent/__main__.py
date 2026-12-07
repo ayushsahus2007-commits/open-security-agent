@@ -161,6 +161,7 @@ def main():
     vfind = commands.add_parser("validate-findings", help="validate review-findings@1 ledger against proof, scope, and disproof gates")
     vfind.add_argument("findings")
     vfind.add_argument("--artifact", action="append", default=[], help="relative JSON evidence file, up to eight")
+    vfind.add_argument("--as-of", default=None, help="optional ISO-8601 UTC timestamp for window check")
     vfind.add_argument("--scope", type=Path, required=True)
     sk = commands.add_parser("skill-audit", help="audit AI skills, plugins, and MCP configs in a scoped directory")
     sk.add_argument("--scope", type=Path, required=True)
@@ -171,9 +172,10 @@ def main():
     soc.add_argument("source", choices=soc_fusion.SOURCES)
     soc.add_argument("report")
     soc.add_argument("--scope", type=Path, required=True)
-    wf = commands.add_parser("verify-workflow", help="verify hash-chain integrity, approval gates, and input freshness of a workflow run")
+    wf = commands.add_parser("verify-workflow", help="verify hash-chain consistency, optional external head anchor, approval refs, and input freshness")
     wf.add_argument("ledger")
     wf.add_argument("--artifact", action="append", default=[], help="relative input artifact file to verify freshness")
+    wf.add_argument("--expected-head", default=None, help="externally anchored 64-hex SHA-256 of the final step")
     wf.add_argument("--scope", type=Path, required=True)
     pqc = commands.add_parser("pqc-plan", help="build a 5-wave NIST IR 8547 / UK NCSC post-quantum migration plan")
     pqc.add_argument("--scope", type=Path, required=True)
@@ -272,13 +274,17 @@ def main():
             read_scoped(args.scope, args.pem, limit=crypto_evidence.MAX_PEM_BYTES), args.pem)
     elif args.command == "discover":
         report = discover.discover_repository(args.scope, max_files=args.max_files)
+        if not report["complete"]:
+            print("Incomplete discovery: " + ", ".join(
+                k for k, v in report.get("truncated", {}).items() if v
+            ) + " truncated. Narrow --scope or raise --max-files.", file=sys.stderr)
         data = (discover.to_assessment_inventory(report, revision=args.revision, mode=args.mode)
                 if args.emit_inventory else report)
     elif args.command == "validate-findings":
         if len(args.artifact) > assessment.MAX_ARTIFACTS:
             parser.error("Supply at most eight evidence documents")
         artifacts = [read_scoped(args.scope, name, limit=assessment.MAX_ARTIFACT_BYTES) for name in args.artifact]
-        data = findings_ledger.validate_findings(read_scoped(args.scope, args.findings), artifacts)
+        data = findings_ledger.validate_findings(read_scoped(args.scope, args.findings), artifacts, as_of=args.as_of)
     elif args.command == "skill-audit":
         data = skill_audit.audit_skills_directory(args.scope)
     elif args.command == "sigma-check":
@@ -292,7 +298,8 @@ def main():
             args.source, read_scoped(args.scope, args.report, limit=soc_fusion.MAX_BYTES))
     elif args.command == "verify-workflow":
         artifacts = [read_scoped(args.scope, name, limit=assessment.MAX_ARTIFACT_BYTES) for name in args.artifact]
-        data = soc_fusion.verify_workflow_ledger(read_scoped(args.scope, args.ledger), artifacts)
+        data = soc_fusion.verify_workflow_ledger(
+            read_scoped(args.scope, args.ledger), artifacts, expected_head_sha256=args.expected_head)
     elif args.command == "pqc-plan":
         hs_reports = [finding.parse(read_scoped(args.scope, name)) for name in args.handshake]
         x509_reports = [finding.parse(read_scoped(args.scope, name)) for name in args.x509]

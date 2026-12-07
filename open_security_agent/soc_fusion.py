@@ -1,15 +1,16 @@
-"""Agentic SOC alert fusion (Wazuh, Suricata, OCSF) and tamper-evident workflow ledger verification.
+"""Agentic SOC alert fusion (Wazuh, Suricata, OCSF) and hash-chained workflow ledger verification.
 
-Inspired by Vigil, AiSOC, agentic-soc, and LangGraph checkpointing: compresses raw alert streams
-into bounded investigation cases without echoing private IPs/usernames/payloads, and verifies
-hash-chained multi-agent execution ledgers with staleness and human-approval gates.
+Compresses raw JSONL alert streams into bounded 15-minute investigation cases with
+domain-separated hashed entity keys and target-spread counts (never echoing raw IPs,
+hostnames, or usernames), and verifies internal hash-chain consistency, optional external
+head anchoring, declared approval references, and input digest freshness.
 """
 import hashlib
 import json
 import re
 from datetime import datetime, timezone
 
-from . import assessment, coverage, finding
+from . import coverage, finding
 
 FUSION_SCHEMA = "open-security-agent/soc-fusion@1"
 WORKFLOW_INPUT_SCHEMA = "open-security-agent/workflow-run@1"
@@ -21,6 +22,9 @@ VALID_ROLES = frozenset({"red", "security-review", "yellow", "blue", "security-b
 ACTION_CLASSES = frozenset({"read-only", "edit-local", "containment", "active-test"})
 GATED_ACTIONS = frozenset({"containment", "active-test"})
 TECH_RE = re.compile(r"T\d{4}(?:\.\d{3})?")
+APPROVAL_REF_RE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._:/-]{7,127}\Z")
+# OCSF severity_id: 0=Unknown, 1=Info, 2=Low, 3=Medium, 4=High, 5=Critical, 6=Fatal, 99=Other
+OCSF_SEVERITY_MAP = {0: 0, 1: 2, 2: 4, 3: 6, 4: 8, 5: 10, 6: 12, 99: 1}
 
 
 def _bucket_15m(ts_text):
@@ -35,6 +39,32 @@ def _bucket_15m(ts_text):
         return "unknown-window"
 
 
+def _hash_entity(kind, value):
+    if not isinstance(value, (str, int)) or isinstance(value, bool):
+        return None
+    text = str(value).strip().lower()
+    if not text:
+        return None
+    return hashlib.sha256(f"osa-entity-v1:{kind}:{text}".encode("utf-8")).hexdigest()[:16]
+
+
+def _first_entity(kind, *candidates):
+    for cand in candidates:
+        hashed = _hash_entity(kind, cand)
+        if hashed is not None:
+            return hashed
+    return None
+
+
+def _nested_get(obj, *keys):
+    cur = obj
+    for key in keys:
+        if not isinstance(cur, dict):
+            return None
+        cur = cur.get(key)
+    return cur
+
+
 def _extract_alert(source, obj):
     if source == "wazuh":
         rule = finding.object_at(obj.get("rule") or {})
@@ -44,8 +74,18 @@ def _extract_alert(source, obj):
         sev = int(lvl) if isinstance(lvl, int) and not isinstance(lvl, bool) else 0
         mitre = rule.get("mitre") if isinstance(rule.get("mitre"), dict) else {}
         techs = [t for t in (mitre.get("id") or []) if isinstance(t, str) and TECH_RE.fullmatch(t)]
-        ts = obj.get("timestamp")
-        return rid, sev, techs, _bucket_15m(ts)
+        target = _first_entity(
+            "target",
+            _nested_get(obj, "agent", "id"),
+            _nested_get(obj, "agent", "name"),
+            _nested_get(obj, "data", "dstip"),
+        )
+        actor = _first_entity(
+            "source",
+            _nested_get(obj, "data", "srcip"),
+            _nested_get(obj, "data", "srcuser"),
+        )
+        return rid, sev, techs, _bucket_15m(obj.get("timestamp")), target, actor
 
     if source == "suricata":
         alert = finding.object_at(obj.get("alert") or {})
@@ -55,27 +95,55 @@ def _extract_alert(source, obj):
         sev = (4 - sev_raw) * 3 if isinstance(sev_raw, int) and 1 <= sev_raw <= 3 else 0
         cat = str(alert.get("category", ""))
         techs = TECH_RE.findall(cat)
-        return sid, sev, techs, _bucket_15m(obj.get("timestamp"))
+        target = _first_entity("target", obj.get("dest_ip"), obj.get("host"))
+        actor = _first_entity("source", obj.get("src_ip"))
+        return sid, sev, techs, _bucket_15m(obj.get("timestamp")), target, actor
 
     # OCSF Detection Finding
     finding_info = obj.get("finding_info") if isinstance(obj.get("finding_info"), dict) else {}
     uid = str(finding_info.get("uid") or obj.get("class_uid") or "ocsf-event")
     uid = uid if finding.TOKEN.fullmatch(uid) else "ocsf-event"
     sev_id = obj.get("severity_id")
-    sev = int(sev_id) * 2 if isinstance(sev_id, int) and not isinstance(sev_id, bool) else 0
+    sev = OCSF_SEVERITY_MAP.get(sev_id, 0) if isinstance(sev_id, int) and not isinstance(sev_id, bool) else 0
     techs = []
     for atk in obj.get("attacks") or []:
         if isinstance(atk, dict):
             tech = atk.get("technique")
             if isinstance(tech, dict) and isinstance(tech.get("uid"), str) and TECH_RE.fullmatch(tech["uid"]):
                 techs.append(tech["uid"])
+    target = _first_entity(
+        "target",
+        _nested_get(obj, "device", "uid"),
+        _nested_get(obj, "device", "hostname"),
+        _nested_get(obj, "device", "ip"),
+        _nested_get(obj, "dst_endpoint", "uid"),
+        _nested_get(obj, "dst_endpoint", "hostname"),
+        _nested_get(obj, "dst_endpoint", "ip"),
+    )
+    actor = _first_entity(
+        "source",
+        _nested_get(obj, "src_endpoint", "ip"),
+        _nested_get(obj, "src_endpoint", "hostname"),
+        _nested_get(obj, "actor", "user", "uid"),
+        _nested_get(obj, "actor", "user", "name"),
+    )
     ts = obj.get("time_dt") or obj.get("time")
     ts_str = ts if isinstance(ts, str) else None
-    return uid, sev, techs, _bucket_15m(ts_str)
+    return uid, sev, techs, _bucket_15m(ts_str), target, actor
+
+
+def _spread_label(distinct_targets):
+    if distinct_targets == 0:
+        return "unknown-target"
+    if distinct_targets == 1:
+        return "single-target"
+    if distinct_targets < 10:
+        return "multi-target"
+    return "wide-spread"
 
 
 def fuse_alerts(source, raw):
-    """Deduplicate and cluster JSONL SOC alerts into bounded investigation cases."""
+    """Deduplicate and cluster JSONL SOC alerts into bounded investigation cases with entity spread."""
     if source not in SOURCES:
         raise ValueError(f"Unsupported SOC source {source!r}. Choose from: {', '.join(SOURCES)}")
     if len(raw) > MAX_BYTES:
@@ -91,7 +159,7 @@ def fuse_alerts(source, raw):
             continue
         obj = finding.object_at(json.loads(line, object_pairs_hook=finding.unique_fields))
         raw_count += 1
-        rid, sev, techs, window = _extract_alert(source, obj)
+        rid, sev, techs, window, target_hash, source_hash = _extract_alert(source, obj)
         tech_key = tuple(sorted(set(techs)))
         key = (window, rid, tech_key)
         bucket = clusters.setdefault(key, {
@@ -101,13 +169,32 @@ def fuse_alerts(source, raw):
             "alert_count": 0,
             "max_severity": 0,
             "sample_lines": [],
+            "_targets": set(),
+            "_sources": set(),
         })
         bucket["alert_count"] += 1
         bucket["max_severity"] = max(bucket["max_severity"], sev)
+        if target_hash is not None:
+            bucket["_targets"].add(target_hash)
+        if source_hash is not None:
+            bucket["_sources"].add(source_hash)
         if len(bucket["sample_lines"]) < 10:
             bucket["sample_lines"].append(number)
 
-    cases = sorted(clusters.values(), key=lambda c: (-c["max_severity"], -c["alert_count"], c["window_15m"], c["rule_id"]))
+    finalized = []
+    for bucket in clusters.values():
+        targets = bucket.pop("_targets")
+        sources = bucket.pop("_sources")
+        bucket["distinct_targets"] = len(targets)
+        bucket["distinct_sources"] = len(sources)
+        bucket["spread"] = _spread_label(len(targets))
+        bucket["target_entity_hashes"] = sorted(targets)[:10]
+        finalized.append(bucket)
+
+    cases = sorted(
+        finalized,
+        key=lambda c: (-c["max_severity"], -c["distinct_targets"], -c["alert_count"], c["window_15m"], c["rule_id"]),
+    )
     truncated = len(cases) > MAX_CASES
     cases = cases[:MAX_CASES]
     ratio = round(raw_count / len(cases), 2) if cases else 0.0
@@ -122,9 +209,21 @@ def fuse_alerts(source, raw):
         "truncated": truncated,
         "containment_requires_human_approval": True,
         "cases": cases,
-        "basis": "Deterministic 15-minute rule/technique fusion over supplied JSONL alerts. "
-                 "Omits IPs, hostnames, usernames, and raw event payloads.",
+        "basis": "Deterministic 15-minute rule/technique fusion over supplied JSONL alerts with domain-separated "
+                 "SHA-256 entity hashes and target-spread counts. Omits raw IPs, hostnames, usernames, and payloads.",
     }
+
+
+def _valid_approval_ref(ref):
+    if not isinstance(ref, str) or not APPROVAL_REF_RE.fullmatch(ref):
+        return False
+    if not any(sep in ref for sep in ("-", "_", ":", "/")):
+        return False
+    if not any(ch.isdigit() for ch in ref):
+        return False
+    if len(set(ref.lower())) < 4:
+        return False
+    return True
 
 
 def compute_step_hash(step):
@@ -133,15 +232,19 @@ def compute_step_hash(step):
         "step_id": step["step_id"],
         "role": step["role"],
         "action_class": step["action_class"],
-        "input_sha256s": sorted(step["input_sha256s"]),
-        "prev_step_sha256": step["prev_step_sha256"],
+        "input_sha256s": sorted(step.get("input_sha256s") or []),
+        "prev_step_sha256": step.get("prev_step_sha256"),
         "human_approval_ref": step.get("human_approval_ref"),
     }
     return hashlib.sha256(json.dumps(canonical, sort_keys=True, separators=(",", ":")).encode("utf-8")).hexdigest()
 
 
-def verify_workflow_ledger(raw, artifacts=()):
-    """Verify hash-chain integrity, input freshness, and human-approval gates on a workflow-run@1 ledger."""
+def verify_workflow_ledger(raw, artifacts=(), *, expected_head_sha256=None):
+    """Check hash-chain consistency, optional external head anchor, approval refs, and input freshness."""
+    if expected_head_sha256 is not None:
+        if not isinstance(expected_head_sha256, str) or not finding.DIGEST.fullmatch(expected_head_sha256):
+            raise ValueError("expected_head_sha256 must be a 64-character lowercase SHA-256 hex digest")
+
     data = finding.object_at(finding.parse(raw))
     if data.get("schema") != WORKFLOW_INPUT_SCHEMA:
         raise ValueError(f"Expected {WORKFLOW_INPUT_SCHEMA}")
@@ -158,6 +261,7 @@ def verify_workflow_ledger(raw, artifacts=()):
     stale_steps = []
     unapproved_steps = []
     checked_steps = []
+    head_sha256 = None
 
     for index, raw_step in enumerate(steps):
         step = finding.object_at(raw_step)
@@ -181,11 +285,12 @@ def verify_workflow_ledger(raw, artifacts=()):
         if not hash_ok:
             chain_valid = False
         expected_prev = recorded_hash
+        head_sha256 = recorded_hash
 
         approval_ref = step.get("human_approval_ref")
         approval_ok = True
         if action in GATED_ACTIONS:
-            if not isinstance(approval_ref, str) or not finding.TOKEN.fullmatch(approval_ref):
+            if not _valid_approval_ref(approval_ref):
                 approval_ok = False
                 unapproved_steps.append(sid)
 
@@ -207,24 +312,33 @@ def verify_workflow_ledger(raw, artifacts=()):
             "input_freshness": fresh,
         })
 
+    head_matched = (expected_head_sha256 is not None and head_sha256 == expected_head_sha256)
     if not chain_valid:
-        verdict = "tampered-chain"
+        verdict = "broken-chain"
+    elif expected_head_sha256 is not None and not head_matched:
+        verdict = "head-mismatch"
     elif unapproved_steps:
-        verdict = "blocked-missing-approval"
+        verdict = "blocked-invalid-approval"
     elif stale_steps:
         verdict = "stale-inputs"
+    elif expected_head_sha256 is not None:
+        verdict = "head-anchored-consistent"
     else:
-        verdict = "verified"
+        verdict = "chain-consistent-unsigned"
 
     return {
         "schema": WORKFLOW_OUT_SCHEMA,
         "revision": revision,
         "ledger_sha256": hashlib.sha256(raw).hexdigest(),
+        "head_sha256": head_sha256,
+        "head_anchored": expected_head_sha256 is not None,
         "step_count": len(checked_steps),
         "chain_valid": chain_valid,
         "verdict": verdict,
         "stale_steps": stale_steps,
         "unapproved_steps": unapproved_steps,
         "steps": checked_steps,
-        "basis": "Verifies SHA-256 hash chaining, human-approval gates on gated actions, and input digest freshness.",
+        "basis": "Checks internal SHA-256 link consistency, structured approval reference format, and supplied "
+                 "artifact digests. Without --expected-head from an external store, a rewritten file with "
+                 "recomputed hashes remains internally consistent and unsigned.",
     }

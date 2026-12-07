@@ -12,5 +12,5 @@ Use the assessment evidence check to distinguish missing artifacts and pointers.
 
 Check that the review covered cryptography and post-quantum readiness. A ledger that leaves this area unreviewed with no stated reason is incomplete.
 
-Run `validate-findings` on the candidate ledger before sign-off and reject any finding that lacks a recorded `disproof_attempt`, concrete `source_to_sink` reachability, or explicit authorization. Verify that `pqc-plan` was executed whenever asymmetric cryptography or certificates are in scope.
+Follow a Shannon-style white-box verification discipline for Security Review: reopen `discover`'s `source_sink_files` and `guard_counts`, trace untrusted input backward and forward across entry point -> auth middleware / schema validation -> transform -> sink, and reject any candidate whose taint is neutralized by upstream guards or lacks an end-to-end reachable path ("no reachable path, no confirmed finding"). Run `validate-findings` on the candidate ledger before sign-off and reject any finding that lacks a recorded `disproof_attempt`, concrete `entry_point`/`sink` locators, or an active ISO-8601 engagement window. Verify that `pqc-plan` was executed whenever asymmetric cryptography or certificates are in scope.
 """

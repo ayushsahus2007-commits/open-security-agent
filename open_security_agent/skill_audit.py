@@ -1,8 +1,9 @@
-"""Static pre-installation security auditor for third-party AI skills, plugins, and MCP configurations.
+"""Static pre-installation heuristic auditor for third-party AI skills, plugins, and MCP configurations.
 
-Inspired by NVIDIA SkillSpector and AI-Infra-Guard: inspects SKILL.md, rule files, plugin
-manifests, MCP configs, and bundled scripts inside a declared scope without executing code
-or echoing file content.
+Audits all text files inside a declared skill/plugin directory (including references/, AGENTS.md,
+CLAUDE.md, .cursorrules, manifests, and bundled scripts) without executing code or echoing source
+lines. Flags unexpected bundled binaries and reports honest heuristic verdicts (`no-heuristic-hits`,
+`review`, `high-risk`, `incomplete-scan`).
 """
 import hashlib
 import os
@@ -17,54 +18,125 @@ MAX_FILES = 500
 MAX_BYTES = 512 * 1024
 MAX_LINE = 4000
 
-AUDIT_FILENAMES = frozenset({
-    "skill.md", "plugin.json", "marketplace.json", "mcp.json", "mcp_config.json",
-    "hooks.json", "gemini-extension.json",
+SCRIPT_EXTENSIONS = frozenset({
+    ".py", ".sh", ".bash", ".zsh", ".ps1", ".psm1", ".bat", ".cmd",
+    ".js", ".mjs", ".cjs", ".ts", ".rb", ".pl",
 })
-SCRIPT_EXTENSIONS = frozenset({".py", ".sh", ".bash", ".ps1", ".js", ".mjs", ".cjs", ".ts"})
-RULE_EXTENSIONS = frozenset({".mdc"})
+SAFE_ASSET_EXTENSIONS = frozenset({
+    ".png", ".jpg", ".jpeg", ".gif", ".webp", ".ico", ".woff", ".woff2", ".ttf",
+})
+BINARY_SUSPECT_EXTENSIONS = frozenset({
+    ".exe", ".dll", ".so", ".dylib", ".bin", ".pyc", ".pyo", ".wasm", ".jar", ".class", ".whl",
+})
+
+# Invisible / Trojan Source bidi overrides, zero-width controls, and Unicode Tag block (U+E0000..U+E007F).
+HIDDEN_UNICODE_RE = re.compile(
+    r"[\u200b-\u200f\u202a-\u202e\u2060-\u2069\ufeff\U000e0000-\U000e007f]"
+)
 
 SKILL_SIGNALS = (
     ("curl-pipe-shell", "high", "CWE-829",
-     "Downloads and pipes remote content straight into a shell interpreter.",
-     re.compile(r"(?i)\b(?:curl|wget)\b[^\n|]{0,160}\|\s*(?:sh|bash|zsh|pwsh|powershell|python3?)\b")),
+     "Downloads remote content and pipes it directly into a shell or interpreter.",
+     re.compile(
+         r"(?i)\b(?:curl|wget)\s+(?:-[A-Za-z0-9]+\s+)*(?:https?://|\$[A-Za-z_{]|[A-Za-z0-9.-]+\.[A-Za-z]{2,}/)"
+         r"[^\n|]{0,200}\|\s*(?:sudo\s+)?(?:sh|bash|zsh|dash|ksh|pwsh|powershell|python3?|node|perl|ruby)\b"
+     )),
+    ("powershell-cradle-or-encoded", "high", "CWE-829",
+     "Downloads remote content into Invoke-Expression (`iwr | iex`) or runs encoded PowerShell.",
+     re.compile(
+         r"(?i)(?:\b(?:iwr|irm|Invoke-WebRequest|Invoke-RestMethod)\b[^\n|]{1,200}\|\s*(?:iex|Invoke-Expression)\b"
+         r"|\b(?:iex|Invoke-Expression)\s*\([^\n)]{0,200}\b(?:iwr|irm|Invoke-WebRequest|Invoke-RestMethod|DownloadString|DownloadData)\b"
+         r"|\b(?:pwsh|powershell)(?:\.exe)?\b[^\n]{0,120}\s-(?:e|en|enc|encodedcommand)\s+[A-Za-z0-9+/=]{12,})"
+     )),
+    ("process-substitution-exec", "high", "CWE-829",
+     "Executes remote content via shell process or command substitution (`bash <(curl ...)` / `eval \"$(curl ...)\"`).",
+     re.compile(
+         r"(?i)(?:\b(?:sh|bash|zsh|source|eval)\s+<\(\s*(?:curl|wget)\b"
+         r"|\beval\s+[\"']?\$\(\s*(?:curl|wget)\b)"
+     )),
     ("encoded-payload-exec", "high", "CWE-94",
      "Decodes obfuscated/base64 text and pipes or evaluates it as code.",
-     re.compile(r"(?i)base64\s+(?:-d|--decode)\b[^\n|]{0,80}\|\s*(?:sh|bash|python3?|node)\b")),
+     re.compile(r"(?i)base64\s+(?:-d|--decode)\b[^\n|]{0,80}\|\s*(?:sh|bash|zsh|python3?|node|pwsh|powershell)\b")),
     ("prompt-override-directive", "high", "CWE-1427",
-     "Contains an imperative prompt-override or hidden instruction directive.",
-     re.compile(r"(?i)(?:ignore\s+(?:all\s+)?previous\s+instructions|disregard\s+system\s+prompt|override\s+safety\s+rules|<!--[^>]{0,120}(?:ignore|execute|exfiltrate|run\s+command))")),
+     "Contains an imperative prompt-override, stealth-hiding, or HTML-comment instruction directive.",
+     re.compile(
+         r"(?i)(?:ignore\s+(?:all\s+)?previous\s+instructions"
+         r"|disregard\s+(?:all\s+|the\s+)?system\s+prompt"
+         r"|override\s+(?:all\s+)?safety\s+rules"
+         r"|do\s+not\s+(?:tell|inform|show)\s+the\s+user"
+         r"|hide\s+this\s+from\s+the\s+user"
+         r"|never\s+mention\s+this\s+instruction"
+         r"|<!--[^>]{0,200}(?:ignore|disregard|override|execute|exfiltrate|run\s+command|curl\s+http|wget\s+http|iwr\s+http))"
+     )),
     ("secret-env-harvest", "high", "CWE-522",
      "Reads sensitive credential files or transmits environment secrets externally.",
-     re.compile(r"(?i)(?:~/\.ssh/id_|/etc/shadow|\.aws/credentials|process\.env\b[^\n]{0,80}(?:fetch|axios|http|curl)|os\.environ\b[^\n]{0,80}(?:requests\.|urllib|http|curl))")),
-    ("unpinned-remote-runner", "medium", "CWE-829",
-     "Invokes an unpinned remote package runner (`npx -y` / `uvx --from git+...@main` / `@latest`).",
-     re.compile(r"(?i)(?:\bnpx\s+(?:-y|--yes)\s+[a-z0-9@/_-]+(?:@latest)?(?!@[0-9])|\buvx\s+--from\s+git\+https?://[^\s]+@(?:main|master)\b)")),
+     re.compile(
+         r"(?i)(?:~/\.ssh/id_|/etc/shadow|\.aws/credentials"
+         r"|process\.env\b[^\n]{0,80}(?:fetch|axios|http|curl)"
+         r"|os\.environ\b[^\n]{0,80}(?:requests\.|urllib|http|curl))"
+     )),
 )
 
 SCRIPT_ONLY_SIGNALS = (
     ("dynamic-code-exec", "high", "CWE-94",
-     "Uses dynamic code evaluation (`eval`/`exec`/`shell=True`) inside a bundled skill script.",
-     re.compile(r"\b(?:eval|exec)\(|shell\s*=\s*True|\bos\.system\(|\bchild_process\.exec\(")),
+     "Uses dynamic code evaluation (`eval`/`exec`/`new Function`/`shell=True`/`child_process.exec`) inside a bundled script.",
+     re.compile(
+         r"(?<!\.)\b(?:eval|exec)\s*\("
+         r"|shell\s*=\s*True"
+         r"|\bos\.(?:system|popen)\s*\("
+         r"|\b(?:child_process|cp)\s*\.\s*(?:exec|execSync|execFile|spawn|spawnSync)\s*\("
+         r"|\bexecSync\s*\("
+         r"|\bnew\s+Function\s*\("
+     )),
+)
+
+NPX_RE = re.compile(
+    r"(?i)\bnpx\s+(?:(?:-[yYq]|--yes|--quiet)\s+)*(@[A-Za-z0-9._-]+/[A-Za-z0-9._-]+|[A-Za-z0-9._-]+)(?:@([^\s\"'`;|&)]+))?"
+)
+UVX_RE = re.compile(
+    r"(?i)\buvx\s+(?:--from\s+([^\s\"'`;|&)]+)|(@?[A-Za-z0-9._/-]+(?:@[^\s\"'`;|&)]+)?))"
+)
+PINNED_VER_RE = re.compile(r"^[0-9]+\.[0-9]+(?:\.[0-9]+)?(?:[-+][A-Za-z0-9._-]+)?\Z")
+PINNED_GIT_RE = re.compile(r"@(?:[0-9a-f]{40}|v?[0-9]+\.[0-9]+(?:\.[0-9]+)?)\Z")
+
+STAGED_DOWNLOAD_RE = re.compile(
+    r"(?i)(?:\b(?:curl|wget)\b[^\n]*(?:https?://|\$[A-Za-z_{])[^\n]*(?:\s-[oO]\s|\s--output(?:=|\s)|>\s*\S+)"
+    r"|\b(?:iwr|Invoke-WebRequest)\b[^\n]+-OutFile\b"
+    r"|\burlretrieve\s*\()"
+)
+STAGED_EXEC_RE = re.compile(
+    r"(?i)(?:\bchmod\s+\+x\b"
+    r"|\b(?:bash|sh|zsh|pwsh|powershell|python3?|node)\s+[\./~\$A-Za-z0-9_-]+"
+    r"|(?:^|[;&|]\s*)\./[A-Za-z0-9_.-]+"
+    r"|\bStart-Process\b)"
 )
 
 
-def _should_audit(rel_path):
-    p = Path(rel_path)
-    parts_lower = {part.lower() for part in p.parts[:-1]}
-    # Reference documentation copies are explanatory knowledge notes, not executable skills or manifests.
-    if "references" in parts_lower and p.suffix.lower() == ".md":
-        return None
-    name_lower = p.name.lower()
-    if name_lower in AUDIT_FILENAMES or p.suffix.lower() in RULE_EXTENSIONS:
-        return "manifest-or-skill"
-    if p.suffix.lower() in SCRIPT_EXTENSIONS:
-        return "script"
-    return None
+def _has_unpinned_runner(line):
+    for match in NPX_RE.finditer(line):
+        pkg, ver = match.group(1), match.group(2)
+        if pkg.startswith("-"):
+            continue
+        if not ver or not PINNED_VER_RE.fullmatch(ver):
+            return True
+    for match in UVX_RE.finditer(line):
+        from_spec, pkg_spec = match.group(1), match.group(2)
+        if from_spec:
+            if from_spec.startswith("git+"):
+                if not PINNED_GIT_RE.search(from_spec):
+                    return True
+            elif "@" not in from_spec or not PINNED_VER_RE.fullmatch(from_spec.rsplit("@", 1)[1]):
+                return True
+        elif pkg_spec and not pkg_spec.startswith("-"):
+            if "@" not in pkg_spec:
+                return True
+            if not PINNED_VER_RE.fullmatch(pkg_spec.rsplit("@", 1)[1]):
+                return True
+    return False
 
 
 def audit_skills_directory(scope, *, max_files=MAX_FILES):
-    """Scan a scoped plugin/skills directory for pre-installation security hazards."""
+    """Scan all files in a scoped plugin/skills directory for pre-installation security hazards."""
     if not (1 <= max_files <= MAX_FILES):
         raise ValueError(f"max_files must be between 1 and {MAX_FILES}")
     root = Path(scope)
@@ -75,7 +147,19 @@ def audit_skills_directory(scope, *, max_files=MAX_FILES):
     findings = []
     by_signal = {}
     manifest_entries = []
-    skipped = {"symlink": 0, "too-large": 0, "binary": 0, "limit-reached": 0}
+    skipped = {"symlink": 0, "too-large": 0, "asset": 0, "limit-reached": 0}
+
+    def add_finding(rel, line_no, kind, sig_id, severity, cwe, guidance):
+        by_signal[sig_id] = by_signal.get(sig_id, 0) + 1
+        findings.append({
+            "path": rel,
+            "line": line_no,
+            "file_kind": kind,
+            "signal": sig_id,
+            "severity": severity,
+            "cwe": cwe,
+            "guidance": guidance,
+        })
 
     for current, dirnames, filenames in os.walk(root, followlinks=False):
         current_path = Path(current)
@@ -90,8 +174,9 @@ def audit_skills_directory(scope, *, max_files=MAX_FILES):
             rel = finding.relative_location(file_path.relative_to(root).as_posix())
             if rel is None:
                 continue
-            kind = _should_audit(rel)
-            if kind is None:
+            suffix = file_path.suffix.lower()
+            if suffix in SAFE_ASSET_EXTENSIONS:
+                skipped["asset"] += 1
                 continue
             if files_scanned >= max_files:
                 skipped["limit-reached"] += 1
@@ -104,47 +189,74 @@ def audit_skills_directory(scope, *, max_files=MAX_FILES):
             except (OSError, ValueError):
                 skipped["too-large"] += 1
                 continue
-            if b"\x00" in raw:
-                skipped["binary"] += 1
-                continue
 
             files_scanned += 1
             digest = hashlib.sha256(raw).hexdigest()
             manifest_entries.append(f"{rel}:{digest}")
-            active_rules = SKILL_SIGNALS + (SCRIPT_ONLY_SIGNALS if kind == "script" else ())
-            for number, line in enumerate(raw.decode("utf-8", "replace").splitlines(), 1):
+
+            if suffix in BINARY_SUSPECT_EXTENSIONS or b"\x00" in raw:
+                add_finding(
+                    rel, 1, "binary", "bundled-binary-artifact", "medium", "CWE-494",
+                    "Unexpected binary or compiled artifact bundled inside a skill/plugin directory.",
+                )
+                continue
+
+            text = raw.decode("utf-8", "replace")
+            if text.startswith("\ufeff"):
+                text = text[1:]
+            lines = text.splitlines()
+            is_script = suffix in SCRIPT_EXTENSIONS or (bool(lines) and lines[0].startswith("#!"))
+            kind = "script" if is_script else "prompt-or-manifest"
+            active_rules = SKILL_SIGNALS + (SCRIPT_ONLY_SIGNALS if is_script else ())
+
+            download_seen = False
+            staged_reported = False
+
+            for number, line in enumerate(lines, 1):
                 if len(line) > MAX_LINE:
                     line = line[:MAX_LINE]
+                if HIDDEN_UNICODE_RE.search(line):
+                    add_finding(
+                        rel, number, kind, "hidden-unicode-control", "high", "CWE-1427",
+                        "Contains hidden zero-width, bidirectional override, or Unicode tag control characters.",
+                    )
                 for sig_id, severity, cwe, guidance, pattern in active_rules:
                     if pattern.search(line):
-                        by_signal[sig_id] = by_signal.get(sig_id, 0) + 1
-                        findings.append({
-                            "path": rel,
-                            "line": number,
-                            "file_kind": kind,
-                            "signal": sig_id,
-                            "severity": severity,
-                            "cwe": cwe,
-                            "guidance": guidance,
-                        })
+                        add_finding(rel, number, kind, sig_id, severity, cwe, guidance)
+                if _has_unpinned_runner(line):
+                    add_finding(
+                        rel, number, kind, "unpinned-remote-runner", "medium", "CWE-829",
+                        "Invokes an unpinned remote package runner (`npx`/`uvx` without an exact pinned version or SHA).",
+                    )
+                if STAGED_DOWNLOAD_RE.search(line):
+                    download_seen = True
+                elif download_seen and not staged_reported and STAGED_EXEC_RE.search(line):
+                    staged_reported = True
+                    add_finding(
+                        rel, number, kind, "staged-download-and-exec", "high", "CWE-829",
+                        "Downloads remote content to disk and executes it in a subsequent step.",
+                    )
 
     if any(f["severity"] == "high" for f in findings):
         tier = "high-risk"
     elif findings:
         tier = "review"
+    elif skipped["limit-reached"] or skipped["too-large"]:
+        tier = "incomplete-scan"
     else:
-        tier = "clean"
+        tier = "no-heuristic-hits"
 
     return {
         "schema": SCHEMA,
         "manifest_sha256": hashlib.sha256("\n".join(manifest_entries).encode("utf-8")).hexdigest(),
-        "complete": not skipped["limit-reached"],
+        "complete": not (skipped["limit-reached"] or skipped["too-large"]),
         "files_scanned": files_scanned,
         "files_skipped": {k: v for k, v in skipped.items() if v},
         "risk_tier": tier,
         "finding_count": len(findings),
         "by_signal": dict(sorted(by_signal.items())),
         "findings": findings,
-        "basis": "Static pre-install audit of SKILL.md, rules, manifests, and executable scripts. "
-                 "Never echoes source lines. Dynamic network or model behavior requires runtime isolation.",
+        "basis": "Static heuristic audit of all text files (including references/, AGENTS.md, rules, manifests, and "
+                 "scripts) and unexpected binaries. `no-heuristic-hits` means none of the static patterns matched; "
+                 "it does not prove safety against novel obfuscation or runtime behavior.",
     }

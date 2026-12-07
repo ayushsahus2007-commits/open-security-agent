@@ -183,12 +183,16 @@ def final_report(ledger_json: str, artifacts_json: list[str], manifest_pair: lis
 
 
 @app.tool(structured_output=True)
-def validate_findings(findings_json: str, artifacts_json: list[str] | None = None) -> dict[str, Any]:
-    """Validate review-findings@1 against authorization, source-to-sink, no-speculative-severity, and disproof rules."""
+def validate_findings(
+    findings_json: str,
+    artifacts_json: list[str] | None = None,
+    as_of: str | None = None,
+) -> dict[str, Any]:
+    """Validate review-findings@1 against declared authorization windows, source-to-sink, and disproof rules."""
     if len(findings_json) > finding.MAX_BYTES:
         raise ValueError("Findings ledger exceeds 8 MiB")
     arts = [item.encode("utf-8") for item in (artifacts_json or [])[:assessment.MAX_ARTIFACTS]]
-    return findings_ledger.validate_findings(findings_json.encode("utf-8"), arts)
+    return findings_ledger.validate_findings(findings_json.encode("utf-8"), arts, as_of=as_of)
 
 
 @app.tool(structured_output=True)
@@ -208,12 +212,17 @@ def soc_correlate(source: Literal["wazuh", "suricata", "ocsf"], export_jsonl: st
 
 
 @app.tool(structured_output=True)
-def verify_workflow(ledger_json: str, artifacts_json: list[str] | None = None) -> dict[str, Any]:
-    """Verify hash-chain integrity, human approval gates, and input freshness of a workflow-run@1 ledger."""
+def verify_workflow(
+    ledger_json: str,
+    artifacts_json: list[str] | None = None,
+    expected_head_sha256: str | None = None,
+) -> dict[str, Any]:
+    """Verify hash-chain consistency, optional external head anchor, approval refs, and input freshness."""
     if len(ledger_json) > finding.MAX_BYTES:
         raise ValueError("Workflow ledger exceeds 8 MiB")
     arts = [item.encode("utf-8") for item in (artifacts_json or [])[:assessment.MAX_ARTIFACTS]]
-    return soc_fusion.verify_workflow_ledger(ledger_json.encode("utf-8"), arts)
+    return soc_fusion.verify_workflow_ledger(
+        ledger_json.encode("utf-8"), arts, expected_head_sha256=expected_head_sha256)
 
 
 @app.resource("open-security-agent://notes/{article_id}", name="legacy-article", mime_type="text/markdown")

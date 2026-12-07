@@ -3,7 +3,7 @@
 Combines production crypto_inventory, crypto_misuse signals, optional normalized handshake-evidence@1
 transcripts, and optional x509-evidence@1 certificate reports into 5 ordered migration waves.
 """
-from . import crypto_evidence, crypto_inventory, crypto_misuse
+from . import crypto_evidence, crypto_inventory
 
 SCHEMA = "open-security-agent/pqc-migration-plan@1"
 KEX_ALGS = frozenset({"X25519", "ECDH", "Diffie-Hellman", "RSA", "ElGamal", "Elliptic curve"})
@@ -14,11 +14,14 @@ def build_pqc_plan(scope, *, handshake_reports=(), x509_reports=(), max_files=20
     """Produce a 5-wave post-quantum readiness and migration plan for a scoped repository."""
     inv = crypto_inventory.inventory_directory(scope, max_files=max_files, production_only=True)
 
-    wave_0 = []  # Immediate: classical misuse & classically weak algorithms
+    wave_0 = []  # Immediate: classical misuse & lexical classically-weak candidates to verify
     wave_1 = []  # Priority 1 (by 2030/2031): HNDL key establishment
     wave_2 = []  # Priority 2: Pre-standard Kyber/Dilithium/SPHINCS+ & liboqs prototyping
     wave_3 = []  # Priority 3 (by 2035): Classical signatures & certs valid past 2030/2035
     wave_4 = []  # Priority 4: Runtime / library PQC version floors
+
+    confirmed_misuse_count = 0
+    weak_primitive_candidate_count = 0
 
     for file_entry in inv["files"]:
         path = file_entry["path"]
@@ -27,7 +30,13 @@ def build_pqc_plan(scope, *, handshake_reports=(), x509_reports=(), max_files=20
             alg = cand["algorithm"]
             item = {"path": path, "line": cand["line"], "algorithm": alg, "class": cls}
             if cls == "classically-weak":
-                wave_0.append(item)
+                weak_primitive_candidate_count += 1
+                wave_0.append({
+                    "path": path,
+                    "line": cand["line"],
+                    "algorithm": alg,
+                    "class": "classically-weak-candidate",
+                })
             elif cls == "pre-standard-post-quantum":
                 wave_2.append(item)
             elif cls == "quantum-vulnerable":
@@ -38,6 +47,7 @@ def build_pqc_plan(scope, *, handshake_reports=(), x509_reports=(), max_files=20
         for mis in file_entry.get("misuse_signals", []):
             if "signal" not in mis:
                 continue
+            confirmed_misuse_count += 1
             wave_0.append({
                 "path": path,
                 "line": mis.get("line"),
@@ -74,6 +84,7 @@ def build_pqc_plan(scope, *, handshake_reports=(), x509_reports=(), max_files=20
             })
         for warn in hs.get("warnings", []):
             if warn.startswith(("legacy-protocol:", "weak-cipher:", "short-rsa-key")):
+                confirmed_misuse_count += 1
                 wave_0.append({"source": hs.get("source"), "warning": warn, "class": "handshake-weakness"})
 
     certs_past_2035 = 0
@@ -82,6 +93,7 @@ def build_pqc_plan(scope, *, handshake_reports=(), x509_reports=(), max_files=20
             raise ValueError(f"Expected {crypto_evidence.X509_SCHEMA} in x509_reports[{idx}]")
         for cert in cert_report.get("certificates", []):
             if cert.get("pqc_status") == "classically-weak":
+                confirmed_misuse_count += 1
                 wave_0.append({
                     "cert_sha256": cert.get("cert_sha256"),
                     "signature_algorithm": cert.get("signature_algorithm"),
@@ -101,16 +113,20 @@ def build_pqc_plan(scope, *, handshake_reports=(), x509_reports=(), max_files=20
                 })
 
     has_pqc_in_code = any(k in inv["by_class"] for k in ("post-quantum", "hybrid-key-exchange", "hybrid-signature"))
-    if wave_0:
-        tier = "blocked-classical-misuse"
+    if confirmed_misuse_count > 0:
+        tier = "classical-misuse-detected"
     elif wave_1 or wave_2 or certs_past_2035 > 0:
         tier = "migration-required"
     elif verified_pqc_handshakes > 0 and not wave_3 and not wave_4:
-        tier = "pqc-verified"
+        tier = "pqc-handshake-evidenced"
     elif has_pqc_in_code or verified_pqc_handshakes > 0:
         tier = "hybrid-transition"
+    elif wave_3 or wave_4:
+        tier = "migration-required"
+    elif weak_primitive_candidate_count > 0:
+        tier = "weak-primitives-to-review"
     else:
-        tier = "migration-required" if (wave_3 or wave_4) else "no-asymmetric-detected"
+        tier = "no-asymmetric-detected"
 
     return {
         "schema": SCHEMA,
@@ -118,6 +134,8 @@ def build_pqc_plan(scope, *, handshake_reports=(), x509_reports=(), max_files=20
         "complete": inv["complete"],
         "files_scanned": inv["files_scanned"],
         "readiness_tier": tier,
+        "confirmed_misuse_count": confirmed_misuse_count,
+        "weak_primitive_candidate_count": weak_primitive_candidate_count,
         "verified_pqc_handshakes": verified_pqc_handshakes,
         "standards_alignment": ["NIST IR 8547 (2030/2035)", "FIPS 203/204/205", "UK NCSC (2028/2031/2035)", "NSA CNSA 2.0"],
         "wave_counts": {
@@ -135,5 +153,6 @@ def build_pqc_plan(scope, *, handshake_reports=(), x509_reports=(), max_files=20
             "wave_4_runtime_upgrades": wave_4[:200],
         },
         "basis": "Combines production-only repository cryptographic inventory, misuse signals, and optional normalized "
-                 "handshake/X.509 reports. Confirm runtime protocol negotiation and vendor KMS roadmaps separately.",
+                 "handshake/X.509 reports. Lexical weak-hash candidates (e.g. MD5 cache keys) are listed for call-site "
+                 "review without triggering classical-misuse-detected.",
     }

@@ -38,7 +38,7 @@ Audit CI pipelines to confirm every security check runs deterministically offlin
 
 ## Primary references
 
-- [NIST SP 800-218, Secure Software Development Framework (SSDF)](https://csrc.nist.gov/pubs/sp/800-218/final)
+- [NIST SP 800-218, Secure Software Development Framework (SSDF)](https://csrc.nist.gov/pubs/sp/800/218/final)
 - [OWASP Top 10 for LLM Applications 2025: LLM06 Excessive Agency](https://genai.owasp.org/llm-top-10/)
 - [MITRE CWE-693: Protection Mechanism Failure](https://cwe.mitre.org/data/definitions/693.html)
 - [MITRE CWE-269: Improper Privilege Management](https://cwe.mitre.org/data/definitions/269.html)

@@ -43,7 +43,7 @@ tags:
             "level": "medium",
             "logsource": {},
             "detection": {
-                "selection": {"CommandLine": "*secret*"},
+                "selection": {"CommandLine": "*x*"},
                 "unused_sel": {"Image": "cmd.exe"},
                 "condition": "selection and missing_ref",
             },
@@ -101,14 +101,19 @@ class SocFusionAndWorkflowLedgerTest(unittest.TestCase):
         s2["step_sha256"] = soc_fusion.compute_step_hash(s2)
         ledger = {"schema": "open-security-agent/workflow-run@1", "revision": "v1", "steps": [s1, s2]}
         ok = soc_fusion.verify_workflow_ledger(json.dumps(ledger).encode("utf-8"), [art])
-        self.assertEqual(ok["verdict"], "verified")
+        self.assertEqual(ok["verdict"], "chain-consistent-unsigned")
         self.assertTrue(ok["chain_valid"])
+
+        anchored = soc_fusion.verify_workflow_ledger(
+            json.dumps(ledger).encode("utf-8"), [art], expected_head_sha256=s2["step_sha256"]
+        )
+        self.assertEqual(anchored["verdict"], "head-anchored-consistent")
 
         # Changed artifact -> stale-inputs
         stale = soc_fusion.verify_workflow_ledger(json.dumps(ledger).encode("utf-8"), [b'{"revision":"v2"}'])
         self.assertEqual(stale["verdict"], "stale-inputs")
 
-        # Missing human_approval_ref on containment -> blocked-missing-approval
+        # Missing human_approval_ref on containment -> blocked-invalid-approval
         s2_unapproved = dict(s2)
         del s2_unapproved["human_approval_ref"]
         s2_unapproved["step_sha256"] = soc_fusion.compute_step_hash(s2_unapproved)
@@ -116,7 +121,7 @@ class SocFusionAndWorkflowLedgerTest(unittest.TestCase):
             json.dumps({"schema": "open-security-agent/workflow-run@1", "revision": "v1", "steps": [s1, s2_unapproved]}).encode(),
             [art],
         )
-        self.assertEqual(blocked["verdict"], "blocked-missing-approval")
+        self.assertEqual(blocked["verdict"], "blocked-invalid-approval")
 
 
 class PqcMigrationPlanTest(unittest.TestCase):
@@ -128,7 +133,7 @@ class PqcMigrationPlanTest(unittest.TestCase):
             (root / "go.mod").write_text("module demo\n\ngo 1.22\n", encoding="utf-8")
 
             plan = pqc_readiness.build_pqc_plan(root)
-            self.assertEqual(plan["readiness_tier"], "blocked-classical-misuse")
+            self.assertEqual(plan["readiness_tier"], "classical-misuse-detected")
             self.assertGreater(plan["wave_counts"]["wave_0_immediate_misuse_and_broken"], 0)
             self.assertGreater(plan["wave_counts"]["wave_1_hndl_key_exchange_by_2030"], 0)
             self.assertGreater(plan["wave_counts"]["wave_2_pre_standard_and_prototyping"], 0)
@@ -140,7 +145,7 @@ class PqcMigrationPlanTest(unittest.TestCase):
             (root / "src" / "tls.conf").write_text("groups = X25519MLKEM768;\n", encoding="utf-8")
             hs = crypto_evidence.inspect_handshake("openssl-sclient", (ROOT / "examples/crypto/tls-handshake.txt").read_bytes())
             clean = pqc_readiness.build_pqc_plan(root, handshake_reports=[hs])
-            self.assertEqual(clean["readiness_tier"], "pqc-verified")
+            self.assertEqual(clean["readiness_tier"], "pqc-handshake-evidenced")
             self.assertEqual(clean["verified_pqc_handshakes"], 1)
 
     def test_cli_discover_and_pqc_plan(self):

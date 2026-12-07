@@ -9,8 +9,8 @@
   "top3": 91,
   "negative": 3,
   "empty_as_expected": 3,
-  "median_ms": 0.064,
-  "p95_ms": 0.089,
+  "median_ms": 0.067,
+  "p95_ms": 0.093,
   "results": {
     "TNS listener": [
       "networking-oracle-listener"
@@ -185,7 +185,8 @@
       "supply-chain-release-integrity-dependency-cooldowns"
     ],
     "request smuggling": [
-      "web-request-smuggling"
+      "web-request-smuggling",
+      "ai-skill-and-plugin-supply-chain-auditing"
     ],
     "TLS certificate lifecycle": [
       "cryptography-tls-configuration-certificate-lifecycle"
@@ -335,7 +336,7 @@
     "pre-install auditing SKILL.md MCP plugins": [
       "ai-skill-and-plugin-supply-chain-auditing"
     ],
-    "OCSF alert fusion tamper-evident containment": [
+    "OCSF alert fusion hash-chained containment": [
       "detection-agentic-soc-alert-fusion-and-auto-defense"
     ],
     "spec-first Red-Green-Refactor state graphs ratchets": [
@@ -345,8 +346,8 @@
   "cited_retrieval": {
     "profile": "Warm cited retrieval, limit 3, includes article reads and SHA-256 verification",
     "queries_timed": 300,
-    "median_ms": 0.462,
-    "p95_ms": 0.955,
+    "median_ms": 0.444,
+    "p95_ms": 0.972,
     "positive": 11,
     "strict_top1": 4,
     "cited_top1": 11,

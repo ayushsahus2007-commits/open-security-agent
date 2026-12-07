@@ -26,7 +26,7 @@ Run `python3 -m open_security_agent crypto-inventory <repo>` and `python3 -m ope
 - [FIPS 203, Module-Lattice-Based Key-Encapsulation Mechanism Standard](https://csrc.nist.gov/pubs/fips/203/final)
 - [FIPS 204, Module-Lattice-Based Digital Signature Standard](https://csrc.nist.gov/pubs/fips/204/final)
 - [FIPS 205, Stateless Hash-Based Digital Signature Standard](https://csrc.nist.gov/pubs/fips/205/final)
-- [NIST SP 800-208, Recommendation for Stateful Hash-Based Signature Schemes](https://csrc.nist.gov/pubs/sp/800-208/final)
+- [NIST SP 800-208, Recommendation for Stateful Hash-Based Signature Schemes](https://csrc.nist.gov/pubs/sp/800/208/final)
 - [KyberSlash: Exploiting secret-dependent division timings in Kyber implementations](https://kyberslash.cr.yp.to/)
 - [Open Quantum Safe liboqs security guidance](https://github.com/open-quantum-safe/liboqs/blob/main/SECURITY.md)
 - [MITRE CWE-208: Observable Timing Discrepancy](https://cwe.mitre.org/data/definitions/208.html)

@@ -16,4 +16,4 @@ description: "Validate approved corrections and separately assess detection cove
 - [Timelines from disk, memory, and logs](references/forensics-timeline.md)
 - [Residual risk reports, retests and coverage metrics](references/governance-evidence-reporting.md)
 - [Ransomware resilience and incident response](references/detection-ransomware-resilience-incident-response.md)
-- [Agentic SOC triage: OCSF alert fusion, tamper-evident ledgers and human-gated containment](references/detection-agentic-soc-alert-fusion-and-auto-defense.md)
+- [Agentic SOC triage: OCSF alert fusion, hash-chained ledgers and human-gated containment](references/detection-agentic-soc-alert-fusion-and-auto-defense.md)

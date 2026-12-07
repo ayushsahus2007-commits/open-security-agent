@@ -30,7 +30,7 @@ Automated code reviews and autonomous pentest agents routinely drown engineering
 
 ## Defensive pattern
 
-Begin every authorized engagement with `python3 -m open_security_agent discover <repo>` to build an offline, deterministic inventory of stacks, HTTP/RPC/CLI entry points, sensitive sinks (`sql_sink`, `command_sink`, `ssrf_sink`, `deserialization_sink`, `template_sink`, `path_sink`, `auth_surface`, `crypto_surface`), and an initial Hypothesis Task Tree. Expand each hypothesis by tracing the concrete source-to-sink path (entry point -> middleware/auth guard -> parser/transform -> sink) and recording the exact file and line evidence. Before any finding enters the final report, run a mandatory adversarial disproof check: actively look for framework auto-escaping, parameter binding, RBAC/ABAC enforcement, or dead-code unreachability that falsifies the claim. Enforce the report gate with `python3 -m open_security_agent validate-findings <ledger.json>` so `confirmed` findings require explicit authorization, a non-empty `source_to_sink` path, and a recorded `disproof_attempt`, while `needs-validation` items are forbidden from carrying a confirmed severity rating.
+Begin every authorized engagement with `python3 -m open_security_agent discover --scope <repo>` to build an offline, deterministic inventory of stacks, HTTP/RPC/CLI entry points, sensitive sinks, white-box guards (`auth-guard`, `schema-validation`, `rate-limit-or-csrf`), `source_sink_files`, and an initial Hypothesis Task Tree. For **white-box review** (Shannon-style call-chain slicing), trace each candidate backward and forward across entry point -> middleware/auth guard -> schema validation -> transform -> sink and discard any static hit neutralized by upstream controls ("no reachable path, no confirmed finding"). For **Red Team validation** (Strix-style differential verification), test surviving hypotheses across distinct principal classes (unauthenticated, low-privilege tenant A, peer tenant B, admin), chain cross-boundary primitives, and deduplicate findings by shared enforcement-point root cause rather than filing per-route duplicates. Enforce the report gate with `python3 -m open_security_agent validate-findings <ledger.json> --scope <dir>` so `confirmed` findings carry a non-placeholder authorizer, an ISO-8601 engagement window, `entry_point`/`sink` locators, and a recorded `disproof_attempt`, while `needs-validation` items are forbidden from carrying a confirmed severity rating.
 
 ## Verification
 
@@ -40,6 +40,6 @@ Execute `python3 -m open_security_agent discover <repo> --inventory-out inventor
 
 - [OWASP Web Security Testing Guide (WSTG) v4.2](https://owasp.org/www-project-web-security-testing-guide/)
 - [OWASP Application Security Verification Standard (ASVS) 5.0](https://owasp.org/www-project-application-security-verification-standard/)
-- [NIST SP 800-115, Technical Guide to Information Security Testing and Assessment](https://csrc.nist.gov/pubs/sp/800-115/final)
+- [NIST SP 800-115, Technical Guide to Information Security Testing and Assessment](https://csrc.nist.gov/pubs/sp/800/115/final)
 - [MITRE CWE-863: Incorrect Authorization](https://cwe.mitre.org/data/definitions/863.html)
 - [MITRE CWE-918: Server-Side Request Forgery](https://cwe.mitre.org/data/definitions/918.html)

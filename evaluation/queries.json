@@ -368,7 +368,7 @@
     "ai-skill-and-plugin-supply-chain-auditing"
   ],
   [
-    "OCSF alert fusion tamper-evident containment",
+    "OCSF alert fusion hash-chained containment",
     "detection-agentic-soc-alert-fusion-and-auto-defense"
   ],
   [
