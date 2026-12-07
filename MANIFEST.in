@@ -1,5 +1,5 @@
 include plugin.json gemini-extension.json AGENTS.md CLAUDE.md GEMINI.md
-include assets/catalog.sqlite
+include assets/catalog.sqlite examples/final-report.md
 recursive-include architecture *.md
 recursive-include knowledge *.md
 recursive-include examples *.json *.jsonl *.html *.sarif *.py *.txt

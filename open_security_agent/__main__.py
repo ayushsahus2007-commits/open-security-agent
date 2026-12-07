@@ -8,7 +8,7 @@ import tempfile
 from contextlib import closing
 from pathlib import Path
 
-from . import assessment, catalog, coverage, crypto_evidence, crypto_inventory, finding, installer, manifests, secret_scan, telemetry
+from . import assessment, catalog, coverage, crypto_evidence, crypto_inventory, final_report, finding, installer, manifests, secret_scan, telemetry
 from .inputs import read_bounded, read_scoped
 from .aws import triage_aws
 from .review import PROFILES, audit, audit_cluster, compare, retest_cluster_manifests, retest_manifests
@@ -114,6 +114,12 @@ def main():
     proof.add_argument("inventory")
     proof.add_argument("--artifact", action="append", default=[], help="relative JSON file, repeat for up to eight")
     proof.add_argument("--scope", type=Path, required=True)
+    handoff = commands.add_parser("final-report", help="verify ledger references and generate a final review handoff")
+    handoff.add_argument("ledger")
+    handoff.add_argument("--artifact", action="append", default=[], help="original JSON evidence, up to eight files")
+    handoff.add_argument("--scope", type=Path, required=True)
+    handoff.add_argument("--retest-manifests", nargs=2, metavar=("BEFORE", "AFTER"), help="run local Kubernetes policy on a pair")
+    handoff.add_argument("--format", choices=("json", "markdown"), default="json")
     alerts = commands.add_parser("telemetry-summary", help="summarize a scoped Wazuh or Suricata alert export")
     alerts.add_argument("source", choices=telemetry.SOURCES)
     alerts.add_argument("report")
@@ -189,11 +195,18 @@ def main():
     elif args.command == "assessment-plan":
         with closing(database()) as db:
             data = assessment.plan(db, read_scoped(args.scope, args.inventory))
-    elif args.command == "verify-assessment":
+    elif args.command in ("verify-assessment", "final-report"):
         if len(args.artifact) > assessment.MAX_ARTIFACTS:
             parser.error("Supply at most eight evidence documents")
         artifacts = [read_scoped(args.scope, name, limit=assessment.MAX_ARTIFACT_BYTES) for name in args.artifact]
-        data = assessment.verify_evidence(read_scoped(args.scope, args.inventory), artifacts)
+        if args.command == "verify-assessment":
+            data = assessment.verify_evidence(read_scoped(args.scope, args.inventory), artifacts)
+        else:
+            pair = [read_scoped(args.scope, name) for name in args.retest_manifests] if args.retest_manifests else None
+            data = final_report.assemble(read_scoped(args.scope, args.ledger), artifacts, pair)
+            if args.format == "markdown":
+                print(final_report.markdown(data))
+                return
     elif args.command == "telemetry-summary":
         data = telemetry.summarize(args.source, read_scoped(args.scope, args.report, limit=telemetry.MAX_BYTES))
     elif args.command == "crypto-inventory":

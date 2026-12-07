@@ -54,6 +54,10 @@ The mascots represent eight roles your coding agent can use during a review.
 </tr>
 </table>
 
+## Final security report
+
+Generate the handoff in Markdown or JSON. It lists reviewed areas, missing evidence and next actions. Supply a before/after Kubernetes workload pair to include the executed retest. [Sample report](examples/final-report.md) · [Commands](docs/security-handoff.md) · [Comparative review](docs/comparative-review.md)
+
 ## Review coverage
 
 Run `python3 -m open_security_agent coverage` to see built-in checks, supported report imports, and review areas. A scoped coverage ledger makes pending, omitted and out-of-scope areas visible. Coverage describes the reviewed revision and available evidence. An empty findings list says nothing about omitted work. See the [coverage guide](docs/defensive-coverage.md).
@@ -193,7 +197,7 @@ uvx open-security-agent@0.7.0 demo
 
 | Layer | What ships | What you get |
 | --- | --- | --- |
-| [Knowledge](knowledge/) | 115 technical notes in English across web, APIs, identity, data, cloud, containers, cryptography, AI/LLM, supply chain, detection and other domains | A searchable section, file hash, CWE mappings and primary sources |
+| [Knowledge](knowledge/) | 118 technical notes in English across web, APIs, identity, data, cloud, containers, cryptography, AI/LLM, supply chain, detection and other domains | A searchable section, file hash, CWE mappings and primary sources |
 | [Architecture](architecture/) | Seven original guides and decisions, including the adaptive end-to-end assessment workflow | Worked cases for discovery-to-retest workflow, tenant jobs, policy adapters, approval independence, tool permissions and monitoring |
 | [Skills](skills/) | Eight portable specialties (starting with Phase 0 discovery) plus a project entry point | Fingerprint any software stack and load the review methods relevant to the change |
 | [Agents](agents/) | Red, Blue, Yellow, Purple, Orange, Green, Security Review and Security Builder | Scoped handoffs from evidence to change ownership |

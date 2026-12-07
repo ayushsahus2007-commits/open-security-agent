@@ -31,6 +31,7 @@ def evaluate():
                 durations.append((time.perf_counter_ns()-start)/1e6)
         context_cases = json.loads((ROOT / "evaluation/retrieval-cases.json").read_text())
         context_results = []
+        cited_durations = []
         for query, domain, expected, expected_mode in context_cases:
             strict = search(db, query, 1, domain)
             cited = retrieve(db, query, 1, domain)
@@ -39,6 +40,13 @@ def evaluate():
                 "strict": strict[0]["id"] if strict else None,
                 "retrieved": cited["notes"][0]["id"] if cited["notes"] else None, "mode": cited["mode"],
             })
+        for iteration in range(21):
+            for query, domain, _, _ in context_cases:
+                start = time.perf_counter_ns()
+                retrieve(db, query, 3, domain)
+                if iteration:
+                    cited_durations.append((time.perf_counter_ns() - start) / 1e6)
+    cited_durations.sort()
     durations.sort()
     context_positives = [case for case in context_results if case["expected"] is not None]
     context_negatives = [case for case in context_results if case["expected"] is None]
@@ -51,6 +59,10 @@ def evaluate():
             "median_ms":round(statistics.median(durations),3),
             "p95_ms":round(durations[math.ceil(.95*len(durations))-1],3),"results":results,
             "cited_retrieval": {
+                "profile": "Warm cited retrieval, limit 3, includes article reads and SHA-256 verification",
+                "queries_timed": len(cited_durations),
+                "median_ms": round(statistics.median(cited_durations), 3),
+                "p95_ms": round(cited_durations[math.ceil(.95 * len(cited_durations)) - 1], 3),
                 "positive": len(context_positives),
                 "strict_top1": sum(row["strict"] == row["expected"] for row in context_positives),
                 "cited_top1": sum(row["retrieved"] == row["expected"] for row in context_positives),

@@ -85,7 +85,9 @@ def _read_windows(root, path, limit):
         # The checks above ran before the open. Ask the system where the opened handle
         # really points, so a directory swapped in between cannot redirect the read.
         opened = _final_path(source.fileno())
-        if opened is not None and os.path.commonpath([base, opened]) != base:
+        if opened is None:
+            raise ValueError("Could not verify the final path of the opened file")
+        if os.path.commonpath([base, opened]) != base:
             raise ValueError("Scoped input resolved outside the declared input root")
         return bounded(source, limit)
 

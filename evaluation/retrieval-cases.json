@@ -8,5 +8,8 @@
   ["SQL injection", "web", "web-sql-injection", "exact"],
   ["What is a Saturnian patisserie recipe for moon frosting?", null, null, "no-match"],
   ["How do I assess WebSocket authentication on a Kubernetes rollout?", "cryptography", null, "no-match"],
-  ["Can you check the security report evidence?", null, null, "no-match"]
+  ["Can you check the security report evidence?", null, null, "no-match"],
+  ["workflow checkpoint approval freshness", "ai", "ai-workflow-checkpoint", "exact"],
+  ["hybrid TLS handshake benchmark", "cryptography", "cryptography-pqc-rollout", "exact"],
+  ["quantum teleportation weather forecast", "cryptography", null, "no-match"]
 ]

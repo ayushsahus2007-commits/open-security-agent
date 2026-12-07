@@ -15,6 +15,8 @@ from open_security_agent.__main__ import database
 from open_security_agent.catalog import catalog, read_article, retrieve, search
 from open_security_agent.legacy_names import ARTICLES
 
+from open_security_agent import final_report as reports
+
 app = MCPServer("open-security-agent-knowledge")
 
 
@@ -164,6 +166,19 @@ def x509_evidence(pem_text: str) -> dict[str, Any]:
     if len(pem_text) > crypto_evidence.MAX_PEM_BYTES:
         raise ValueError("X.509 PEM input exceeds 512 KiB")
     return crypto_evidence.inspect_x509_pem(pem_text.encode("utf-8"))
+
+
+@app.tool(structured_output=True)
+def final_report(ledger_json: str, artifacts_json: list[str], manifest_pair: list[str] | None = None) -> dict[str, Any]:
+    """Return verified reference states, outstanding review areas and next actions."""
+    if len(ledger_json) > finding.MAX_BYTES or len(artifacts_json) > assessment.MAX_ARTIFACTS or any(
+        len(item) > assessment.MAX_ARTIFACT_BYTES for item in artifacts_json
+    ):
+        raise ValueError("Ledger or evidence documents exceed input limits")
+    if manifest_pair is not None and (len(manifest_pair) != 2 or any(len(item) > finding.MAX_BYTES for item in manifest_pair)):
+        raise ValueError("Supply a pair of manifests of at most 8 MiB each")
+    pair = [item.encode("utf-8") for item in manifest_pair] if manifest_pair is not None else None
+    return reports.assemble(ledger_json.encode("utf-8"), [item.encode("utf-8") for item in artifacts_json], pair)
 
 
 @app.resource("open-security-agent://notes/{article_id}", name="legacy-article", mime_type="text/markdown")

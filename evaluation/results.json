@@ -1,16 +1,16 @@
 {
   "profile": "warm FTS only, one process, top 3, 20 repetitions",
-  "python": "3.13.15",
-  "sqlite": "3.50.4",
-  "index_bytes": 1150976,
+  "python": "3.12.16",
+  "sqlite": "3.53.1",
+  "index_bytes": 1159168,
   "queries_timed": 1500,
   "positive": 72,
   "top1": 72,
   "top3": 72,
   "negative": 3,
   "empty_as_expected": 3,
-  "median_ms": 0.064,
-  "p95_ms": 0.107,
+  "median_ms": 0.023,
+  "p95_ms": 0.034,
   "results": {
     "TNS listener": [
       "networking-oracle-listener"
@@ -270,11 +270,15 @@
     ]
   },
   "cited_retrieval": {
-    "positive": 7,
-    "strict_top1": 1,
-    "cited_top1": 7,
-    "negative": 3,
-    "abstained": 3,
+    "profile": "Warm cited retrieval, limit 3, includes article reads and SHA-256 verification",
+    "queries_timed": 260,
+    "median_ms": 0.15,
+    "p95_ms": 0.443,
+    "positive": 9,
+    "strict_top1": 3,
+    "cited_top1": 9,
+    "negative": 4,
+    "abstained": 4,
     "cases": [
       {
         "query": "How can I validate Sigma logsource on our backend with synthetic records?",
@@ -360,6 +364,33 @@
       {
         "query": "Can you check the security report evidence?",
         "domain": null,
+        "expected": null,
+        "expected_mode": "no-match",
+        "strict": null,
+        "retrieved": null,
+        "mode": "no-match"
+      },
+      {
+        "query": "workflow checkpoint approval freshness",
+        "domain": "ai",
+        "expected": "ai-workflow-checkpoint",
+        "expected_mode": "exact",
+        "strict": "ai-workflow-checkpoint",
+        "retrieved": "ai-workflow-checkpoint",
+        "mode": "exact"
+      },
+      {
+        "query": "hybrid TLS handshake benchmark",
+        "domain": "cryptography",
+        "expected": "cryptography-pqc-rollout",
+        "expected_mode": "exact",
+        "strict": "cryptography-pqc-rollout",
+        "retrieved": "cryptography-pqc-rollout",
+        "mode": "exact"
+      },
+      {
+        "query": "quantum teleportation weather forecast",
+        "domain": "cryptography",
         "expected": null,
         "expected_mode": "no-match",
         "strict": null,

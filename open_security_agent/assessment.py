@@ -138,11 +138,10 @@ def invalid_constant(_value):
     raise ValueError("Non-standard JSON constant")
 
 
-def verify_evidence(inventory, artifacts):
-    """Check exact bytes and JSON pointers in owner-supplied evidence documents."""
+def evidence_documents(artifacts):
+    """Index bounded JSON documents by their exact byte digest, retaining invalid document status."""
     if len(artifacts) > MAX_ARTIFACTS or any(len(raw) > MAX_ARTIFACT_BYTES for raw in artifacts):
         raise ValueError("Supply at most eight evidence documents of at most 512 KiB each")
-    data, _ = validated_inventory(inventory)
     by_hash = {}
     invalid = set()
     for raw in artifacts:
@@ -151,18 +150,29 @@ def verify_evidence(inventory, artifacts):
             by_hash[digest] = json.loads(raw, object_pairs_hook=unique_fields, parse_constant=invalid_constant)
         except (ValueError, RecursionError):
             invalid.add(digest)
+    return by_hash, invalid
+
+
+def reference_state(documents, ref):
+    by_hash, invalid = documents
+    digest = ref["sha256"]
+    if digest in invalid:
+        return "invalid-document"
+    if digest not in by_hash:
+        return "missing-document"
+    if not pointer_exists(by_hash[digest], ref["pointer"]):
+        return "missing-pointer"
+    return "verified-reference"
+
+
+def verify_evidence(inventory, artifacts):
+    """Check exact bytes and JSON pointers in owner-supplied evidence documents."""
+    data, _ = validated_inventory(inventory)
+    documents = evidence_documents(artifacts)
     results = []
     for index, surface in enumerate(data["surfaces"]):
         for ref_index, ref in enumerate(surface["artifacts"]):
-            digest = ref["sha256"]
-            if digest in invalid:
-                state = "invalid-document"
-            elif digest not in by_hash:
-                state = "missing-document"
-            elif not pointer_exists(by_hash[digest], ref["pointer"]):
-                state = "missing-pointer"
-            else:
-                state = "verified-reference"
+            state = reference_state(documents, ref)
             results.append({"surface": surface["id"], "kind": ref["kind"], "state": state,
                             "inventory_pointer": f"/surfaces/{index}/artifacts/{ref_index}"})
     return {"schema": "open-security-agent/assessment-evidence@1",

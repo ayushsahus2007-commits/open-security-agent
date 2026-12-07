@@ -3,6 +3,7 @@ import hashlib
 import json
 import re
 import unicodedata
+from functools import lru_cache
 from pathlib import Path
 
 from .legacy_names import ARTICLES, DOMAINS
@@ -14,7 +15,7 @@ QUESTION_WORDS = frozenset(
     "can could do does i is it me my please should tell want we what when where which would you use".split()
 )
 GENERIC_TERMS = frozenset(
-    "actual assess assessment check control data document evidence finding report review security test tool tools validate".split()
+    "actual assess assessment check control data document evidence finding report review security test tool tools validate note".split()
 )
 ALIASES = {"cookies": "cookie", "sessions": "session", "sessoes": "session", "sessao": "session",
            "tenants": "tenant", "k8s": "kubernetes", "arquitetura": "architecture", "fronteiras": "boundaries",
@@ -103,13 +104,10 @@ def read_article(data):
     return raw.decode("utf-8")
 
 
-def cited_note(db, note_id, *, focus=()):
-    """Read a bounded, hash-verified passage from a bundled article."""
-    row = db.execute("SELECT * FROM cards WHERE id = ?", (ARTICLES.get(note_id, note_id),)).fetchone()
-    if row is None:
-        raise ValueError(f"No catalog article for {note_id}")
-    data = card(row)
-    lines = read_article(data).splitlines()
+@lru_cache(maxsize=64)
+def article_sections(verified_text):
+    """Reuse tokenized sections only after the caller has verified the current bytes."""
+    lines = verified_text.splitlines()
     headings = [(i, line.lstrip("# ")) for i, line in enumerate(lines)
                 if line.startswith(("# ", "## "))]
     sections = []
@@ -118,16 +116,29 @@ def cited_note(db, note_id, *, focus=()):
         paragraph = " ".join(line.strip() for line in lines[index + 1:end]
                              if line.strip() and not line.startswith(("- [", "Origin in ")))
         if paragraph:
-            sections.append((index, heading, paragraph))
+            sections.append((index, heading, paragraph, frozenset(terms(heading + " " + paragraph))))
+    if not sections and headings:
+        index, heading = headings[0]
+        sections.append((index, heading, "", frozenset()))
+    return tuple(sections)
+
+
+def cited_note(db, note_id, *, focus=()):
+    """Read a bounded, hash-verified passage from a bundled article."""
+    row = db.execute("SELECT * FROM cards WHERE id = ?", (ARTICLES.get(note_id, note_id),)).fetchone()
+    if row is None:
+        raise ValueError(f"No catalog article for {note_id}")
+    data = card(row)
     focus = set(focus)
+    sections = article_sections(read_article(data))
     if sections:
-        index, heading, excerpt = max(
-            sections, key=lambda section: (len(focus.intersection(terms(section[1] + " " + section[2]))),
+        index, heading, excerpt, _ = max(
+            sections, key=lambda section: (len(focus.intersection(section[3])),
                                            any(word in section[1].lower() for word in
                                                ("verification", "retest", "evidence", "technical overview"))),
         )
     else:
-        index, heading, excerpt = (headings[0][0] if headings else 0, data["title"], "")
+        index, heading, excerpt = 0, data["title"], ""
     return {**data, "heading": heading, "line": index + 1, "excerpt": excerpt[:600],
             "trust": "reference-only"}
 
@@ -139,7 +150,7 @@ def retrieve(db, query, limit=3, domain=None):
     tokens = list(dict.fromkeys(token for token in terms(query) if token not in QUESTION_WORDS))
     if len(tokens) > 32:
         raise ValueError("Retrieve with at most 32 distinct search terms")
-    anchors = set(tokens) - GENERIC_TERMS
+    anchors = set(tokens) - GENERIC_TERMS - {"if", "have", "just", "our"}
     if not anchors:
         return {"mode": "no-match", "notes": []}
     matches = search(db, " ".join(tokens), limit, domain)
@@ -158,10 +169,11 @@ def retrieve(db, query, limit=3, domain=None):
         (expression, canonical_domain, canonical_domain),
     )
     minimum = max(2, (len(tokens) + 1) // 2)
+    topical_minimum = min(len(anchors), max(2, len(anchors) // 2 + 1))
     best = {}
     for note_id, heading, body, rank in candidates:
         found = sorted(set(tokens).intersection((heading + " " + body).split()))
-        if len(found) < minimum or not anchors.intersection(found):
+        if len(found) < minimum or len(anchors.intersection(found)) < topical_minimum:
             continue
         score = (-len(found), rank, note_id)
         if note_id not in best or score < best[note_id][0]:

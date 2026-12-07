@@ -90,9 +90,15 @@ class ProtocolTest(unittest.IsolatedAsyncioTestCase):
                 "transcript_text": (ROOT / "examples/crypto/tls-handshake.txt").read_text(),
             })
             self.assertTrue(getattr(hs, "structured_content", getattr(hs, "structuredContent", None))["pqc_key_exchange_verified"])
+            handoff = await client.call_tool("final_report", {
+                "ledger_json": (ROOT / "examples/coverage-ledger.json").read_text(),
+                "artifacts_json": [(ROOT / "examples/before/pod.json").read_text()],
+            })
+            handoff_data = getattr(handoff, "structured_content", getattr(handoff, "structuredContent", None))
+            self.assertEqual(handoff_data["counts"]["references-verified"], 1)
             tools=await client.list_tools()
             self.assertEqual({t.name for t in tools.tools},{
-                "find_notes","list_domains","scan","verify","compare","retest","coverage","retest_manifests",
+                "final_report","find_notes","list_domains","scan","verify","compare","retest","coverage","retest_manifests",
                 "review_cluster","retest_cluster",
                 "assessment_plan","verify_assessment","telemetry_summary","retrieve_context","crypto_inventory",
                 "compare_crypto_inventory","cbom_triage","handshake_evidence","x509_evidence",

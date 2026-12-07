@@ -1,0 +1,21 @@
+{
+  "openssl": "OpenSSL 3.5.9 29 Sep 2026 (Library: OpenSSL 3.5.9 29 Sep 2026)",
+  "profile": "TLS 1.3, full handshake, ephemeral ECDSA P-256 certificate, IPv4 loopback",
+  "timing": "Client process start through exit, including local certificate verification",
+  "groups": {
+    "X25519": {
+      "samples": 20,
+      "median_process_ms": 4.223,
+      "p95_process_ms": 4.624,
+      "median_handshake_bytes_read": 778.0,
+      "median_handshake_bytes_written": 320.0
+    },
+    "X25519MLKEM768": {
+      "samples": 20,
+      "median_process_ms": 4.41,
+      "p95_process_ms": 5.68,
+      "median_handshake_bytes_read": 1876.0,
+      "median_handshake_bytes_written": 1496.0
+    }
+  }
+}
